@@ -188,7 +188,7 @@ The Playlist and PlaylistSound APIs did not change in v14.
 
 Macros are documents that store executable commands. They can be dragged to the hotbar for quick access.
 
-**Changed in v14:** `Macro#author` is nullable. A macro whose author was deleted keeps `author: null` instead of a dangling user id, and `Macro#_preCreate` only stamps the author when a user is in context. Guard reads of `macro.author`:
+**Changed in v14:** `Macro#author` is nullable. A macro whose author was deleted keeps `author: null` instead of a dangling user id. Guard reads of `macro.author`:
 
 ```js
 const authorName = macro.author?.name ?? "Unknown";

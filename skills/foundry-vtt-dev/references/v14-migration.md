@@ -231,19 +231,21 @@ Core registers no default Actor or Item sheet in v14. The core default-sheet reg
 
 - **`keepId: true` no longer overwrites.** Creating a document whose `_id` already exists in the world or pack is refused. For a batch where some documents may exist, use `createOrReplaceDocuments` (below). To change one document, use `update`.
 - **A Setting keeps its key and user.** Do not update a `Setting` document's `key` or `user`. Register a new setting and copy the value.
-- **Player script macros need GM approval.** A script macro that a Player wrote or edited must be approved by a Game Master before any other user, GMs included, can execute it. Macros by Trusted, Assistant and Game Master users need no approval. See `audio-and-macros.md`.
+- **Player script macros need GM approval.** A script macro that a Player wrote or edited must be approved by a Game Master before any other user, GMs included, can execute it. Macros by Trusted, Assistant and Game Master users need no approval. The world upgrade applies the rule to macros that already exist, so tell GMs to review the shared ones. See `audio-and-macros.md`.
 - **The macro author is not an implicit owner.** Only the `ownership` field counts. Check `testUserPermission(user, "OWNER")`, not `isAuthor`.
 
 ```js
-// Existing ids are replaced, the rest are created with the _id you gave, in one batch.
-const { created, replaced } = await Actor.implementation.createOrReplaceDocuments(actorData, {
-  preserve: ["folder", "ownership"],   // replaced documents keep these top-level fields
+// Sync shipped items into a world pack. Every entry has a fixed _id.
+const result = await Item.implementation.createOrReplaceDocuments(shippedItems, {
+  pack: "world.my-module-items",
+  preserve: ["sort"],
 });
+console.log(`${result.created.length} new, ${result.replaced.length} refreshed`);
 ```
 
-Pass `pack` or `parent` to target a compendium or embedded documents. A replacement is a full overwrite: any field missing from your data goes back to its default unless `preserve` names it. The method does not exist before 14.371, so set `compatibility.minimum` to `"14.371"` if you call it.
+Pass `pack` for a compendium, `parent` for embedded documents, or neither for the world. On a document that already exists, each top-level field you send replaces the stored one whole, so a key missing inside `system` is lost. Top-level fields you leave out stay as they are; to clear `flags`, send `flags: {}`. `preserve` lists fields to ignore in your data for existing documents. The method does not exist before 14.371, so set `compatibility.minimum` to `"14.371"` if you call it.
 
-14.370 also marked one fix as breaking: `CalendarData#onUpdateWorldTime` now receives `deltaTime`, as documented: `(worldTime, deltaTime, options, userId)`. Earlier v14 builds left it out, so `options` arrived second. Remove any workaround for that.
+14.370 also marked one fix as breaking: `CalendarData#onUpdateWorldTime` now receives `deltaTime`, as documented: `(worldTime, deltaTime, options, userId)`. Earlier v14 builds left it out, so `options` arrived second. An override written as `(worldTime, options, userId)` now gets a number in `options`: add the `deltaTime` parameter.
 
 ---
 

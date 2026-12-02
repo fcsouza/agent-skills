@@ -4,7 +4,7 @@ Versions below were read from the npm registry and GitHub on 2026-11-15. Re-chec
 
 ## Node
 
-Foundry 14.371 requires Node 24.22.3 or 26.13.1 (both LTS); v13 requires Node 22 (release 14.371, requirements article). The requirements article now recommends Node 26 for v14. Run your build and the CLI on the same major as the server so local dev, CI and the Foundry host match.
+Foundry 14.371 requires Node 24.22.3 or 26.13.1, both LTS (release 14.371). The requirements article lists only "Node 26+" for v14, so prefer 26 for a new server. It lists Node 22 for v13. Run your build and the CLI on the same major as the server so local dev, CI and the Foundry host match.
 
 ## Official CLI (`@foundryvtt/foundryvtt-cli`, 3.0.5)
 

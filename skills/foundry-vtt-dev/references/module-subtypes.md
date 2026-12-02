@@ -35,7 +35,7 @@ A module sub-type needs all three to work:
 ```json
 {
   "id": "my-module",
-  "compatibility": { "minimum": "14", "verified": "14.367" },
+  "compatibility": { "minimum": "14", "verified": "14.371" },
   "documentTypes": {
     "Actor": {
       "vehicle": {
@@ -264,7 +264,7 @@ async function convertVehiclesToNpcs() {
   const vehicles = game.actors.filter(a => a.type === "my-module.vehicle");
   for (const v of vehicles) {
     const hp = v.system.capacity * 10;
-    // Changing `type` requires replacing `system` in the same update.
+    // Without _replace this update throws: the old sub-type data cannot be merged into an npc.
     await v.update({ type: "npc", system: _replace({ health: { value: hp, max: hp } }) });
   }
 }

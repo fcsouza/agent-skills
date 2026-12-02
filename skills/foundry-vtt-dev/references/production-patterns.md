@@ -390,7 +390,7 @@ Production systems compile, even if the source is plain ESM. This skill builds J
 - **LESS** compiles `styles/my-system.less` into the file `system.json` lists. The boilerplate's `build:css` was run with less 4.9.1.
 - **foundryvtt-cli** packs source files into the LevelDB packs Foundry reads (`fvtt package workon` first). Compendium content stays in version-controlled text. `boilerplate/system/` ships no packs; `build:js`, `build:db` and the pack name here are a generic example to adapt.
 
-Changed in v14: the server requires Node 24.22.3 or 26.13.1 (release 14.371). Run your build tooling and the CLI on the same major so the LevelDB bindings match the server's. Per the 14.361 release notes, static `.html` files are served as `text/plain`; keep templates as `.hbs` rendered through Foundry, never link an `.html` file directly.
+Changed in v14: the server requires Node 24 or 26 (exact versions in `tooling-and-publishing.md`). Run your build tooling and the CLI on the same major so the LevelDB bindings match the server's. Per the 14.361 release notes, static `.html` files are served as `text/plain`; keep templates as `.hbs` rendered through Foundry, never link an `.html` file directly.
 
 For local development, symlink the folder Foundry should load into `Data/systems/my-system`: the system folder itself with `boilerplate/system/` as shipped, or `dist/` once you add a bundler. `vite build --watch` keeps `dist/` fresh. (Generic example.)
 
