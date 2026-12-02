@@ -208,7 +208,7 @@ Each document references its folder via `folder: "f001"`. Without folders, every
 
 ## Pitfalls
 
-1. **Duplicate IDs across re-import** — without stable IDs, every import creates duplicates. Use `keepId: true` when authoring or maintain JSON sources with explicit `_id` fields.
+1. **Duplicate IDs across re-import** — without stable IDs, every import creates duplicates. Use `keepId: true` when authoring or maintain JSON sources with explicit `_id` fields. `Adventure#import` updates ids that already exist. Your own rebuild scripts must use `createOrReplaceDocuments` for those: since 14.371 a create with `keepId: true` on an existing id is refused.
 2. **Scene thumbnails** — scenes embed thumbnail data URLs. Re-generating these is expensive and bloats the pack. Pre-bake during authoring with `scene.createThumbnail()`. **Changed in v14:** it takes `{ level, width, height, format, quality }` and renders the Level you name (the initial Level by default). Passing `img` is deprecated — clone the Scene and change the Level's textures instead.
 3. **Compendium-internal references** — actor sheets that reference compendium items via UUID survive import; those that reference world-only documents break. Audit references before shipping.
 4. **Macro source code** — macros are stored as plain JS strings. They run with the permissions of whoever executes them, not yours. Since 14.371 the importing user becomes the author, so macros a GM imports need no approval. A macro still marked as needing approval keeps that mark until a GM approves it. Avoid macros that assume your module's API exists; check `game.modules.get("my-module")?.active` first.

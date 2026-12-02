@@ -264,7 +264,7 @@ async function convertVehiclesToNpcs() {
   const vehicles = game.actors.filter(a => a.type === "my-module.vehicle");
   for (const v of vehicles) {
     const hp = v.system.capacity * 10;
-    // Without _replace this update throws: the old sub-type data cannot be merged into an npc.
+    // Any update that changes `type` throws unless `system` goes through _replace.
     await v.update({ type: "npc", system: _replace({ health: { value: hp, max: hp } }) });
   }
 }
