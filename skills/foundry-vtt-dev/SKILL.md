@@ -14,7 +14,7 @@ description: >-
 
 A package is either a module (extends any world) or a system (defines the rules: Actor and Item types, dice, combat, sheets). Both share the same document model, application framework, hooks and v14 changes. This file holds the decisions; `references/` holds the detail.
 
-The current stable build is 14.370 (Version 14 Stable 12, November 2026). Check names against the v14 API docs, https://foundryvtt.com/api/v14/, before you rely on them. Foundry publishes no llms.txt or agent skill. Coming from v13? Read `references/v14-migration.md` first.
+The current stable build is 14.371 (November 26, 2026), a security release with breaking changes: read "Breaking changes in 14.371" in `references/v14-migration.md`. Check names against the v14 API docs, https://foundryvtt.com/api/v14/, before you rely on them. Foundry publishes no llms.txt or agent skill. Coming from v13? Read `references/v14-migration.md` first.
 
 ## Building a module
 
@@ -140,6 +140,7 @@ Read `references/data-migration.md` (systems), `references/migration-guide.md` (
 17. **Patching core without libWrapper.** Two modules patching the same method break each other.
 18. **`compatibility.maximum` set without a known break.** It blocks users on newer builds.
 19. **Hardcoded English.** Use `game.i18n.localize` and a lang file.
+20. **`keepId: true` on an `_id` that exists.** Refused since 14.371. Use `update`, or `createOrReplaceDocuments` for a mixed batch.
 
 ## Files
 

@@ -221,7 +221,7 @@ What you **can** automate in CI:
 - Type-check (`tsc --noEmit` if using fvtt-types)
 - Manifest validation (`jsonschema` against the official `module.json` schema)
 - Unit-test pure helpers that don't touch `game` (use Vitest + a thin Foundry stub)
-- Pin CI to the Node major Foundry ships (Node 24 for v14) so bundler and script behaviour matches
+- Pin CI to the Node major Foundry ships (Node 24 or 26 for v14) so bundler and script behaviour matches
 - Build the module zip and validate the output
 
 Run Quench manually before each release. A short checklist in your repo (`docs/release-checklist.md`):

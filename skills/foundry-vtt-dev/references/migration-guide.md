@@ -81,7 +81,7 @@ Hooks.once("ready", async () => {
 | Context menu entries | `{name, condition, callback}` | `{label, visible, onClick(event, target)}` |
 | Particles | `ParticleEffect`, `effectClass` | `ParticleGenerator`, `particles` config |
 | v12 shims | bare `mergeObject`, `Die`, `Math.clamped`, `CONST.DOCUMENT_TYPES` | removed outright — no warning, just errors |
-| Manifest and runtime | `template.json`, Node 22, unvalidated pack names | `documentTypes`, Node 24, validated pack names |
+| Manifest and runtime | `template.json`, Node 22, unvalidated pack names | `documentTypes`, Node 24 or 26, validated pack names |
 
 
 ---
@@ -117,7 +117,7 @@ In `module.json`:
 {
   "compatibility": {
     "minimum": "14",
-    "verified": "14.370"
+    "verified": "14.371"
   }
 }
 ```
@@ -333,4 +333,4 @@ function oldHelperFunction(actor) {
 - Run migrations on a copy first, then promote to production.
 - After migration, open the browser console and filter for `Deprecated since Version 14` — these flag the next round of work. Set `CONFIG.compatibility.mode = CONST.COMPATIBILITY_MODES.FAILURE` in a scratch world to turn each one into a thrown error.
 - Enable `CONFIG.debug.hooks = true` in the console to trace hook call order during development.
-- v13 and v14 need different Node versions (20–22 vs 24). Keep one Node per install, or run each through its own version manager entry.
+- v13 and v14 need different Node versions (20–22 vs 24 or 26). Keep one Node per install, or run each through its own version manager entry.

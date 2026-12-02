@@ -263,14 +263,14 @@ When a user disables your module:
 async function convertVehiclesToNpcs() {
   const vehicles = game.actors.filter(a => a.type === "my-module.vehicle");
   for (const v of vehicles) {
-    const data = v.toObject();
-    data.type = "npc";
-    data.system = { health: { value: data.system.capacity * 10, max: data.system.capacity * 10 } };
-    await Actor.create(data, { keepId: true });
-    await v.delete();
+    const hp = v.system.capacity * 10;
+    // Changing `type` requires replacing `system` in the same update.
+    await v.update({ type: "npc", system: _replace({ health: { value: hp, max: hp } }) });
   }
 }
 ```
+
+Convert in place. The `_id`, embedded items and ownership stay, so links to the actor keep working. Do not create a copy with `keepId: true` while the original exists: 14.371 refuses it.
 
 ---
 
