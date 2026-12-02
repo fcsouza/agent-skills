@@ -5,7 +5,7 @@
   "type": "module",
   "description": "A Foundry VTT game system.",
   "engines": {
-    "node": ">=24"
+    "node": "^24.22.3 || ^26.13.1"
   },
   "scripts": {
     "build:css": "lessc --source-map styles/my-system.less styles/my-system.css"

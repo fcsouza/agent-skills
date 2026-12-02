@@ -188,11 +188,18 @@ The Playlist and PlaylistSound APIs did not change in v14.
 
 Macros are documents that store executable commands. They can be dragged to the hotbar for quick access.
 
-**Changed in v14:** `Macro#author` is nullable. A macro whose author was deleted keeps `author: null` instead of a dangling user id, and `Macro#_preCreate` only stamps the author when a user is in context. Guard reads of `macro.author`:
+**Changed in v14:** `Macro#author` is nullable. A macro whose author was deleted keeps `author: null` instead of a dangling user id. Guard reads of `macro.author`:
 
 ```js
 const authorName = macro.author?.name ?? "Unknown";
 ```
+
+**Changed in 14.371:** a script macro that a Player wrote or edited needs a Game Master's approval before any other user, GMs included, can execute it. The author can always run their own macro while they have `LIMITED` ownership or better. Macros by Trusted, Assistant and Game Master users need no approval, and neither do chat macros. The author is no longer an implicit `OWNER`: only the `ownership` field counts.
+
+- `macro.isApproved` tells you whether other users may run it; `macro.canExecute` also checks ownership and authorship.
+- `macro.execute(scope, { promptApproval: true })` opens the macro sheet when a GM runs an unapproved one, so they can review and approve it. Without the option the GM only gets a warning.
+- Only a GM can write the `approver` field. Do not set it from package code: the approval is the GM's review of the command.
+- A macro your package creates on a player's client, such as a `hotbarDrop` item macro, works for that player. If others need it, have the GM client create it.
 
 ### Create a macro
 

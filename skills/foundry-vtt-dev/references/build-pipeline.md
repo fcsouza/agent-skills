@@ -13,7 +13,7 @@ Foundry serves your module files directly via its own static router. Four implic
 1. **Static `.html` files are not pages.** Since 14.361 the server sends any file whose mime type is `text/html` or `application/xhtml+xml` as `text/plain`. A `.html` file in your module can no longer be opened in a browser or iframe. Handlebars templates still work — they are fetched and compiled, never navigated to. Use `.hbs` for templates and drop any standalone HTML page from your build output.
 2. **No asset hashing.** Foundry references files via the fixed paths in `module.json` (`esmodules`, `styles`, `templates`). A bundle that emits `main.[hash].mjs` breaks Foundry's reference. Disable hashing on JS, CSS, and assets you reference from the manifest.
 3. **No HTML entry point.** Foundry IS the HTML — your bundle is a library that mounts into the existing DOM. The bundler's `index.html` workflow doesn't apply.
-4. **Node 24.** Foundry v14 requires Node 24. Your build scripts run on whatever Node you install, but pin CI to Node 24 so `engines` checks and native deps behave the same as on the server.
+4. **Node 24 or 26.** Foundry 14.371 runs on either (exact versions in `tooling-and-publishing.md`). Your build scripts run on whatever Node you install, but pin CI to the major your server runs so `engines` checks and native deps behave the same as on the server.
 5. **Module structure must mirror the manifest.** Whatever paths you put in `module.json` must exist relative to the module root. A bundler that flattens or relocates files needs a copy step to preserve structure.
 
 ---

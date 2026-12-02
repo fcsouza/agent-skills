@@ -113,5 +113,5 @@
 - [ ] No absolute file paths in any configuration file
 - [ ] Pack directories (LevelDB) are included in the distribution archive
 - [ ] System loads cleanly in a fresh Foundry world with no console errors
-- [ ] Build and release tooling runs on Node 24, the runtime Foundry v14 ships with
+- [ ] Build and release tooling runs on Node 24 or 26, the majors Foundry 14.371 supports
 - [ ] No `.html` file is linked for direct browsing — since 14.361 static HTML is served as `text/plain` (Handlebars templates are unaffected)

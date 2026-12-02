@@ -318,7 +318,7 @@ const actor = game.actors.getName("My Custom Goblin");
 await pack.importDocument(actor, { dialog: true });
 ```
 
-**Changed in v14:** `importDocument` keeps the source `_id` by default (`keepId: true`). If a document with that id already exists in the pack and you pass `dialog: true`, the user is asked to replace it, create a copy, or cancel; without `dialog` the existing document is replaced.
+**Changed in v14:** `importDocument` keeps the source `_id` by default (`keepId: true`). If a document with that id already exists in the pack and you pass `dialog: true`, the user is asked to replace it, create a copy, or cancel; without `dialog` the existing document is replaced and keeps its folder and ownership. This still holds in 14.371, which refuses a plain `create` with `keepId: true` on an existing id.
 
 ### Relative UUIDs and Persistence
 

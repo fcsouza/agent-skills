@@ -10,8 +10,8 @@ Related deep dives: `active-effects-v2.md`, `scene-levels.md`, `measured-templat
 
 | Component | v13 | v14 |
 |---|---|---|
-| Node.js (server) | 22 | 24 |
-| Electron (desktop app) | older | 40 (14.355) |
+| Node.js (server) | 22 | 24.22.3 or 26.13.1 (14.371) |
+| Electron (desktop app) | older | 45.3.4 (14.371; needs a full reinstall, not an in-app update) |
 | animejs | not bundled | bundled for the opt-in VFX framework, exposed as `globalThis.animejs` (14.356) |
 | TinyMCE | bundled | removed; ProseMirror only |
 | appv1 (`Application`, `FormApplication`, `Dialog`) | deprecated since 13 | still present, deprecated |
@@ -224,6 +224,28 @@ Core registers no default Actor or Item sheet in v14. The core default-sheet reg
 
 - `Actors.unregisterSheet("core", ActorSheet)` is no longer needed. There is nothing to unregister.
 - Every Actor or Item type needs a registered sheet. A module that adds a subtype must register one for it, or the document opens with a null sheet.
+
+### Breaking changes in 14.371
+
+14.371 is a security release that broke a few APIs inside a Stable series:
+
+- **`keepId: true` no longer overwrites.** Creating a document whose `_id` already exists in the world or pack is refused. For a batch where some documents may exist, use `createOrReplaceDocuments` (below). To change one document, use `update`.
+- **A Setting keeps its key and user.** Do not update a `Setting` document's `key` or `user`. Register a new setting and copy the value.
+- **Player script macros need GM approval.** A script macro that a Player wrote or edited must be approved by a Game Master before any other user, GMs included, can execute it. Macros by Trusted, Assistant and Game Master users need no approval. The world upgrade applies the rule to macros that already exist, so tell GMs to review the shared ones. See `audio-and-macros.md`.
+- **The macro author is not an implicit owner.** Only the `ownership` field counts. Check `testUserPermission(user, "OWNER")`, not `isAuthor`.
+
+```js
+// Sync shipped items into a world pack. Every entry has a fixed _id.
+const result = await Item.implementation.createOrReplaceDocuments(shippedItems, {
+  pack: "world.my-module-items",
+  preserve: ["sort"],
+});
+console.log(`${result.created.length} new, ${result.replaced.length} refreshed`);
+```
+
+Pass `pack` for a compendium, `parent` for embedded documents, or neither for the world. On a document that already exists, each top-level field you send replaces the stored one whole, so a key missing inside `system` is lost. Top-level fields you leave out stay as they are; to clear `flags`, send `flags: {}`. `preserve` lists fields to ignore in your data for existing documents. The method does not exist before 14.371, so set `compatibility.minimum` to `"14.371"` if you call it.
+
+14.370 also marked one fix as breaking: `CalendarData#onUpdateWorldTime` now receives `deltaTime`, as documented: `(worldTime, deltaTime, options, userId)`. Earlier v14 builds left it out, so `options` arrived second. An override written as `(worldTime, options, userId)` now gets a number in `options`: add the `deltaTime` parameter.
 
 ---
 
