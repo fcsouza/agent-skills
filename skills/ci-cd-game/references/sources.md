@@ -41,3 +41,7 @@ Checked by opening each page, release list or action file on 2026-11-14.
 ## Practice
 
 - Jafar Soltani, "Adopting Continuous Delivery" (GDC 2018) - https://gdcvault.com/play/1025028/Adopting-Continuous - supports: Rare adopted continuous delivery for Sea of Thieves, "invested heavily in automated tests", and worked "on a single branch (Trunk based development)" - checked 2026-11-14
+
+## Godot client CI (added 2026-12-03)
+
+- The Godot CI rules in `godot-ci.md` come from a Godot 4.7.2 project with GUT 9.7.1; their sources are listed in `game-godot/references/sources.md` under "Added 2026-12-03".

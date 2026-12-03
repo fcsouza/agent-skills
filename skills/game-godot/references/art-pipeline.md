@@ -15,4 +15,4 @@ A generator that skips existing outputs silently keeps the old file. Move or del
 
 ## Sound effects
 
-Generated sound effects vary from inaudible to loud. Normalise every one: `ffmpeg -i in.wav -af loudnorm=I=-16:TP=-1.5:LRA=11 out.wav`.
+Generated sound effects vary in loudness. Normalise them as `elevenlabs-sound-music` describes (pitfall 11): `loudnorm` with `-ar 44100`, and by ear for clips under about 0.4 s.

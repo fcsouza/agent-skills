@@ -1,6 +1,6 @@
 # Sources
 
-Every URL below was opened on 2026-11-14. Godot documentation pages were read from the rst source of the docs' `stable` branch (version 4.7, the source of docs.godotengine.org/en/stable) and each rendered page was confirmed to load.
+Every URL below was opened on 2026-11-14, except the section added on 2026-12-03, which marks each line "checked" or "noted". Godot documentation pages were read from the rst source of the docs' `stable` branch (version 4.7, the source of docs.godotengine.org/en/stable) and each rendered page was confirmed to load.
 
 ## Version and releases
 
@@ -104,3 +104,5 @@ These lines record what a Godot 4.7.2 Android project found. The pages were name
 - Godot Engine, Android export plugin at 4.7.2-stable - https://github.com/godotengine/godot/blob/4.7.2-stable/platform/android/export/export_plugin.cpp - supports: option names launcher_icons/main_192x192, adaptive_foreground_432x432, adaptive_background_432x432, adaptive_monochrome_432x432 - checked 2026-12-03
 - Gradle, "Compatibility matrix" - https://docs.gradle.org/current/userguide/compatibility.html - supports: Gradle 8.11.1 runs on JDK up to 23; JDK 24 needs 8.14; JDK 25 needs 9.1 - noted 2026-12-03
 - Sentry, "Sentry for Godot" - https://docs.sentry.io/platforms/godot/ - supports: sentry-godot SDK options and manual init - noted 2026-12-03
+- getsentry, "sentry-godot" README and releases - https://github.com/getsentry/sentry-godot - supports: 1.x and 2.x need Godot 4.5 or later; 2.5.1 released 2026-11-12 - checked 2026-12-03
+- Android Developers, "Adaptive icons" - https://developer.android.com/develop/ui/views/launch/icon_design_adaptive - supports: 108x108 dp layers, 66x66 dp safe zone - checked 2026-12-03

@@ -109,9 +109,10 @@ godot --headless -s addons/gut/gut_cmdln.gd --path "$PWD" -gdir=res://test -gexi
 A test script that fails to compile is skipped, and GUT still exits 0. CI must read the log too:
 
 ```bash
+set -o pipefail   # keep GUT's exit code through tee
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit | tee gut.log
-! grep -E "SCRIPT ERROR|Parse Error" gut.log
-grep -E "Passing Tests +[1-9]" gut.log
+if grep -qE "SCRIPT ERROR|Parse Error" gut.log; then exit 1; fi
+grep -qE "Passing Tests +[1-9]" gut.log
 ```
 
 Fail the job when the log holds "SCRIPT ERROR" or "Parse Error", and when no "Passing Tests N" line with N above 0 appears.

@@ -7,8 +7,9 @@ For a game client (such as Godot) that sends events to a Bun, Elysia and Drizzle
 - Persist the queue on the device, capped, and keep the newest events when it is full.
 - Send in batches with the sync the client already runs.
 - Send after the save call, so a dead events route never delays the save.
-- A 400 answer means the batch itself is bad: drop it, or it blocks the queue for ever.
-- On any other failure (network, 5xx, 429) keep every event for the next sync.
+- A 4xx answer other than 401, 408 and 429 means the batch itself is bad (400, 413, 422): drop it, or it blocks the queue for ever.
+- On any other answer (no network, 5xx, 401, 408, 429) keep every event for the next sync.
+- In a children's game, record and send nothing until a parent's switch allows it, and empty the queue when it is turned off.
 
 ## Server intake
 

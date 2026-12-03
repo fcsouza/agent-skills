@@ -35,7 +35,7 @@ Copy `boilerplate/hud-components.ts` when you need typed HUD element shapes (hea
 
 ## Phone screens
 
-- Tall phones (19.5:9 and 20:9) are wider than a 9:16 base. Letterboxing wastes the screen; instead let the view expand, anchor UI to the edges, and draw backgrounds larger than the base size so the extra area is not empty.
+- Tall phones (19.5:9 and 20:9) are taller than a 9:16 base. Letterboxing wastes the screen; instead let the view expand, anchor UI to the edges, and draw backgrounds larger than the base size so the extra area is not empty.
 - Keep controls out of notches and cutouts: read the platform's safe area and inset the HUD by it.
 - Replace the engine's default splash screen with the game's own.
 - Make the app icon work when cropped to a circle: keep the art inside the middle two thirds.
