@@ -95,3 +95,12 @@ Stars and last push from the GitHub API on 2026-11-14.
 - bitwes, "Gut" (2,784 stars, MIT per README) - https://github.com/bitwes/Gut - supports: GUT 9.x for Godot 4, 9.7.1 for 4.7.x - checked 2026-11-14
 - GUT, "Command Line" docs - https://gut.readthedocs.io/en/latest/Command-Line.html - supports: gut_cmdln.gd command, -gdir, -gexit, -gjunit_xml_file, exit code 1 on failure - checked 2026-11-14
 - godot-gdunit-labs, "gdUnit4" (1,301 stars, MIT) - https://github.com/godot-gdunit-labs/gdUnit4 - supports: GDScript, C# and scene tests; version support table - checked 2026-11-14
+
+## Added 2026-12-03 from a shipped project
+
+These lines record what a Godot 4.7.2 Android project found. The pages were named in the project notes and not reopened for this entry; re-check them before relying on a number.
+
+- Godot Docs, "Multiple resolutions" - https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html - supports: portrait mobile recipe (base 720x1280, stretch canvas_items, aspect expand, anchors) - noted 2026-12-03
+- Godot Engine, Android export plugin at 4.7.2-stable - https://github.com/godotengine/godot/blob/4.7.2-stable/platform/android/export/export_plugin.cpp - supports: option names launcher_icons/main_192x192, adaptive_foreground_432x432, adaptive_background_432x432, adaptive_monochrome_432x432 - checked 2026-12-03
+- Gradle, "Compatibility matrix" - https://docs.gradle.org/current/userguide/compatibility.html - supports: Gradle 8.11.1 runs on JDK up to 23; JDK 24 needs 8.14; JDK 25 needs 9.1 - noted 2026-12-03
+- Sentry, "Sentry for Godot" - https://docs.sentry.io/platforms/godot/ - supports: sentry-godot SDK options and manual init - noted 2026-12-03

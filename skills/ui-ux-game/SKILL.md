@@ -33,6 +33,15 @@ Minimal interfaces work. ICO has no health bars, no score and no map; the player
 
 Copy `boilerplate/hud-components.ts` when you need typed HUD element shapes (health bar, resource display, notification queue, minimap, tooltip, crosshair, action bar). It has no dependencies.
 
+## Phone screens
+
+- Tall phones (19.5:9 and 20:9) are wider than a 9:16 base. Letterboxing wastes the screen; instead let the view expand, anchor UI to the edges, and draw backgrounds larger than the base size so the extra area is not empty.
+- Keep controls out of notches and cutouts: read the platform's safe area and inset the HUD by it.
+- Replace the engine's default splash screen with the game's own.
+- Make the app icon work when cropped to a circle: keep the art inside the middle two thirds.
+
+Godot settings for each point are in `game-godot/references/android.md`.
+
 ## Onboarding
 
 Apply these rules from Hodent's GDC 2016 talk. Each is a rule of thumb from one author, not a measured law.
@@ -70,4 +79,5 @@ Read `templates/accessibility-checklist.md` when you design or test a settings o
 - `game-design-fundamentals` (feedback loops and rewards)
 - `level-design` (tutorial levels)
 - `elevenlabs-sound-music` (audio feedback)
+- `game-godot` (stretch, safe area, splash and icon settings)
 - `game-localization` (text expansion, right-to-left layout, string IDs for HUD text)

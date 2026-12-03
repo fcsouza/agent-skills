@@ -99,7 +99,30 @@ Godot has no game test framework; `--test` is for engine C++ tests built with `t
 GUT on the command line, from its docs:
 
 ```bash
-godot -d -s addons/gut/gut_cmdln.gd --path "$PWD" -gdir=res://test -gexit -gjunit_xml_file=junit.xml
+godot --headless -s addons/gut/gut_cmdln.gd --path "$PWD" -gdir=res://test -gexit -gjunit_xml_file=junit.xml
 ```
 
-`-gdir` lists the test folders, `-gexit` quits when done, `-gjunit_xml_file` writes JUnit XML. The run returns 1 if any test fails. Add `--headless` on CI (this skill's rule, from the export note above).
+`-gdir` lists the test folders, `-gexit` quits when done, `-gjunit_xml_file` writes JUnit XML. The run returns 1 if any test fails. Do not run GUT with `-d` (the GUT docs example uses it; a 4.7.2 project dropped it, 2026-12-03).
+
+### A green GUT run can hide a broken test
+
+A test script that fails to compile is skipped, and GUT still exits 0. CI must read the log too:
+
+```bash
+godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit | tee gut.log
+! grep -E "SCRIPT ERROR|Parse Error" gut.log
+grep -E "Passing Tests +[1-9]" gut.log
+```
+
+Fail the job when the log holds "SCRIPT ERROR" or "Parse Error", and when no "Passing Tests N" line with N above 0 appears.
+
+### Tests must not share `user://` with the game
+
+On a developer machine, tests and the real game read the same `user://`. A test that reads a default path, such as the account file, passes locally and fails on a clean CI runner. Rules:
+
+- Every test uses its own `user://` paths (a folder per test, removed in `after_each`).
+- Game code that runs under the test runner must not touch real files. Guard it with a check that the main loop is the game's own `SceneTree` subclass (set through `application/run/main_loop_type`); under GUT it is not, so skip the real reads and writes.
+
+## `project.godot` after an import
+
+`godot --headless --import` rewrites `project.godot`: it drops settings equal to their defaults and adds per-developer editor plugin lines. Never commit `project.godot` wholesale after an import or an editor session. Edit it by hand for the change you mean to make, and read `git diff project.godot` before every commit.
