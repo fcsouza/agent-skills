@@ -37,3 +37,13 @@ Checked against Godot 4.7.2-stable and the 4.7 documentation, 2026-11-14. Each i
 - **Naming**: snake_case for files, functions, variables and signals; PascalCase for `class_name`, node names and enums; CONSTANT_CASE for constants and enum members.
 - **Tool scripts**: a `@tool` script runs in the editor. Freeing nodes from it, especially the script's owner, can crash the editor.
 - **Input**: gameplay input goes in `_unhandled_input()`, so GUI controls see events first. Map keys to actions in the InputMap and read them with `Input.is_action_pressed()`.
+
+## Traps that fail late or silently
+
+Found in a Godot 4.7.2 project (checked 2026-12-03).
+
+- **New `class_name`, then `--import`.** A script with a new `class_name` is unknown to other scripts until the global class cache is rebuilt. Run `godot --headless --path . --import` before tests or the game, or you get "Identifier not declared" parse errors.
+- **Ternary arrays are untyped.** `[] if cond else ["a"]` is a plain `Array`. Assigning it to an `Array[String]` stops the function with a script error. Declare the typed variable first, then branch and append.
+- **`get_tree().create_timer()` outlives the screen.** An `await` on it resumes after the node is freed. Wait on the node itself: `await create_tween().tween_interval(t).finished`. A tween made by a node dies with it, so the wait dies too.
+- **`queue_free()` is not immediate.** The node stays in the tree until the frame ends. A node you create with the same name in the same frame is auto-renamed, so `get_node(name)` returns the dying one. Call `remove_child(node)` before `queue_free()`, or keep references in a dictionary and never look nodes up by name.
+- **A merge can bring back a `const`.** A file-wide merge may restore a constant you removed, which leaves a duplicate. Godot reports it only when that script loads, so tests that never load it pass. After a merge, grep each changed script for duplicate `const` names.

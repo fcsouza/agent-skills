@@ -96,6 +96,10 @@ what players feel as lag.
 
 `ci-cd-game` runs the deploy; this list is what to look at afterwards.
 
+## Client crash reports
+
+A game client that reports crashes to Sentry needs alert rules that filter on the release environment. The Sentry CLI quirks (environment not yet seen, frequency conditions that never trigger) are in `references/sentry-alerts.md`.
+
 ## Pitfalls
 
 - Request id or start time in `store`: wrong ids and durations under load.
@@ -117,4 +121,5 @@ what players feel as lag.
 - `templates/alert-config.ts`: copy when you define metrics and alerts. It
   names the game signals, the `AlertRule` shape, and three rule builders
   (tick overrun, capacity, baseline). None of them has a default threshold.
+- `references/sentry-alerts.md`: read when creating Sentry alert rules for a game client with the CLI.
 - `references/sources.md`: read when you need the source behind a rule here.

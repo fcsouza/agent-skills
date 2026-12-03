@@ -20,6 +20,7 @@ General GitHub Actions syntax comes from the vendor: use the `github-actions-tem
 8. **Gate production on people when needed.** Add required reviewers to the `production` environment. Only the `migrate` job references it, so one approval releases migrate, deploy and smoke.
 9. **Pin third-party actions by commit SHA.** The Neon actions receive the Neon API key, and a tag can be moved. The boilerplate pins every action not published by GitHub to a full commit SHA with the release tag as a trailing comment (flyctl has no current release, so its comment names the branch and date); let Dependabot or Renovate bump the pins. GitHub's workflow dependency lockfile (`.github/workflows/actions.lock`, made with `gh actions-lock`) is the stronger option where a repository can adopt it. Make `NEON_API_KEY` a project-scoped key, which reaches a single project; creating one needs a Neon organization admin.
 10. **Keep one main branch and let tests gate every deploy.** Rare shipped Sea of Thieves this way: trunk-based development and heavy investment in automated tests. `deploy.yml` does not wait for `ci.yml`, so protect `main` and require the `test` check before merging.
+11. **A Godot client has its own CI rules.** Import before tests, read the GUT log for compile errors, keep the JDK within the Gradle limit, and anchor `/android/` in `.gitignore`. Read `references/godot-ci.md`.
 
 ## Pitfalls
 
@@ -27,6 +28,7 @@ General GitHub Actions syntax comes from the vendor: use the `github-actions-tem
 - **Dependabot pull requests.** Workflows started by Dependabot see only Dependabot secrets, not Actions secrets. Store `NEON_API_KEY`, `DATABASE_URL_TEST` and `REDIS_URL_TEST` as Dependabot secrets too, or every pin bump fails at the Neon step.
 - **Destructive migration in the same release as the code change.** The rollback image then reads a column that no longer exists. Split it across two releases (rule 2).
 - **Health check only.** `/health` passes while WebSocket upgrades or matchmaking fail. Keep the smoke script.
+- **A green GUT run with a broken test.** GUT exits 0 when a script fails to compile. Check the log for "SCRIPT ERROR", "Parse Error" and a "Passing Tests" count above 0.
 - **Cache key on a missing file.** `hashFiles` returns an empty string when no file matches, so the key stops changing when dependencies change. Hash `bun.lock`, the file Bun writes.
 
 ## Files
@@ -34,13 +36,16 @@ General GitHub Actions syntax comes from the vendor: use the `github-actions-tem
 - `boilerplate/ci.yml`: copy when setting up CI. Lint, type check and tests on every push to `main` and every pull request; each pull request gets its own Neon branch, deleted when the pull request closes.
 - `boilerplate/deploy.yml`: copy when setting up deploys. Migrate, then deploy to Fly.io, then smoke test.
 
-Both go in `.github/workflows/`. They expect the project's `package.json` to define `lint:biome` (`ultracite check`), `format` (`ultracite fix`), `typecheck` and `smoke`, and `drizzle.config.ts` to read `DATABASE_URL`. Secrets: `NEON_API_KEY`, `DATABASE_URL`, `DATABASE_URL_TEST`, `REDIS_URL_TEST`, `FLY_API_TOKEN`. Variables: `NEON_PROJECT_ID`, `NEON_CI_PARENT_BRANCH`, `GAME_URL`.
+- `references/godot-ci.md`: read when the game client is Godot and CI imports, tests or builds it.
+
+Both workflow files go in `.github/workflows/`. They expect the project's `package.json` to define `lint:biome` (`ultracite check`), `format` (`ultracite fix`), `typecheck` and `smoke`, and `drizzle.config.ts` to read `DATABASE_URL`. Secrets: `NEON_API_KEY`, `DATABASE_URL`, `DATABASE_URL_TEST`, `REDIS_URL_TEST`, `FLY_API_TOKEN`. Variables: `NEON_PROJECT_ID`, `NEON_CI_PARENT_BRANCH`, `GAME_URL`.
 
 ## Related skills
 
 - `postgres-game-schema` for the schema and migration conventions.
 - `game-backend-architecture` for what gets deployed.
 - `monitoring-game-ops` for alerts after a deploy.
+- `game-godot` for the Godot flags and traps behind `references/godot-ci.md`.
 - For Neon branching beyond this workflow, use the `neon-postgres` skill if it is installed, otherwise https://neon.com/docs/guides/branching-github-actions.
 
 Verified citations are in `references/sources.md`; read it when checking where a claim comes from.

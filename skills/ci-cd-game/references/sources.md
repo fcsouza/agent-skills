@@ -41,3 +41,8 @@ Checked by opening each page, release list or action file on 2026-11-14.
 ## Practice
 
 - Jafar Soltani, "Adopting Continuous Delivery" (GDC 2018) - https://gdcvault.com/play/1025028/Adopting-Continuous - supports: Rare adopted continuous delivery for Sea of Thieves, "invested heavily in automated tests", and worked "on a single branch (Trunk based development)" - checked 2026-11-14
+
+## Godot client CI (added 2026-12-03)
+
+- GUT, "Command Line" docs - https://gut.readthedocs.io/en/latest/Command-Line.html - supports: gut_cmdln.gd, -gdir, -gexit and exit code 1 on a failed assert (rules in `godot-ci.md`; the exit-0-on-compile-error case was seen with GUT 9.7.1 on Godot 4.7.2) - noted 2026-12-03
+- Gradle, "Compatibility matrix" - https://docs.gradle.org/current/userguide/compatibility.html - supports: Gradle 8.11.1 runs on JDK up to 23 - noted 2026-12-03

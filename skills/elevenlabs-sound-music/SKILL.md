@@ -134,6 +134,7 @@ audio.playVoice('/audio/voice/merchant/greeting.mp3'); // ducks the music
 8. One volume slider. Players need separate music, SFX, voice and ambient controls; the manager stores them in `localStorage`.
 9. Not preloading combat audio. If combat starts while its track is still loading, the player hears silence. Preload combat and boss tracks during exploration.
 10. Hardcoded track paths in game code. Keep the state-to-path map in `sound-config.ts` so swapping a track is one edit.
+11. Unequal loudness. Generated sound effects range from inaudible to loud. Normalise each with `ffmpeg -i in.wav -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 44100 out.wav` before it enters the game. Keep `-ar`: without it loudnorm writes 192 kHz audio. Clips shorter than about 0.4 s cannot be measured (ffmpeg 9.1 reports -inf LUFS for a 0.2 s tone); set their volume by ear instead.
 
 ## Files
 

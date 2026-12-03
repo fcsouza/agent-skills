@@ -1,7 +1,7 @@
 ---
 name: game-godot
 description: >-
-  Covers building a game client in Godot 4 for this pack: when Godot fits, GDScript or C#, editing text scenes and running headless imports, scripts, tests and exports from the command line, Godot 3 habits that break in Godot 4, what to commit, community MCP servers, and connecting to the Bun game server over WebSocketPeer with Better Auth, saves and translations. Use when a game's client, editor tooling or export pipeline is in Godot, when GDScript or .tscn files written from an older Godot fail, or when a Godot build must talk to the pack's authoritative server.
+  Covers building a game client in Godot 4 for this pack: when Godot fits, GDScript or C#, editing text scenes and running headless imports, scripts, tests and exports from the command line, Godot 3 habits that break in Godot 4, what to commit, community MCP servers, connecting to the Bun game server over WebSocketPeer with Better Auth, saves and translations, Android export (tall screens, adaptive icons, splash, Gradle and JDK), and Sentry error reports. Use when a game's client, editor tooling or export pipeline is in Godot, when GDScript or .tscn files written from an older Godot fail, or when a Godot build must talk to the pack's authoritative server.
 ---
 
 # Godot
@@ -42,9 +42,11 @@ An agent can do most work through files and the command line. `references/projec
 - **Scenes and resources** (`.tscn`, `.tres`) are text. Godot 4 writes `format=3`; drop `load_steps`, which is deprecated and only appears in files saved before 4.6. The editor discards comments and properties equal to their defaults when it saves, so do not use comments as documentation inside a scene.
 - **Scripts** are plain `.gd` files. `godot --headless --path . --script res://tools/x.gd --check-only` parses one script and quits.
 - **Import first**: `godot --headless --path . --import` imports resources and quits. Run it on a fresh clone before scripts, tests or exports, because `.godot/` (the import cache) is not committed (this skill's rule, from those two facts).
+- **After a new `class_name`**: run `--import` again, or other scripts fail with "Identifier not declared".
+- **`project.godot` is rewritten by `--import`**: it drops default-valued settings and adds per-developer plugin lines. Edit it by hand and diff it; never commit it wholesale after an import.
 - **Run headless**: `--headless` is required on machines without a GPU, such as CI. A script run with `--script` must extend `SceneTree` or `MainLoop`. `--quit-after <n>` stops after n iterations for a smoke run.
 - **Export**: `godot --headless --path . --export-release "<preset>" builds/game.exe`. The binary must be the **editor**, not an export template; export templates for that exact editor version must be installed; the preset name must match `export_presets.cfg`; the target directory must exist.
-- **Tests**: Godot ships no game test framework. `--test` runs the engine's own C++ tests and needs an engine compiled with `tests=yes`. Use GUT or gdUnit4 (`references/project-and-cli.md`).
+- **Tests**: Godot ships no game test framework. `--test` runs the engine's own C++ tests and needs an engine compiled with `tests=yes`. Use GUT or gdUnit4 (`references/project-and-cli.md`). GUT exits 0 when a test script fails to compile, so CI also checks the log (same file). Tests must use their own `user://` paths, never the game's.
 - **Language server**: the editor serves the GDScript language server and debug adapter on the ports given by `--lsp-port` and `--dap-port`.
 
 ## Godot 3 code that breaks
@@ -89,6 +91,10 @@ The traps an older model hits most. The full list, with 4.4 to 4.7 changes, is i
 - **Anti-cheat**: `game-anti-cheat` applies unchanged. A Godot build, native or web, is under the player's control. Godot's own multiplayer page says to treat all client input as untrusted.
 - **Input**: define actions in the InputMap and read gameplay input in `_unhandled_input`, so GUI controls get events first. 4.7 changed mouse and keyboard device IDs (traps file).
 
+## Mobile builds
+
+Portrait Android needs base 720x1280, stretch `canvas_items` and aspect `expand` (not `keep`, which letterboxes on tall phones), an adaptive icon, and a boot splash. The JDK must stay within what the build template's Gradle supports. `references/android.md` has the numbers and option names. `references/sentry.md` covers crash reports behind a consent switch. `references/art-pipeline.md` covers image-model parts and sound loudness.
+
 ## Pitfalls
 
 - Exporting a C# project to the web: Godot 4 cannot.
@@ -104,12 +110,19 @@ The traps an older model hits most. The full list, with 4.4 to 4.7 changes, is i
 - Running scripts or tests on a fresh clone before `--import`.
 - Freeing nodes in a `@tool` script: it runs in the editor and can crash it.
 - Setting physics ticks to the server's 20 Hz: Godot warns that physics can break down below about 30.
+- A test that reads the real `user://`: it passes on your machine and fails on a clean runner.
+- `queue_free()` then `get_node(name)` in the same frame, or `await get_tree().create_timer()` on a node that may close first: `references/gdscript-traps.md`.
+- `display/window/stretch/aspect = "keep"` on a phone game: black bars on 19.5:9 and 20:9 screens.
+- `android/` unanchored in `.gitignore`: it also hides `addons/*/bin/android`.
 - A community MCP server's `game_eval`, `godot_exec` or `execute_editor_script`: they run arbitrary GDScript.
 
 ## Files
 
 - `references/project-and-cli.md`: read when creating a project, editing `.tscn` or `.tres` by hand, running headless imports, scripts, tests or exports, or setting up CI.
 - `references/gdscript-traps.md`: read when writing or fixing GDScript, or porting code written for Godot 3 or an older 4.x.
+- `references/android.md`: read when exporting to Android: screen stretch and safe area, boot splash, adaptive icon, Gradle and JDK versions, installing on a device.
+- `references/sentry.md`: read when adding Sentry to a Godot game, above all behind a parental or consent switch.
+- `references/art-pipeline.md`: read when a game's art or sound effects come from generators.
 - `references/networking.md`: read when connecting a Godot client to the Bun server: the WebSocketPeer loop, the Origin and authentication options per platform, and where interpolation runs.
 - `references/saves-and-data.md`: read when saving player data, parsing JSON from the server, or loading files a player could have touched.
 - `references/agent-tooling.md`: read when a user asks for a Godot MCP server or skill set, or before installing one.
@@ -125,3 +138,5 @@ The traps an older model hits most. The full list, with 4.4 to 4.7 changes, is i
 - `game-localization`: string IDs, plurals and the translation process.
 - `game-anti-cheat`: server-side validation; the Godot build is untrusted.
 - `ci-cd-game`: the pipeline that runs the headless import, tests and export.
+- `monitoring-game-ops`: Sentry alert rules for a Godot build.
+- `ui-ux-game`: HUD and safe-area rules on phones.
