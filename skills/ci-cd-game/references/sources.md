@@ -44,4 +44,5 @@ Checked by opening each page, release list or action file on 2026-11-14.
 
 ## Godot client CI (added 2026-12-03)
 
-- The Godot CI rules in `godot-ci.md` come from a Godot 4.7.2 project with GUT 9.7.1; their sources are listed in `game-godot/references/sources.md` under "Added 2026-12-03".
+- GUT, "Command Line" docs - https://gut.readthedocs.io/en/latest/Command-Line.html - supports: gut_cmdln.gd, -gdir, -gexit and exit code 1 on a failed assert (rules in `godot-ci.md`; the exit-0-on-compile-error case was seen with GUT 9.7.1 on Godot 4.7.2) - noted 2026-12-03
+- Gradle, "Compatibility matrix" - https://docs.gradle.org/current/userguide/compatibility.html - supports: Gradle 8.11.1 runs on JDK up to 23 - noted 2026-12-03
