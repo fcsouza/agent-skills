@@ -28,9 +28,9 @@ For a game with a parental or consent switch, the SDK must not start before the 
 Send the error and its stack, not a trail of what the child did. In sentry-godot 2.5.1, set in the init callback:
 
 - `send_default_pii=false`.
-- `max_breadcrumbs=0`. The add-on turns `print()` lines and errors into breadcrumbs by default, and the Android SDK adds app and battery events.
-- On `godot_logger`: keep `event_mask` for errors, script and shader errors (1, 4 and 8), and set `breadcrumb_mask` and `log_mask` to 0, so no log line leaves as a breadcrumb or a Sentry Log.
-- Turn on "Prevent Storing of IP Addresses" in the Sentry project's Security & Privacy settings; `send_default_pii` alone does not stop the server from storing the IP.
+- `max_breadcrumbs=0`. The add-on turns `print()` lines and errors into breadcrumbs by default (`breadcrumb_mask` is 143).
+- On `godot_logger`: keep `event_mask` on errors, script errors and shader errors (1, 4 and 8; the default is 13), and set `breadcrumb_mask` and `log_mask` to 0, so no log line leaves as a breadcrumb or a Sentry Log (`log_mask` is 0 by default).
+- Turn on "Prevent Storing of IP Addresses" in the Sentry project's Security & Privacy settings. Sentry's docs name it as the way to stop the server storing IPs; `send_default_pii` only governs what the SDK sends.
 
 ## Robot errors
 

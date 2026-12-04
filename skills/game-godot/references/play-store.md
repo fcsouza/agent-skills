@@ -1,6 +1,6 @@
 # Publishing a children's game on Google Play
 
-What one Godot 4.7.2 game for ages 6 to 10 needed to reach production review, done in Play Console on 2026-12-03 on a business account that already had production access. Play Console screens change; treat the order as a checklist, not as Google's documentation.
+What one Godot 4.7.2 game for ages 6 to 10 needed to reach production review, done in Play Console on 2026-12-03 on a business account that already had production access. Play Console screens change; treat the order as a checklist from one account's experience, not as Google's documentation. Timings and screen behaviour below were observed, not taken from a Google page.
 
 ## Order of work
 
@@ -8,7 +8,7 @@ What one Godot 4.7.2 game for ages 6 to 10 needed to reach production review, do
 2. **App content**, every item on the dashboard:
    - Privacy policy URL. A children's game needs its own page that names what the game sends, to whom, and how a parent asks for deletion.
    - Ads: say whether the build shows ads today, not whether it will.
-   - Target audience and content: picking ages under 13 puts the app under the Families policies. Teacher Approved is an opt-in on the same flow for apps that meet them.
+   - Target audience and content: targeting children puts the app under the Families policies. Apps that meet them can opt in to Teacher Approved; Google does not guarantee inclusion.
    - Content rating (IARC questionnaire). Accepting its terms is the account owner's call.
    - Data safety: list each data type the build and its SDKs send, such as crash logs, diagnostics, an app-generated ID or approximate location from an IP. Answer for the build being uploaded; update it when ads or purchases arrive.
    - Advertising ID, government, financial and health declarations.
@@ -16,7 +16,7 @@ What one Godot 4.7.2 game for ages 6 to 10 needed to reach production review, do
 4. **Store listing.** Name, short and full description, icon 512x512, feature graphic 1024x500, phone screenshots, and an optional YouTube trailer. Play refuses a private video; use unlisted or public.
 5. **Countries.** Add them in the production track's Countries / regions tab, then Save. Countries can be added later without a new bundle.
 6. **Release.** Edit release, Next, read the errors and warnings, Save.
-7. **Send for review** from Publishing overview. Play runs quick checks for up to about 15 minutes, then the changes are "in review"; Google says reviews usually finish within 7 days. With managed publishing off, the app goes live when approved.
+7. **Send for review** from Publishing overview. Play runs quick checks for up to about 15 minutes, then the changes are "in review"; the Console showed a wait of up to 7 days. With managed publishing off, the app goes live when approved.
 
 Warnings about a missing deobfuscation file or native debug symbols do not block a release. They only make crash reports harder to read.
 

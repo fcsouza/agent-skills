@@ -47,7 +47,7 @@ Launchers crop the icon to a circle or squircle. Android sizes each layer at 108
 
 ## Play's pre-launch robot
 
-Each upload to Play gets a pre-launch report: Google installs the build on its device lab and crawls it. A 4.7.2 build there ran on an emulated phone whose GPU was "Google SwiftShader" (`OpenGL ES 3.0 SwiftShader 4.1.0.7`). Real phones do not hit the limits below.
+Each upload to Play gets a pre-launch report: Google installs the build on its device lab and crawls it. A 4.7.2 build there ran on an emulated phone whose GPU was "Google SwiftShader" (`OpenGL ES 3.0 SwiftShader 4.1.0.7`). Real phones are unlikely to hit the limits below.
 
 - **3D lights.** Godot's Compatibility renderer compiles every 3D material once with omni, spot and area lights on, sized by `rendering/limits/opengl/max_renderable_lights` (default 32) and `max_lights_per_object` (default 8). On SwiftShader that program needs more fragment uniforms than the 261 it allows, and each new material logs "Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS". A game that lights 3D only with `DirectionalLight3D` can set both limits to 2, the lowest the editor allows; directional lights are not counted.
 - **2D lights.** The lit canvas shader sizes its light array from the GPU (64 or 256), with no project setting, so it can never link on SwiftShader. Avoid `Light2D` nodes in a game the robot crawls. A test that scans scenes and scripts for `OmniLight3D`, `SpotLight3D`, `AreaLight3D` and `Light2D` keeps them out.
