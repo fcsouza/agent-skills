@@ -1,6 +1,6 @@
 # Sources
 
-Every URL below was opened on 2026-11-14, except the two sections added on 2026-12-03, which mark each line "checked" or "noted". Godot documentation pages were read from the rst source of the docs' `stable` branch (version 4.7, the source of docs.godotengine.org/en/stable) and each rendered page was confirmed to load.
+Every URL below was opened on 2026-11-14, except the sections added on 2026-12-03 and 2026-12-04, which mark each line "checked" or "noted". Godot documentation pages were read from the rst source of the docs' `stable` branch (version 4.7, the source of docs.godotengine.org/en/stable) and each rendered page was confirmed to load.
 
 ## Version and releases
 
@@ -122,3 +122,12 @@ These lines record what a Godot 4.7.2 Android project found. The pages were name
 - Sentry, "Server-Side Data Scrubbing" - https://docs.sentry.io/security-legal-pii/scrubbing/server-side-scrubbing/ - supports: the server can be set to prevent IP addresses from being stored - checked 2026-12-03
 
 The Play Console steps in `play-store.md` (review timing, the quick checks, private videos, version codes, screen behaviour) were observed on one account on 2026-12-03; no Google page in this list states them.
+
+Added on 2026-12-04:
+
+- Godot Docs, "Control" - https://docs.godotengine.org/en/stable/classes/class_control.html - supports: `mouse_filter` defaults to `MOUSE_FILTER_STOP`; STOP marks events handled, PASS bubbles them to the parent, IGNORE receives none - checked 2026-12-04
+- Godot Docs, "Feature tags" - https://docs.godotengine.org/en/stable/tutorials/export/feature_tags.html - supports: `editor` means running on an editor build - checked 2026-12-04
+- Google Cloud Help, "Manage OAuth App Branding" - https://support.google.com/cloud/answer/15549049 - supports: the app name and logo show on the consent screen only after brand verification; the app uses only authorized domains - checked 2026-12-04
+- Google for Developers, "Brand verification" - https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification - supports: domains in the home page, privacy and terms links must be authorized domains, verified in Search Console with an account that is an Owner or Editor of the project - checked 2026-12-04
+
+Observed on Godot 4.7.2 on 2026-12-04, with no page behind them: a headless probe showed a lambda that captures a local stays connected after its node is freed while a method or a self-only lambda does not; `get_meta(key, null)` logs an error; `Label` defaults to `MOUSE_FILTER_IGNORE` and `PanelContainer` to `MOUSE_FILTER_STOP`. The `adb` server, MIUI, Kotlin `Boolean`, `PlayGamesInitProvider`, 2-step verification and Sentry `threads` notes come from one project and one device.

@@ -15,7 +15,8 @@ For a game with a parental or consent switch, the SDK must not start before the 
 2. Set `application/run/main_loop_type` to a `SceneTree` subclass.
 3. In its `_initialize()`, call `SentrySDK.init(func(options): ...)` only when the switch allows it.
 4. Reach the SDK with `Engine.get_singleton("SentrySDK")`, so a build without the add-on still runs.
-5. Add a `before_send` callback that returns `null` when the switch has turned off. Call `SentrySDK.close()` to stop the SDK.
+5. Start it only in an exported build: skip the init when `OS.has_feature("editor")` is true. Editor runs and headless test runs otherwise fill the project with errors no player saw.
+6. Add a `before_send` callback that returns `null` when the switch has turned off. Call `SentrySDK.close()` to stop the SDK.
 
 ## Android options
 
@@ -35,3 +36,7 @@ Send the error and its stack, not a trail of what the child did. In sentry-godot
 ## Robot errors
 
 Google Play's pre-launch robot runs on SwiftShader (`android.md`) and its errors arrive under `export_release`. In the init callback, read `RenderingServer.get_video_adapter_name()`, and when it contains "SwiftShader" in any case set `options.environment` to `prelaunch`. By then the SDK has already turned `{auto}` into a real name, so other GPUs keep it. Alerts stay on `export_release`; check `prelaunch` after each pre-launch report.
+
+## Reading an event through the API
+
+Observed with sentry-godot 2.5.1 on 2026-12-04: errors from Godot's logger arrived with `stacktrace: null` on the event's `exception` entry. The GDScript frames, with file and line, were in the `threads` entry, on the thread marked `crashed`.
