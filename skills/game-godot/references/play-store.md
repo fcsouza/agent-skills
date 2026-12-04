@@ -1,0 +1,34 @@
+# Publishing a children's game on Google Play
+
+What one Godot 4.7.2 game for ages 6 to 10 needed to reach production review, done in Play Console on 2026-12-03 on a business account that already had production access. Play Console screens change; treat the order as a checklist, not as Google's documentation.
+
+## Order of work
+
+1. **Bundle on the production track.** Upload the signed AAB (`android.md`) to a draft production release, with release notes per language.
+2. **App content**, every item on the dashboard:
+   - Privacy policy URL. A children's game needs its own page that names what the game sends, to whom, and how a parent asks for deletion.
+   - Ads: say whether the build shows ads today, not whether it will.
+   - Target audience and content: picking ages under 13 puts the app under the Families policies. Teacher Approved is an opt-in on the same flow for apps that meet them.
+   - Content rating (IARC questionnaire). Accepting its terms is the account owner's call.
+   - Data safety: list each data type the build and its SDKs send, such as crash logs, diagnostics, an app-generated ID or approximate location from an IP. Answer for the build being uploaded; update it when ads or purchases arrive.
+   - Advertising ID, government, financial and health declarations.
+3. **Store settings.** App category and the store contact e-mail. The contact editor has its own "Save and publish" and then a second "Save and publish" in a confirmation dialog; closing the editor after the first click saves nothing.
+4. **Store listing.** Name, short and full description, icon 512x512, feature graphic 1024x500, phone screenshots, and an optional YouTube trailer. Play refuses a private video; use unlisted or public.
+5. **Countries.** Add them in the production track's Countries / regions tab, then Save. Countries can be added later without a new bundle.
+6. **Release.** Edit release, Next, read the errors and warnings, Save.
+7. **Send for review** from Publishing overview. Play runs quick checks for up to about 15 minutes, then the changes are "in review"; Google says reviews usually finish within 7 days. With managed publishing off, the app goes live when approved.
+
+Warnings about a missing deobfuscation file or native debug symbols do not block a release. They only make crash reports harder to read.
+
+## Decisions the agent leaves to the owner
+
+- Accepting terms (IARC, program agreements) and ticking legal certifications, such as compliance with children's privacy laws.
+- Sending for review: it is outward-facing and starts Google's clock.
+- Countries outside the home market. A children's game that ships first in Brazil under LGPD and ECA Digital needs legal advice before EU countries: GDPR article 8 asks for parental consent for under-16s (member states may lower it to 13), and the privacy page cites only Brazilian law.
+- The store contact e-mail and website, which are public.
+
+## Browser automation notes
+
+- Material checkboxes and radios in the Console tick only when the click lands on the box itself (`.mdc-checkbox__background`), not on the label text. Scroll the box to the middle of the screen first, then read the checked state back with a script before moving on.
+- Typing into a field that shows placeholder text can leave the model empty; set the value through the form input instead and check it.
+- Screenshots can lag behind the page. Read the page text to confirm a save.

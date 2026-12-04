@@ -1,7 +1,7 @@
 ---
 name: game-godot
 description: >-
-  Covers building a game client in Godot 4 for this pack: when Godot fits, GDScript or C#, editing text scenes and running headless imports, scripts, tests and exports from the command line, Godot 3 habits that break in Godot 4, what to commit, community MCP servers, connecting to the Bun game server over WebSocketPeer with Better Auth, saves and translations, Android export (tall screens, adaptive icons, splash, Gradle and JDK), and Sentry error reports. Use when a game's client, editor tooling or export pipeline is in Godot, when GDScript or .tscn files written from an older Godot fail, or when a Godot build must talk to the pack's authoritative server.
+  Covers building a game client in Godot 4 for this pack: when Godot fits, GDScript or C#, editing text scenes and running headless imports, scripts, tests and exports from the command line, Godot 3 habits that break in Godot 4, what to commit, community MCP servers, connecting to the Bun game server over WebSocketPeer with Better Auth, saves and translations, Android export (tall screens, adaptive icons, splash, Gradle and JDK, signing, Play's pre-launch robot), publishing a children's game on Google Play, and Sentry error reports. Use when a game's client, editor tooling or export pipeline is in Godot, when GDScript or .tscn files written from an older Godot fail, or when a Godot build must talk to the pack's authoritative server.
 ---
 
 # Godot
@@ -93,7 +93,7 @@ The traps an older model hits most. The full list, with 4.4 to 4.7 changes, is i
 
 ## Mobile builds
 
-Portrait Android needs base 720x1280, stretch `canvas_items` and aspect `expand` (not `keep`, which letterboxes on tall phones), an adaptive icon, and a boot splash. The JDK must stay within what the build template's Gradle supports. `references/android.md` has the numbers and option names. `references/sentry.md` covers crash reports behind a consent switch. `references/art-pipeline.md` covers image-model parts and sound loudness.
+Portrait Android needs base 720x1280, stretch `canvas_items` and aspect `expand` (not `keep`, which letterboxes on tall phones), an adaptive icon, and a boot splash. The JDK must stay within what the build template's Gradle supports. `references/android.md` has the numbers and option names. `references/sentry.md` covers crash reports behind a consent switch. `references/art-pipeline.md` covers image-model parts and sound loudness. `references/play-store.md` is the checklist from bundle to production review for a children's game.
 
 ## Pitfalls
 
@@ -113,16 +113,20 @@ Portrait Android needs base 720x1280, stretch `canvas_items` and aspect `expand`
 - A test that reads the real `user://`: it passes on your machine and fails on a clean runner.
 - `queue_free()` then `get_node(name)` in the same frame, or `await get_tree().create_timer()` on a node that may close first: `references/gdscript-traps.md`.
 - `display/window/stretch/aspect = "keep"` on a phone game: black bars on 19.5:9 and 20:9 screens.
+- `ProjectSettings.get_setting()` for a value with a `.release` override: it returns the base value. Use `get_setting_with_override()`.
+- Movie Maker without `--quit-after`, or to `.avi`: the file grows until the disk fills. Record `.ogv` with a frame cap.
+- 3D light limits left at 32 and 8, or any `Light2D`, in a build Play's pre-launch robot crawls: shaders fail to link on its SwiftShader GPU (`references/android.md`).
 - `android/` unanchored in `.gitignore`: it also hides `addons/*/bin/android`.
 - A community MCP server's `game_eval`, `godot_exec` or `execute_editor_script`: they run arbitrary GDScript.
 
 ## Files
 
-- `references/project-and-cli.md`: read when creating a project, editing `.tscn` or `.tres` by hand, running headless imports, scripts, tests or exports, or setting up CI.
+- `references/project-and-cli.md`: read when creating a project, editing `.tscn` or `.tres` by hand, running headless imports, scripts, tests or exports, reading settings per build type, recording video, or setting up CI.
 - `references/gdscript-traps.md`: read when writing or fixing GDScript, or porting code written for Godot 3 or an older 4.x.
-- `references/android.md`: read when exporting to Android: screen stretch and safe area, boot splash, adaptive icon, Gradle and JDK versions, installing on a device.
+- `references/android.md`: read when exporting to Android: screen stretch and safe area, boot splash, adaptive icon, Gradle and JDK versions, Play's pre-launch robot, signing the AAB, installing on a device.
 - `references/sentry.md`: read when adding Sentry to a Godot game, above all behind a parental or consent switch.
 - `references/art-pipeline.md`: read when a game's art or sound effects come from generators.
+- `references/play-store.md`: read when publishing on Google Play, above all a game for children: app content, store settings, countries and sending for review.
 - `references/networking.md`: read when connecting a Godot client to the Bun server: the WebSocketPeer loop, the Origin and authentication options per platform, and where interpolation runs.
 - `references/saves-and-data.md`: read when saving player data, parsing JSON from the server, or loading files a player could have touched.
 - `references/agent-tooling.md`: read when a user asks for a Godot MCP server or skill set, or before installing one.
