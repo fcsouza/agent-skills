@@ -1,6 +1,6 @@
 # Sources
 
-Every URL below was opened on 2026-11-14, except the section added on 2026-12-03, which marks each line "checked" or "noted". Godot documentation pages were read from the rst source of the docs' `stable` branch (version 4.7, the source of docs.godotengine.org/en/stable) and each rendered page was confirmed to load.
+Every URL below was opened on 2026-11-14, except the two sections added on 2026-12-03, which mark each line "checked" or "noted". Godot documentation pages were read from the rst source of the docs' `stable` branch (version 4.7, the source of docs.godotengine.org/en/stable) and each rendered page was confirmed to load.
 
 ## Version and releases
 
@@ -106,3 +106,19 @@ These lines record what a Godot 4.7.2 Android project found. The pages were name
 - Sentry, "Sentry for Godot" - https://docs.sentry.io/platforms/godot/ - supports: sentry-godot SDK options and manual init - noted 2026-12-03
 - getsentry, "sentry-godot" README and releases - https://github.com/getsentry/sentry-godot - supports: 1.x and 2.x need Godot 4.5 or later; 2.5.1 released 2026-11-12 - checked 2026-12-03
 - Android Developers, "Adaptive icons" - https://developer.android.com/develop/ui/views/launch/icon_design_adaptive - supports: 108x108 dp layers, 66x66 dp safe zone - checked 2026-12-03
+
+## Added 2026-12-03 from the same project's Play launch
+
+- Godot Engine, `ProjectSettings.xml` at 4.7.2-stable - https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/ProjectSettings.xml - supports: get_setting_with_override applies feature tag overrides; get_setting does not - checked 2026-12-03
+- Godot Docs, "Creating movies" - https://docs.godotengine.org/en/stable/tutorials/animation/creating_movies.html - supports: OGV recommended and editor builds only; AVI MJPEG capped at 4 GB; PNG sequence with WAV; --quit-after N frames; --fixed-fps; Editor > Movie Writer settings; movie feature tag - checked 2026-12-03
+- Godot Engine, `rasterizer_scene_gles3.cpp` and `scene.glsl` at 4.7.2-stable - https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/gles3/rasterizer_scene_gles3.cpp - supports: MAX_LIGHT_DATA_STRUCTS and MAX_FORWARD_LIGHTS come from max_renderable_lights and max_lights_per_object; omni, spot and area light data in the default specialization - checked 2026-12-03
+- Godot Engine, `rasterizer_canvas_gles3.cpp` at 4.7.2-stable - https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/gles3/rasterizer_canvas_gles3.cpp - supports: canvas MAX_LIGHTS set to 64 or 256 from GL_MAX_UNIFORM_BLOCK_SIZE, with no project setting - checked 2026-12-03
+- Google, SwiftShader `Context.h` - https://github.com/google/swiftshader/blob/214ec337a0b2745e6c41fbb3d562fa517122812f/src/OpenGL/libGLESv2/Context.h#L84 - supports: GL_MAX_FRAGMENT_UNIFORM_VECTORS is 261 on legacy SwiftShader GLES - checked 2026-12-03
+- getsentry, `SentryOptions.xml` at 2.5.1 - https://github.com/getsentry/sentry-godot/blob/2.5.1/doc_classes/SentryOptions.xml - supports: environment settable in the init callback; max_breadcrumbs; godot_logger event, breadcrumb and log masks - checked 2026-12-03
+- Google Play Console Help, "Use pre-launch reports to identify issues" - https://support.google.com/googleplay/android-developer/answer/9842757 - supports: reports run automatically after a bundle upload, on devices in Google's test lab, results usually within an hour - checked 2026-12-03
+- Google Play Console Help, "Families policies" - https://support.google.com/googleplay/android-developer/answer/9893335 - supports: apps that comply with the Families policies can opt in to Teacher Approved, with no guarantee of inclusion - checked 2026-12-03
+- EUR-Lex, "Regulation (EU) 2016/679 (GDPR), article 8" - https://eur-lex.europa.eu/eli/reg/2016/679/oj - supports: parental consent for information society services offered to children under 16, which member states may lower to 13 - noted 2026-12-03
+- getsentry, `SentryGodotLoggerOptions.xml` at 2.5.1 - https://github.com/getsentry/sentry-godot/blob/2.5.1/doc_classes/SentryGodotLoggerOptions.xml - supports: breadcrumb_mask default 143 (includes log messages); event_mask default 13; log_mask default 0 - checked 2026-12-03
+- Sentry, "Server-Side Data Scrubbing" - https://docs.sentry.io/security-legal-pii/scrubbing/server-side-scrubbing/ - supports: the server can be set to prevent IP addresses from being stored - checked 2026-12-03
+
+The Play Console steps in `play-store.md` (review timing, the quick checks, private videos, version codes, screen behaviour) were observed on one account on 2026-12-03; no Google page in this list states them.

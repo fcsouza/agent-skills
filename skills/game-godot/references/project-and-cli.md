@@ -124,6 +124,25 @@ On a developer machine, tests and the real game read the same `user://`. A test 
 - Every test uses its own `user://` paths (a folder per test, removed in `after_each`).
 - Game code that runs under the test runner must not touch real files. Guard it with a check that the main loop is the game's own `SceneTree` subclass (set through `application/run/main_loop_type`); under GUT it is not, so skip the real reads and writes.
 
+## Settings per build type
+
+A setting can carry a feature-tag override, such as `game/api_url.release` beside `game/api_url`. `ProjectSettings.get_setting()` ignores the override and returns the base value. `get_setting_with_override()` applies the tag that matches the running build. A release build that reads its server URL with `get_setting` talks to the debug server, or to none:
+
+```gdscript
+# Godot 4.7. project.godot holds api_url="" and api_url.release="https://api.example.com"
+var url := String(ProjectSettings.get_setting_with_override("game/api_url"))
+```
+
+## Record gameplay video (Movie Maker)
+
+`godot --path . --write-movie out.ogv --fixed-fps 30 --quit-after 900` renders 900 frames at a steady 30 fps, with the game's sound, whatever the machine's speed. The extension picks the writer:
+
+- `.ogv` (Theora): the docs recommend it. It records only from an editor build, which the `godot` CLI is.
+- `.avi` (MJPEG): capped at 4 GB. A run that never quits keeps writing until the disk fills; one scripted tour left a 12 GB file (2026-12-03).
+- `.png`: an image sequence plus a WAV, with large files.
+
+Always pass `--quit-after`, or end the run from the script with `get_tree().quit()`. Drive the tour from a script that taps through the screens, with a seeded save in its own user folder so the real save is never touched. Quality settings are under Editor > Movie Writer, and a `movie` feature tag can raise quality only while recording.
+
 ## `project.godot` after an import
 
 `godot --headless --import` rewrites `project.godot`: it drops settings equal to their defaults and adds per-developer editor plugin lines. Never commit `project.godot` wholesale after an import or an editor session. Edit it by hand for the change you mean to make, and read `git diff project.godot` before every commit.
