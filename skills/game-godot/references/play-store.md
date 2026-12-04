@@ -20,6 +20,13 @@ What one Godot 4.7.2 game for ages 6 to 10 needed to reach production review, do
 
 Warnings about a missing deobfuscation file or native debug symbols do not block a release. They only make crash reports harder to read.
 
+## Play Games Services
+
+Observed with the `godot-play-game-services` plugin on Godot 4.7.2, 2026-12-04:
+
+- The Play Games SDK signs the player in when the app starts. Removing `PlayGamesInitProvider` from the manifest to stop that broke every later call with "PlayGamesSdk has not been initialized". Keep the provider; if a parental switch must gate Play Games, gate the calls, not the start.
+- The OAuth consent screen's brand (name and logo) shows to users only after Google verifies it. The domains in the home page, privacy and terms links must be authorized on the Branding page and verified in Google Search Console by an owner or editor of the Cloud project. The Cloud console asks every signed-in account for 2-step verification; with several Google accounts in one browser, add `authuser=N` to the console URL to pick the account that owns the project.
+
 ## Decisions the agent leaves to the owner
 
 - Accepting terms (IARC, program agreements) and ticking legal certifications, such as compliance with children's privacy laws.
