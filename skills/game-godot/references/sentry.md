@@ -39,4 +39,4 @@ Google Play's pre-launch robot runs on SwiftShader (`android.md`) and its errors
 
 ## Reading an event through the API
 
-Errors from Godot's logger arrive with `stacktrace: null` on the `exception` entry. The GDScript frames, file and line, are in the event's `threads` entry, on the thread marked `crashed`.
+Observed with sentry-godot 2.5.1 on 2026-12-04: errors from Godot's logger arrived with `stacktrace: null` on the event's `exception` entry. The GDScript frames, with file and line, were in the `threads` entry, on the thread marked `crashed`.

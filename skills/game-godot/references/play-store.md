@@ -24,8 +24,8 @@ Warnings about a missing deobfuscation file or native debug symbols do not block
 
 Observed with the `godot-play-game-services` plugin on Godot 4.7.2, 2026-12-04:
 
-- The Play Games SDK signs the player in when the app starts. Removing `PlayGamesInitProvider` from the manifest to stop that broke every later call with "PlayGamesSdk has not been initialized". Keep the provider; if a parental switch must gate Play Games, gate the calls, not the start.
-- The OAuth consent screen's brand (name and logo) shows to users only after Google verifies it. The domains in the home page, privacy and terms links must be authorized on the Branding page and verified in Google Search Console by an owner or editor of the Cloud project. The Cloud console asks every signed-in account for 2-step verification; with several Google accounts in one browser, add `authuser=N` to the console URL to pick the account that owns the project.
+- The Play Games SDK signs the player in when the app starts. Removing `PlayGamesInitProvider` from the manifest to stop that broke every later call with "PlayGamesSdk has not been initialized". Keep the provider. The start-up sign-in then runs before any parental switch can act, so name Play Games in the privacy page and the Data safety form; a switch can gate only the later calls.
+- The OAuth consent screen's brand (name and logo) shows to users only after Google verifies it. The domains in the home page, privacy and terms links must be authorized on the Branding page and verified in Google Search Console by an owner or editor of the Cloud project. The Cloud console asked each account we signed in with to turn on 2-step verification; with several Google accounts in one browser, add `authuser=N` to the console URL to pick the account that owns the project.
 
 ## Decisions the agent leaves to the owner
 

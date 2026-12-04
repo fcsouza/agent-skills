@@ -74,12 +74,14 @@ Raise `version/code` in `export_presets.cfg` before every upload: Play refuses a
 
 Ask before taking `adb exec-out screencap` of a person's own phone: it captures whatever is on screen, such as the lock screen, notifications or an open email, and not only the game. Have them open the app and look, or capture only after they say the game is in front.
 
-An agent's shell may kill the `adb` server between commands, so every other call says the device is gone. Start the server from a terminal the person owns (`adb kill-server; adb start-server`) and leave it running; the agent's `adb` calls then reach it. When `adb devices` lists nothing, say the cable or the authorization prompt is the likely cause and stop retrying.
+Observed 2026-12-04: an agent's shell killed the `adb` server between commands, so every other call said the device was gone. Start the server from a terminal the person owns (`adb kill-server; adb start-server`) and leave it running; the agent's `adb` calls then reach it. When `adb devices` lists nothing, say the cable or the authorization prompt is the likely cause and stop retrying.
 
-To edit a debug build's save on the device, force-stop the game first (`adb shell am force-stop <package>`), or its next autosave writes over the edit. Read and write through `adb exec-out run-as <package> cat files/...` and `adb shell "run-as <package> sh -c 'cat > files/...'" < local.json`. Recompute any checksum in the save's envelope.
+To edit a debug build's save on the device, force-stop the game first (`adb shell am force-stop <package>`), or its next autosave writes over the edit. `run-as` works only on a debuggable build, and `files/` is Godot's `user://`. Read and write through `adb exec-out run-as <package> cat files/...` and `adb shell "run-as <package> sh -c 'cat > files/...'" < local.json`. Recompute any checksum in the save's envelope.
 
-Xiaomi and Redmi phones fail `adb install` with `INSTALL_FAILED_USER_RESTRICTED` until "Install via USB" is on in developer options and the prompt on the device is accepted. `adb shell input tap` and `swipe` do nothing on MIUI until "USB debugging (Security settings)" is on as well.
+Xiaomi and Redmi phones fail `adb install` with `INSTALL_FAILED_USER_RESTRICTED` until "Install via USB" is on in developer options and the prompt on the device is accepted. On one Redmi phone, `adb shell input tap` and `swipe` did nothing until "USB debugging (Security settings)" was on as well.
 
 ## Android plugins
 
 A Kotlin `Boolean` returned from a Godot Android plugin method arrived in GDScript as an `int` (1 or 0) on Godot 4.7.2, so `if result == true` failed. Accept both: `result is bool and result or result is int and result != 0`.
+
+The Play Games Services plugin and its manifest provider: `play-store.md`.
