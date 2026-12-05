@@ -164,7 +164,9 @@ A seller's payout is a `POST /v3/transfers` made with that seller's subaccount k
 
 - `GET /v3/transfers/{id}` answers `200` only to the owner's key; the root's key gets `404`.
 - `GET /v3/transfers` ignores `externalReference`; filter in your code.
-- The withdrawal-validation `TRANSFER` body names no subaccount. Find your payout row by `externalReference`, then read the transfer with that row's key.
+- The withdrawal-validation `TRANSFER` body names no subaccount.
+
+This skill's rule: find your payout row by `externalReference`, then read the transfer with that row's key, and refuse when either step fails.
 
 ## Pitfalls
 

@@ -64,7 +64,7 @@ The `TRANSFER` body names no subaccount. Observed in sandbox on 2026-12-05, not 
 
 This skill's rule, for a `TRANSFER`:
 
-1. Find your payout row by `externalReference` (or by the stored transfer `id`). No row means refuse; Asaas's checklist says never approve an operation you do not know.
+1. Find your payout row by `externalReference`. The call can arrive before your code has saved the transfer `id`, so do not depend on the id. No row means refuse; Asaas's checklist says never approve an operation you do not know.
 2. Read `GET /v3/transfers/{id}` with that row's subaccount key. Approve only on `200` with the same `externalReference`, value and payee as your row. A `404`, a timeout or a mismatch means refuse.
 
 One authenticated call per request keeps you inside the answer window, which the docs do not state. Three failed calls, or an answer without a valid status, cancel the operation.
