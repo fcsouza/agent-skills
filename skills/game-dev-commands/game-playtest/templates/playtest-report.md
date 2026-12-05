@@ -2,6 +2,14 @@
 
 A paper playtest of [proposal], run on [date]. The critic and [N] simulated players each read [what they read], alone. These are hypotheses, not test results. The proof comes from real players.
 
+## Scores
+
+| Persona | Would play | Score (1 to 5) |
+|---------|------------|----------------|
+| [persona] | yes / maybe / no | [score] |
+
+Do not average them: each is one audience.
+
 ## What repeated
 
 - [A problem two or more raised on their own, and who raised it.]
