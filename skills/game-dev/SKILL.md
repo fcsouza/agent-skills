@@ -74,6 +74,7 @@ Find the task in the table, then load the skill named beside it. Commands run a 
 | Build one component from the plan | `/game-build` (`game-build`) |
 | Add a post-MVP feature to the plan | `/game-expand` (`game-expand`) |
 | Add a faction, location, NPC or event to the lore | `/game-lore` (`game-lore`) |
+| Get a first look at a proposal from a critic and simulated players | `/game-playtest` (`game-playtest`) |
 | Design one quest end to end | `/game-quest` (`game-quest`) |
 | Audit code against the design rules | `/game-review` (`game-review`) |
 
@@ -84,6 +85,7 @@ Installed as the Claude Code plugin, the commands are `/game-dev:<name>`, for ex
 - `docs/mvp-first-draft.md`: the MVP plan, created by `game-architect`, then extended by `game-expand`.
 - `docs/build-registry.md`: components built so far, created and kept by `game-build`.
 - `docs/world-lore.md`: canonical world state, created by `game-architect`, then kept by `game-lore`.
+- `docs/playtests/NN-<topic>.md`: paper playtest reports, written by `game-playtest`.
 - `docs/quest-registry.md`: every quest, created by `game-architect` (or by `game-quest` when missing), then kept by `game-quest`.
 
 ## Rules

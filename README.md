@@ -10,7 +10,7 @@ A plugin bundles skills you install in one step.
 
 | Plugin | Description | Platform |
 |--------|-------------|----------|
-| [game-dev](skills/game-dev/) | Game development skills for design, art and assets, engineering, narrative and infrastructure, seven workflow commands, and an index skill that routes a task to the right one | Game Dev |
+| [game-dev](skills/game-dev/) | Game development skills for design, art and assets, engineering, narrative and infrastructure, eight workflow commands, and an index skill that routes a task to the right one | Game Dev |
 | fstack | Four skills for trusting an agent's work: corrections encoded as checks, runtime verification, formal verification and UI fuzzing. See [fstack](#fstack) below | Claude Code |
 | standalone-skills | The eight skills under [Standalone](#standalone) below | Various |
 
@@ -166,6 +166,7 @@ Each workflow is a skill. In Claude Code you can also run it as a slash command.
 | [game-balance](skills/game-dev-commands/game-balance/) | Check economy, difficulty, progression and rewards for imbalances |
 | [game-review](skills/game-dev-commands/game-review/) | Audit game code for server authority, auth, payments and scope drift |
 | [game-lore](skills/game-dev-commands/game-lore/) | Add or update one lore entry and keep it consistent |
+| [game-playtest](skills/game-dev-commands/game-playtest/) | Run a paper playtest: a critic and simulated players read a proposal before you build |
 | [game-quest](skills/game-dev-commands/game-quest/) | Design one quest from objective tree to registry entry |
 
 ## Structure
@@ -181,7 +182,7 @@ skills/<skill-name>/
 └── ARCHITECTURE.md     # System design decisions (optional)
 ```
 
-The seven workflow commands sit under `skills/game-dev-commands/<name>/`.
+The eight workflow commands sit under `skills/game-dev-commands/<name>/`.
 
 - `SKILL.md` is always the entry point — read this first
 - `references/` holds deep-dive files that `SKILL.md` links to
