@@ -12,7 +12,7 @@ Inference: the transfer leaves the account whose key makes the call, so a seller
 
 - Statuses: `PENDING`, `SCHEDULED`, `BANK_PROCESSING`, `BLOCKED`, `DONE`, `CANCELLED`, `FAILED`. A failed transfer carries `failReason`.
 - `authorized` is `false` while the transfer waits for a Token SMS. An unscheduled Pix transfer needs Token APP and Token SMS turned off.
-- Events: `TRANSFER_CREATED`, `TRANSFER_PENDING`, `TRANSFER_IN_BANK_PROCESSING`, `TRANSFER_BLOCKED`, `TRANSFER_DONE`, `TRANSFER_FAILED`, `TRANSFER_CANCELLED`. Their payload carries `account.id`. Asaas prefers them to polling. Inference: they go to the webhooks of the account that made the transfer, since each account owns its webhooks.
+- Events: `TRANSFER_CREATED`, `TRANSFER_PENDING`, `TRANSFER_IN_BANK_PROCESSING`, `TRANSFER_BLOCKED`, `TRANSFER_DONE`, `TRANSFER_FAILED`, `TRANSFER_CANCELLED`. Their payload carries `account.id`. Asaas prefers them to polling. They go to the webhooks of the account that made the transfer (inference, since each account owns its webhooks; seen in sandbox, see "What an approval looks like" below).
 - Observed in sandbox on 2026-12-05, not in the docs: a Pix key that does not exist fails at once. The call itself returns `400` with code `invalid_action` and "A chave informada não foi encontrada."
 
 This skill's rule: write your payout row with its `externalReference` before the call, and store the transfer `id` from the response. The withdrawal-validation webhook and the events find the row by them.
@@ -60,14 +60,12 @@ The `TRANSFER` body names no subaccount. Observed in sandbox on 2026-12-05, not 
 - No account id, and `walletId` is `null`. The body alone does not tell you which subaccount asks.
 - `externalReference` came back as sent, so it ties the call to your payout row.
 - `bankAccount.cpfCnpj` came formatted with punctuation. The docs' example shows bare digits. For a key outside Asaas it came masked, such as `***.911.111-**`. `bankAccount.pixAddressKey` came back as the key you sent.
-
-This skill's rule: compare the destination by `pixAddressKey`, not by `cpfCnpj`.
 - Only `TRANSFER` was captured. In the docs, the `PAYMENT_SPLIT` example carries `originAccountId` and `destinationAccountId`; the other types were not tested.
 
-This skill's rule, for a `TRANSFER`:
+This skill's rule, for a `TRANSFER`. Compare the destination by `pixAddressKey`, not by `cpfCnpj`, which can be masked:
 
 1. Find your payout row by `externalReference`. The call can arrive before your code has saved the transfer `id`, so do not depend on the id. No row means refuse; Asaas's checklist says never approve an operation you do not know.
-2. Read `GET /v3/transfers/{id}` with that row's subaccount key. Approve only on `200` with the same `externalReference`, value and `pixAddressKey` as your row. A `404`, a timeout or a mismatch means refuse.
+2. Read `GET /v3/transfers/{id}` with that row's subaccount key. Approve only on `200` with the same `externalReference`, value and destination as your row. For a Pix transfer the destination is `pixAddressKey`; the reference lists it on the transfer, but the sandbox run saw it only in the webhook body, so check your read returns it. For a TED `pixAddressKey` is `null`: compare the `bankAccount` fields, or refuse TEDs. A `404`, a timeout, a missing field or a mismatch means refuse.
 
 One authenticated call per request keeps you inside the answer window, which the docs do not state. Three failed calls, or an answer without a valid status, cancel the operation.
 
@@ -81,7 +79,7 @@ What an approval looks like. Observed in sandbox on 2026-12-05, not in the docs:
 
 - Sandbox Pix transfers can go to Banco Central fictitious keys, such as `cliente-a00001@pix.bcb.gov.br` (owner CPF/CNPJ `99991111140`). The transfer is simulated as done, the value leaves the sandbox account, and no account is credited. The guide lists five such keys.
 - Observed in sandbox on 2026-12-05, not in the docs: both forms work as keys. `pixAddressKey: "99991111140"` with `pixAddressKeyType: CPF`, and `cliente-a00001@pix.bcb.gov.br` with `EMAIL`, each answered `200` with `PENDING`. The CPF key resolved to a made-up owner and bank, different on each call (one was a Nubank account). The e-mail key resolved to "Banco Virtual - BACEN".
-- `99991111140` fails the CPF check digit. A flow that requires the payout key to be the seller's own validated document cannot use it; test that flow with a key from a second sandbox account.
+- A flow that requires the payout key to be the seller's own document cannot use these keys: their owner is made up, and the CPF key's owner changed on each call. Test that flow with a key registered in a second sandbox account.
 - To see the credit side too, transfer to a Pix key registered in a second sandbox account.
 - TED results are simulated by hand in the sandbox interface: confirm or fail.
 - The API creates only `EVP` Pix keys. Observed in sandbox on 2026-12-05, not in the docs: a CNPJ key returned "tipo de chave não suportada", and a new subaccount's `EVP` key became `ACTIVE` by itself after approval.
