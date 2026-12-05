@@ -19,7 +19,7 @@
     {
       "name": "game-dev",
       "source": "./",
-      "description": "Game development skills: design, engineering, narrative, infrastructure and seven workflow commands, with an index skill that routes to them.",
+      "description": "Game development skills: design, engineering, narrative, infrastructure and eight workflow commands, with an index skill that routes to them.",
       "keywords": [
         "game-dev",
         "game-design",
@@ -68,6 +68,7 @@
         "./skills/game-dev-commands/game-build",
         "./skills/game-dev-commands/game-expand",
         "./skills/game-dev-commands/game-lore",
+        "./skills/game-dev-commands/game-playtest",
         "./skills/game-dev-commands/game-quest",
         "./skills/game-dev-commands/game-review"
       ]

@@ -1,0 +1,4 @@
+# Sources
+
+- Mingqian Zheng, Jiaxin Pei, Lajanugen Logeswaran, Moontae Lee, David Jurgens, "When 'A Helpful Assistant' Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models" (Findings of EMNLP 2024) - https://arxiv.org/abs/2311.10054 - supports: a persona in the system prompt does not improve model performance, and each persona's effect "can be largely random" (the pitfall on personas of famous people) - checked 2026-12-05
+- Maria Rosala and Kate Moran, "Synthetic Users: If, When, and How to Use AI-Generated 'Research'" (Nielsen Norman Group, 2024) - https://www.nngroup.com/articles/synthetic-users/ - supports: synthetic users are useful for desk research and generating hypotheses, not for final decision-making, and cannot replace real people (the opening line and the pitfall on treating the table as a test) - checked 2026-12-05
