@@ -1,12 +1,12 @@
 ---
 name: asaas
 description: >-
-  Use when building or debugging an integration with the Asaas payment API (Brazil): Pix charges and QR codes, Pix Automático recurring debit, subscriptions, payment links, boleto, card, customers, refunds, webhooks or a paused webhook queue, or a `$aact_` API key that arrives empty. Also use when the user says Asaas, cobrança, assinatura via Pix, QR code copia e cola, asaas-access-token, subconta or split de pagamento.
+  Use when building or debugging an integration with the Asaas payment API (Brazil): Pix charges and QR codes, Pix Automático recurring debit, subscriptions, payment links, boleto, card, customers, refunds, transfers and seller payouts, webhooks or a paused webhook queue, or a `$aact_` API key that arrives empty. Also use when the user says Asaas, cobrança, assinatura via Pix, QR code copia e cola, asaas-access-token, subconta, BaaS, saque, validação de saque or split de pagamento.
 ---
 
 # Asaas API
 
-Brazilian payment provider. REST and JSON, one API key per environment. Every claim below is traced in `references/sources.md`. Lines marked "this skill's rule" are advice, not vendor facts. Lines marked "inference" follow from a doc line, but no page states them outright. Lines marked "observed in production, not in the docs" or "observed in sandbox, not in the docs" come from live integrations and may change without notice.
+Brazilian payment provider. REST and JSON, one API key per environment. Every claim below is traced in `references/sources.md`. Lines marked "this skill's rule" are advice, not vendor facts. Lines marked "inference" follow from a doc line, but no page states them outright. Lines marked "observed in production, not in the docs" or "observed in sandbox, not in the docs" (with a date when one run supports them) come from live integrations and may change without notice.
 
 The docs serve Markdown: append `.md` to any `docs.asaas.com/docs/<page>` or `/reference/<page>` URL. `https://docs.asaas.com/llms.txt` indexes the per-section indexes (`/docs/llms.txt`, `/reference/llms.txt`, `/recipes/llms.txt`, `/changelog/llms.txt`). The docs MCP server at `https://docs.asaas.com/mcp` has six tools: `search`, `fetch`, `list-endpoints`, `get-endpoint`, `search-endpoints` and `execute-request`. Read the guide page before you write code. The guide pages carry rules the reference pages leave out, and some pages still contradict each other.
 
@@ -141,6 +141,8 @@ POST /v3/sandbox/myAccount/approve       (approves the sandbox account)
 
 Observed in sandbox, not in the docs: `/sandbox/payment/{id}/confirm` settles the charge as a boleto, and refunds work only for Pix and card. So a charge confirmed through `/confirm` cannot be refunded in sandbox, splits included. Paying the QR code from a second sandbox account (below) may settle it as Pix; that path was not tried.
 
+To test a Pix transfer, send it to a Banco Central fictitious key such as `cliente-a00001@pix.bcb.gov.br` (simulated as done, nobody is credited) or to a key in a second sandbox account. See `references/transfers.md`.
+
 To pay a Pix QR code with `POST /v3/pix/qrCodes/pay`, use a second sandbox account that holds a balance. A QR code from an account with no Pix key can return 404. Email and SMS notifications do go out in sandbox, so use only addresses and numbers you may use.
 
 ## Subaccounts and payment split
@@ -153,7 +155,18 @@ A marketplace gives each seller a subaccount (`POST /v3/accounts`, root key) and
 - Track onboarding with the `ACCOUNT_STATUS_*` webhooks; the account is approved when `general` is `APPROVED`. Each subaccount has its own webhooks; tell sellers apart by `account.id`, or by a tenant id in each subaccount's webhook URL.
 - Split is blocked until the root account enables it in Integrações > Segurança. Until then a request with `split` returns `invalid_action`.
 - Split uses `netValue`, after fees. Percentages may not exceed 100%; the total may not exceed the net value. Never list the issuing account's own `walletId`: the remainder stays with whoever issued the charge, so the issuing key sets which way the money flows (inference).
+- BaaS in sandbox: set "Habilitar White Label para subcontas" to Sim and "Modelo da operação" to Cliente Baas. Observed in sandbox on 2026-12-05, not in the docs: approval was instant, and an `IDENTIFICATION` group with no `onboardingUrl` still refused an API upload. In the reference, `GET /v3/myAccount/documents` keeps `rejectReasons` once, beside the `data` list, not on each group.
 - A refund reverses the splits; `splitRefunds` sets how much each recipient returns. A subscription whose split outgrows the net value is blocked; if you do not fix it within 2 business days, it resumes with no split.
+
+## Transfers and payouts
+
+A seller's payout is a `POST /v3/transfers` made with that seller's subaccount key (inference). Read `references/transfers.md` before you build payouts or a withdrawal-validation endpoint. The traps, observed in sandbox on 2026-12-05:
+
+- `GET /v3/transfers/{id}` answers `200` only to the owner's key; the root's key gets `404`.
+- `GET /v3/transfers` ignores `externalReference`; filter in your code.
+- The withdrawal-validation `TRANSFER` body names no subaccount.
+
+This skill's rule: find your payout row by `externalReference`, then read the transfer with that row's key, and refuse when either step fails.
 
 ## Pitfalls
 
@@ -166,6 +179,7 @@ A marketplace gives each seller a subaccount (`POST /v3/accounts`, root key) and
 - Do not answer `200` before the event is stored. A `200` ends Asaas's retries for that event.
 - Do not link new Pix Automático charges to an authorization before `PIX_AUTOMATIC_RECURRING_AUTHORIZATION_ACTIVATED`. `PAYMENT_RECEIVED` on the first QR code means the first payment arrived, not that the authorization is active.
 - Do not handle only `PAYMENT_RECEIVED`. Pix Automático renewals end in `PAYMENT_CONFIRMED`.
+- Do not expect the withdrawal-validation body to name the subaccount, and do not filter transfers by `externalReference` on the server.
 
 ## Files
 
@@ -173,5 +187,6 @@ A marketplace gives each seller a subaccount (`POST /v3/accounts`, root key) and
 - `references/webhooks.md`: read before you register a webhook or debug a paused queue. Delivery contract, retry schedule, penalties, ordering.
 - `references/integration-practices.md`: read when you write the webhook handler, the grant logic, manual charge edits, the renewal or price-sync job, error messages or the tests.
 - `references/subaccounts-and-split.md`: read before you create a subaccount, send `split`, or handle a seller's onboarding, refund or payout. Creation, storing and encrypting keys, onboarding, keys, webhook routing, split rules, refunds, events, withdrawal validation, evaluation limits.
+- `references/transfers.md`: read before you build payouts, a withdrawal-validation endpoint, or a sandbox transfer test. Creating and reading transfers, the captured validation body, how to find the owning subaccount, refusals, fictitious Pix keys.
 - `references/endpoints.md`: read when you need an endpoint, its method or its payload fields.
 - `references/sources.md`: read when you need the page behind a claim or want to recheck one.

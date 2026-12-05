@@ -50,4 +50,5 @@ Each failure lengthens the wait before the next attempt:
 - `email` gets the failure and pause alerts. Use an address someone reads.
 - A subaccount can get its webhooks in the `webhooks` field of `POST /v3/accounts`.
 - Sandbox can send from IPs beyond the production list. If you filter by IP, test both environments.
+- The withdrawal-validation webhook is a different mechanism with its own setting and answer format. The docs set it up in Mecanismos de segurança, not through `POST /v3/webhooks` (inference: the API does not register it). See `references/subaccounts-and-split.md`, section 10, and `references/transfers.md`.
 - This skill's rule: keep the subscribed event list in code and compare it with `GET /v3/webhooks` at deploy time.
