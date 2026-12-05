@@ -65,7 +65,7 @@ The `TRANSFER` body names no subaccount. Observed in sandbox on 2026-12-05, not 
 This skill's rule, for a `TRANSFER`. Compare the destination by `pixAddressKey`, not by `cpfCnpj`, which can be masked:
 
 1. Find your payout row by `externalReference`. The call can arrive before your code has saved the transfer `id`, so do not depend on the id. No row means refuse; Asaas's checklist says never approve an operation you do not know.
-2. Read `GET /v3/transfers/{id}` with that row's subaccount key. Approve only on `200` with the same `externalReference`, value and destination as your row. For a Pix transfer the destination is `pixAddressKey`; the reference lists it on the transfer, but the sandbox run saw it only in the webhook body, so check your read returns it. For a TED `pixAddressKey` is `null`: compare the `bankAccount` fields, or refuse TEDs. A `404`, a timeout, a missing field or a mismatch means refuse.
+2. Read `GET /v3/transfers/{id}` with that row's subaccount key. Approve only on `200` with the same `externalReference`, value and destination as your row. For a Pix transfer the destination is `bankAccount.pixAddressKey`; the reference lists that field on a transfer, but the sandbox run saw it only in the webhook body, so check your read returns it. Untested: TEDs. Inference: a TED leaves `pixAddressKey` empty, so compare the `bankAccount` fields or refuse TEDs. A `404`, a timeout, a missing field or a mismatch means refuse.
 
 One authenticated call per request keeps you inside the answer window, which the docs do not state. Three failed calls, or an answer without a valid status, cancel the operation.
 
