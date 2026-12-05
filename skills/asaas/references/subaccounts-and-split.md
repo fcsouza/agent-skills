@@ -1,6 +1,6 @@
 # Subaccounts and payment split
 
-How a marketplace charges on behalf of sellers and splits the money. Read this before you create a subaccount or send `split`. Every claim is traced in `references/sources.md`, checked 2026-11-15. Lines marked "this skill's rule" are advice, not vendor facts. Lines marked "inference" follow from a doc line, but no page states them outright.
+How a marketplace charges on behalf of sellers and splits the money. Read this before you create a subaccount or send `split`. Every claim is traced in `references/sources.md`, checked 2026-11-15. Lines marked "this skill's rule" are advice, not vendor facts. Lines marked "inference" follow from a doc line, but no page states them outright. Lines marked "observed in sandbox on 2026-12-05, not in the docs" come from one sandbox run of the BaaS model and may change without notice.
 
 ## The model
 
@@ -37,7 +37,7 @@ Under the new rules, every screen, receipt, onboarding step and contract you sho
 | `postalCode` | Must be a real CEP. Asaas looks up the city from it and returns `400` when it cannot |
 | `loginEmail` | Optional; defaults to `email` |
 | `phone`, `complement`, `site` | Optional |
-| `webhooks` | Optional array of webhook configs, created with the account. See section 4 |
+| `webhooks` | Optional array of webhook configs, created with the account. See section 4. Observed in sandbox on 2026-12-05, not in the docs: an empty string in `webhooks[].email` makes Asaas refuse the whole account with "O parâmetro {0} não pode ser vazio" (the placeholder is not filled in). Leave the field out or send a real address |
 
 The guide's PJ example:
 
@@ -88,7 +88,24 @@ Asaas emails the seller an activation link. The seller sets a password and sends
 1. Wait at least 15 seconds after creation. Asaas is still checking the CNPJ/CPF with Receita Federal; ask sooner and it lists documents that are not needed.
 2. `GET /v3/myAccount/documents` lists the document groups: `id`, `status`, `type`, `description`, `onboardingUrl`, `documents`. The `myAccount` endpoints act on the account that owns the key, and the recipe lists the subaccount `apiKey` as a prerequisite, so call them with the subaccount's key (inference).
 3. A group with `onboardingUrl`: send the seller to that link. It takes the documents and, when needed, the selfie. Never upload that group through the API; Asaas rejects it. A rejected document gets a new link.
-4. A group without `onboardingUrl`: `POST /v3/myAccount/documents/{id}` with the group `id`. One valid file per group; a new upload replaces and expires the old one. The upload returns a file `id` for `GET|POST|DELETE /v3/myAccount/documents/files/{id}`.
+4. A group without `onboardingUrl`: `POST /v3/myAccount/documents/{id}` with the group `id`. One valid file per group; a new upload replaces and expires the old one. The upload returns a file `id` for `GET|POST|DELETE /v3/myAccount/documents/files/{id}`. Unverified: the multipart field names this upload expects.
+
+Observed in sandbox on 2026-12-05, not in the docs, the list's shape:
+
+```json
+{
+  "rejectReasons": null,
+  "data": [
+    { "id": "…", "status": "…", "type": "…", "title": "…", "description": "…",
+      "responsible": { "name": "…", "type": "…" }, "onboardingUrl": "…" }
+  ]
+}
+```
+
+- The refusal reasons sit once, at the top (`rejectReasons`), not on each group. The reference types `rejectReasons` as one string.
+- An `IDENTIFICATION` group can come with `onboardingUrl: null`. One came `APPROVED` with an all-zero UUID as its `id`. `POST /v3/myAccount/documents/{id}` refuses it with `400` "Este tipo de documento não pode ser enviado via API. Por favor utilize o link de onboarding.", even though no link was given. So a missing `onboardingUrl` does not prove a group takes an API upload.
+
+This skill's rule: skip groups that are already `APPROVED`, and treat that `400` as "send the seller to onboarding", not as a failure to retry.
 5. Asaas may open extra groups with `type: CUSTOM` and a `description`. Associations can need more documents, such as the election minutes.
 6. Analysis takes up to 48 hours.
 
@@ -148,6 +165,7 @@ The limit that matters most: during the evaluation period, creation returns the 
 - This skill's rule: give each subaccount's webhook its own `authToken` and route by one of two designs. Either way, check the token against that seller's stored value.
   - One shared URL. Look the seller up by `account.id` in the payload.
   - A tenant id in the path, such as `/asaas/webhooks/<tenantId>`, set in the `webhooks` array of `POST /v3/accounts`. Your router finds the seller before it reads the body. Generate the `authToken` yourself and store it with the seller row before the call, since the create response schema returns no webhook data. Check that `account.id` matches the seller the path names.
+- Observed in sandbox on 2026-12-05, not in the docs: a subaccount webhook created in the `webhooks` array with all 38 events was accepted. The list includes `TRANSFER_*`, so a seller's payouts reach that webhook.
 - Changing the event list later means editing every existing subaccount webhook: `PUT /v3/webhooks/{id}` with a new `events` list. Fields you omit keep their values, and the change applies to later events. The create response carries no webhook ids, so find them with `GET /v3/webhooks` first. Inference: both calls take that subaccount's key, since each account owns its webhooks and an id from another account returns 404. This skill's rule: keep the event list in code and run the update over every seller as a migration.
 
 Account-status events (each carries the full `accountStatus` object):
@@ -165,7 +183,7 @@ A seller who receives a split also gets `INTERNAL_TRANSFER_CREDIT` with `interna
 
 Split is blocked by default for accounts that never used it, counting the root and its subaccounts. Accounts that already used split are not affected.
 
-The root account enables it in Integrações > Segurança > Habilitar Split de pagamento, confirmed with an SMS or Token App code. That covers every subaccount. Until then, a request with `split` returns `invalid_action`.
+The root account enables it in Integrações > Segurança > Habilitar Split de pagamento, confirmed with an SMS or Token App code. That covers every subaccount. Until then, a request with `split` returns `invalid_action`. Observed in sandbox on 2026-12-05, not in the docs: the sandbox asks for the SMS token too.
 
 ## 6. Split on a one-off charge
 
@@ -237,6 +255,7 @@ The response and the payment webhooks carry the `split` array, each item with an
 Observed in sandbox, not in the docs:
 
 - In the webhook payload, each item of `payment.split[]` also carries `walletId`, `totalValue` (the share Asaas computed, in reais) and `cancellationReason`. The docs list these fields for the split endpoints (section 9), not for the webhook.
+- On 2026-12-05, a seller subaccount's charge with a 10% split to the platform's `walletId`, confirmed with `POST /v3/sandbox/payment/{id}/confirm`, settled the split `DONE`. `PAYMENT_CREATED` and `PAYMENT_RECEIVED` arrived.
 - In one charge with `percentualValue` (63,1929%), the recipient's share came as 599,07 where rounding the same product gives 599,08: the cent was cut, not rounded. One case; the net value was not recorded.
 
 This skill's rule: store the recipient's share from `totalValue` instead of recomputing it from the percentage. If a contract says who keeps the rounding difference, make it say the difference follows Asaas's calculation.
@@ -342,10 +361,15 @@ A split's `DONE` is settlement, not available balance. A recipient with Conta Es
 
 An optional webhook that approves or refuses outgoing money before Asaas moves it. Turn it on in Integrações > Mecanismos de segurança with a URL, an error email and an optional token (sent in `asaas-access-token`).
 
+Observed in sandbox on 2026-12-05, not in the docs: the sandbox interface shows it under Integrações > Segurança > "Validação de saque via Webhook", with the URL, the error email, the optional token and three boxes: "Validar também saques via interface", "Ativar autorização de saque para Splits de Pagamento" and "Ativar autorização de saque para estornos Pix".
+
 - It covers transfers, bill payments, Pix QR code payments and phone top-ups from the API, and optionally the same from the web interface. Two independent boxes add Pix refunds and split settlement.
-- The root account's setting applies to its subaccounts, BaaS or not.
+- The root account's setting applies to its subaccounts, BaaS or not. Observed in sandbox on 2026-12-05: a transfer from a BaaS subaccount called the root's endpoint. Unverified: whether a subaccount can have its own setting.
 - About 5 seconds after the operation (for a split, after the charge is paid and the split settles), Asaas sends a `POST` with `type` (`TRANSFER`, `BILL`, `PIX_QR_CODE`, `MOBILE_PHONE_RECHARGE`, `PIX_REFUND`, `PAYMENT_SPLIT`) and the matching object (`paymentSplit` for a split).
 - Answer `{"status": "APPROVED"}` or `{"status": "REFUSED", "refuseReason": "..."}`. Anything else, or three failed calls, cancels the operation.
+- The body does not say which subaccount asks. Observed in sandbox on 2026-12-05, not in the docs: a `TRANSFER` body carries no account id and `walletId: null`. Find the owner by reading `GET /v3/transfers/{id}` with each candidate subaccount's key; only the owner gets `200`, every other key (the root's too) gets `404`. `references/transfers.md` has the captured body and the lookup.
+- Observed in sandbox on 2026-12-05, not in the docs: a refused transfer is created `PENDING` with `authorized: true`, then about 5 seconds later turns `FAILED` with `failReason` "Autorização externa foi recusada."
+- With the Splits box ticked, every settling split calls the same endpoint with `type: PAYMENT_SPLIT`. An endpoint that approves only transfers refuses every split.
 - A refused split is cancelled and the money returns to the issuer. The issuer sees `cancellationReason: EXTERNAL_AUTHORIZATION_REFUSED`; the recipient sees `PAYMENT_SPLIT_VALIDATION_FAILED`, a generic reason that other settlement checks also return. No `PAYMENT_SPLIT_CANCELLED` fires and your `refuseReason` is not shown.
 - Asaas's checklist: record each operation before the call comes, match the received id, value and payee against your record, check the token, refuse what you do not know, and log each decision.
 
@@ -379,6 +403,7 @@ Balances are not blocked, and sellers can still withdraw. Deleting an unpaid cha
 - The evaluation period is on by default in sandbox and can be turned off in the sandbox account's settings. Sandbox subaccounts are not copied to production.
 - Approve subaccounts with auto-approval in the sandbox settings, or with the sandbox approve endpoint. The guide names `POST /v3/accounts/{id}/approve`; the reference it links is `POST /v3/sandbox/myAccount/approve`, which approves the account that owns the key. Use the subaccount's key with the reference path, and check it.
 - BaaS in sandbox needs support to turn it on, per the onboarding page; the BaaS creation page points to the sandbox settings instead. The onboarding link in sandbox is a fake page; nothing is really sent.
+- Observed in sandbox on 2026-12-05, not in the docs: the sandbox settings were enough. Set "Habilitar White Label para subcontas" to Sim and "Modelo da operação" to Cliente Baas. Approval was instant: `GET /v3/myAccount/status` read `APPROVED` within seconds, and four `ACCOUNT_STATUS_*` events arrived.
 - Names with digits or `_ # ! -` can stop automatic approval and leave Pix off.
 - Charges with split and the split totals work in sandbox.
 
@@ -388,7 +413,8 @@ Balances are not blocked, and sellers can still withdraw. Deleting an unpaid cha
 - `birthDate` with `companyType`: the guide says PF only; the recipe sends both.
 - Split status: the guide lists `REFUSED` and `refusalReason`; the reference enums (payment, paid and received splits) have neither and add `PROCESSING`, `PROCESSING_REFUND` and `BLOCKED_BY_VALUE_DIVERGENCE`. The issuer and recipient sides list different cancellation reasons: the recipient sees only the generic `PAYMENT_SPLIT_VALIDATION_FAILED` for `EXTERNAL_AUTHORIZATION_REFUSED`, `CHECKOUT_VALIDATION_FAILED` and the bank-account and document reasons.
 - Sandbox approval: `POST /v3/accounts/{id}/approve` in the guide, `POST /v3/sandbox/myAccount/approve` in the reference.
-- Turning on BaaS in sandbox: ask support (onboarding page) or the sandbox settings (BaaS creation page).
+- Turning on BaaS in sandbox: ask support (onboarding page) or the sandbox settings (BaaS creation page). The settings worked in sandbox on 2026-12-05.
+- The withdrawal-validation `TRANSFER` body: the docs' example has `cpfCnpj` as bare digits and no `walletId`, `authorized` or `canBeCancelled`; the sandbox sent a formatted `cpfCnpj` and all three.
 - `PAYMENT_SPLIT_DIVERGENCE_BLOCK_FINISHED`: the split intro and the FAQ send it only when the block expires unfixed; the anticipation page says it fires whenever the block ends.
 - Key access after the evaluation: "key management" (creation guide) or "the subaccounts' keys" (key-management page).
 
@@ -407,4 +433,5 @@ Balances are not blocked, and sellers can still withdraw. Deleting an unpaid cha
 - Whether split works in Pix Automático `SUBSCRIPTION` mode.
 - What the cancellation reasons `PAYMENT_OVERDUE` and `PAYMENT_RECEIVED_IN_CASH` mean. Inference: marking a charge received in cash cancels the seller's split.
 - What happens to a split created before the seller hit the evaluation limit, or before their commercial data expired, that settles after.
+- Whether a subaccount can have its own withdrawal-validation setting.
 - How long the withdrawal-validation endpoint has to answer. The docs state only that an invalid status or three consecutive failures cancel the operation.
