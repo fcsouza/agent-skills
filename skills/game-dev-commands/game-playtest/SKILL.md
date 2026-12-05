@@ -19,7 +19,7 @@ Before you apply a skill listed here, check that it appears in your available sk
 
 - Something to read: a plan (`docs/mvp-first-draft.md`), a design document, a quest, a screen spec. A one-line idea is too thin; ask for more or run `/game-architect` first.
 
-## Phase 0: Context load (silent, before any output)
+## Phase 0: Context load (silent unless it stops)
 
 Input: `$ARGUMENTS`. If it is empty, take it from the user's message. It names the proposal. If no proposal can be found, or it is a one-line idea, say: "Stopped: nothing to playtest. Give a path or a document, or run `/game-architect` first." Then stop.
 
