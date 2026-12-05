@@ -35,16 +35,15 @@ Base: `https://api-sandbox.asaas.com/v3` (sandbox) or `https://api.asaas.com/v3`
 - Inbound requests carry your `authToken` in the `asaas-access-token` header.
 
 ## Pix
-- `POST /pix/addressKeys`: register a key, `{"type":"EVP"}` only (the reference enum is `["EVP"]`; in sandbox on 2026-12-05 a CNPJ key returned "tipo de chave não suportada"). Needs the account fully approved with proof of life done.
+- `POST /pix/addressKeys`: register a key, `{"type":"EVP"}` only (the reference enum is `["EVP"]`). Needs the account fully approved with proof of life done. One minute between creations; 5 keys for a person, 20 for a company.
 - `GET /pix/addressKeys`, `GET|DELETE /pix/addressKeys/{id}`.
 - `POST /pix/qrCodes/pay`: pay a QR code (sandbox testing uses it).
 
 ## Transfers
-- `POST /transfers`: Pix or TED out of the account that owns the key. `value`, `operationType` (`PIX`, `TED`), `pixAddressKey` or `bankAccount`, `description`, `externalReference`. A Pix key that does not exist returns 400 `invalid_action` at once (sandbox, 2026-12-05).
-- `GET /transfers/{id}`: 200 only with the owner's key; any other key, the root's included, gets 404 with an empty body (sandbox, 2026-12-05).
-- `GET /transfers`: filters `dateCreated[ge|le]`, `transferDate[ge|le]`, `type`. No `externalReference` filter; the sandbox ignores one and returns unrelated transfers.
+- `POST /transfers`: Pix or TED. Required `value`; also `operationType` (`PIX`, `TED`), `pixAddressKey` with `pixAddressKeyType`, or `bankAccount`, `description`, `externalReference`, `scheduleDate`.
+- `GET /transfers/{id}`, `GET /transfers` (filters `dateCreated[ge|le]`, `transferDate[ge|le]`, `type`; no `externalReference` filter).
 - `GET /finance/balance`: the available balance, the most a transfer can move.
-- See `references/transfers.md`.
+- Which keys can read a transfer, the list's quirks and sandbox test keys: `references/transfers.md`.
 
 ## Pix Automático
 - `POST /pix/automatic/authorizations`: create the authorization and its immediate QR code.
@@ -61,7 +60,7 @@ Base: `https://api-sandbox.asaas.com/v3` (sandbox) or `https://api.asaas.com/v3`
 - `POST /accounts` (root key): required `name`, `email`, `cpfCnpj`, `mobilePhone`, `incomeValue`, `address`, `addressNumber`, `province`, `postalCode`. `birthDate` for a PF seller; `companyType` and optional `taxRegime` for a PJ seller; optional `webhooks[]`. Returns `id`, `walletId` and the key once (guides: `apiKey`; reference schema: `accessToken.apiKey`).
 - `GET /accounts`, `GET /accounts/{id}`, `DELETE /accounts/{id}` (non-BaaS, within 48 hours, never logged in; needs the IP allowlist and "Validação de encerramento de subcontas pela API" enabled), `POST /accounts/{id}/resendActivationLink` (non-BaaS).
 - `GET|POST /accounts/{id}/accessTokens`, `PUT|DELETE /accounts/{id}/accessTokens/{accessTokenId}`: root key, 2-hour access window, IP allowlist on.
-- With the subaccount's own key: `GET /myAccount/status`, `GET /myAccount/documents` (`{rejectReasons, data: [...]}`; see subaccounts-and-split.md, section 2), `POST /myAccount/documents/{id}`, `GET|POST|DELETE /myAccount/documents/files/{id}`, `GET|POST /myAccount/commercialInfo/`, `GET /wallets/` (the account's `walletId`).
+- With the subaccount's own key: `GET /myAccount/status`, `GET /myAccount/documents` (`rejectReasons` and a `data` list; see subaccounts-and-split.md, section 2), `POST /myAccount/documents/{id}`, `GET|POST|DELETE /myAccount/documents/files/{id}`, `GET|POST /myAccount/commercialInfo/`, `GET /wallets/` (the account's `walletId`).
 - `GET|POST /accounts/{id}/escrow`, `GET|POST /accounts/escrow`: Conta Escrow per subaccount or as the default.
 
 ## Splits

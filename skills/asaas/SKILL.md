@@ -141,7 +141,7 @@ POST /v3/sandbox/myAccount/approve       (approves the sandbox account)
 
 Observed in sandbox, not in the docs: `/sandbox/payment/{id}/confirm` settles the charge as a boleto, and refunds work only for Pix and card. So a charge confirmed through `/confirm` cannot be refunded in sandbox, splits included. Paying the QR code from a second sandbox account (below) may settle it as Pix; that path was not tried.
 
-To test a Pix transfer, send it to a Banco Central fictitious key such as `cliente-a00001@pix.bcb.gov.br` (simulated as done, nobody is credited) or to a key in a second sandbox account. The API creates only `EVP` keys, in sandbox too. See `references/transfers.md`.
+To test a Pix transfer, send it to a Banco Central fictitious key such as `cliente-a00001@pix.bcb.gov.br` (simulated as done, nobody is credited) or to a key in a second sandbox account. See `references/transfers.md`.
 
 To pay a Pix QR code with `POST /v3/pix/qrCodes/pay`, use a second sandbox account that holds a balance. A QR code from an account with no Pix key can return 404. Email and SMS notifications do go out in sandbox, so use only addresses and numbers you may use.
 
@@ -155,17 +155,16 @@ A marketplace gives each seller a subaccount (`POST /v3/accounts`, root key) and
 - Track onboarding with the `ACCOUNT_STATUS_*` webhooks; the account is approved when `general` is `APPROVED`. Each subaccount has its own webhooks; tell sellers apart by `account.id`, or by a tenant id in each subaccount's webhook URL.
 - Split is blocked until the root account enables it in Integrações > Segurança. Until then a request with `split` returns `invalid_action`.
 - Split uses `netValue`, after fees. Percentages may not exceed 100%; the total may not exceed the net value. Never list the issuing account's own `walletId`: the remainder stays with whoever issued the charge, so the issuing key sets which way the money flows (inference).
-- BaaS in sandbox: set "Habilitar White Label para subcontas" to Sim and "Modelo da operação" to Cliente Baas. Observed in sandbox on 2026-12-05, not in the docs: approval was instant. In `GET /v3/myAccount/documents` the refusal reasons sit once at the top (`rejectReasons`), and a group with no `onboardingUrl` can still refuse an API upload.
+- BaaS in sandbox: set "Habilitar White Label para subcontas" to Sim and "Modelo da operação" to Cliente Baas. Observed in sandbox on 2026-12-05, not in the docs: approval was instant, and an `IDENTIFICATION` group with no `onboardingUrl` still refused an API upload. In the reference, `GET /v3/myAccount/documents` keeps `rejectReasons` once, beside the `data` list, not on each group.
 - A refund reverses the splits; `splitRefunds` sets how much each recipient returns. A subscription whose split outgrows the net value is blocked; if you do not fix it within 2 business days, it resumes with no split.
 
 ## Transfers and payouts
 
-A seller's money leaves their subaccount with `POST /v3/transfers` and that subaccount's key. Read `references/transfers.md` before you build payouts. Observed in sandbox on 2026-12-05, not in the docs:
+A seller's payout is a `POST /v3/transfers` made with that seller's subaccount key (inference). Read `references/transfers.md` before you build payouts or a withdrawal-validation endpoint. The traps, observed in sandbox on 2026-12-05:
 
-- `GET /v3/transfers/{id}` answers `200` only to the owner's key. Any other key, the root's too, gets `404` with an empty body.
-- `GET /v3/transfers?externalReference=` is not a filter. The list comes back with unrelated transfers; filter in your code.
-- The withdrawal-validation webhook (set once on the root account, applied to subaccounts) sends a `TRANSFER` body with no account id and `walletId: null`. Find the subaccount through your own records and confirm with `GET /v3/transfers/{id}` and that subaccount's key.
-- A refused transfer turns `FAILED` about 5 seconds later with `failReason` "Autorização externa foi recusada." With split validation ticked, the same endpoint gets `PAYMENT_SPLIT` calls: an endpoint that knows only transfers refuses every split.
+- `GET /v3/transfers/{id}` answers `200` only to the owner's key; the root's key gets `404`.
+- `GET /v3/transfers` ignores `externalReference`; filter in your code.
+- The withdrawal-validation `TRANSFER` body names no subaccount. Find your payout row by `externalReference`, then read the transfer with that row's key.
 
 ## Pitfalls
 
