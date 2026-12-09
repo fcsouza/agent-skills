@@ -10,6 +10,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 suite="${1:-}"
+suite="${suite%/}"
 if [[ -z "$suite" || "$suite" == results || ! -d "$root/evals/$suite" ]]; then
   echo "usage: tools/eval-suite.sh <suite> [claude plugin eval options...]" >&2
   echo "suites: $(cd "$root/evals" && ls -d */ | tr -d / | grep -v '^results$' | tr '\n' ' ')" >&2

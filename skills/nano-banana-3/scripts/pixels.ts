@@ -388,19 +388,20 @@ const commands: Record<string, () => Promise<object>> = {
       fail('no sprites found: is the sheet transparent?');
     }
     // Read the sheet like text: rows top to bottom, each row left to right.
-    // Two sprites share a row when their centres are closer than half the
-    // median sprite height. The median keeps one tall sprite from joining two
-    // rows, and a short sprite at the top of its row from starting its own.
+    // A row is a band of sprites whose boxes overlap vertically, whatever
+    // their heights: a sprite starts a new row only when its top lies below
+    // the bottom of the row so far. Sorting by centre first puts a sprite
+    // that spans two rows into the lower one instead of joining them.
     const centre = (box: (typeof kept)[number]) => (box.y0 + box.y1) / 2;
-    const heights = kept.map((box) => box.y1 - box.y0 + 1).sort((a, b) => a - b);
-    const reach = heights[Math.floor(heights.length / 2)] / 2;
     kept.sort((a, b) => centre(a) - centre(b));
     const rows: (typeof kept)[] = [];
-    for (const [index, box] of kept.entries()) {
-      if (index === 0 || centre(box) - centre(kept[index - 1]) > reach) {
+    let bottom = -1;
+    for (const box of kept) {
+      if (box.y0 > bottom) {
         rows.push([]);
       }
       rows[rows.length - 1].push(box);
+      bottom = Math.max(bottom, box.y1);
     }
     const ordered = rows.flatMap((row) => row.sort((a, b) => a.x0 - b.x0));
     const frameWidth = Math.max(...ordered.map((box) => box.x1 - box.x0 + 1)) + pad * 2;
