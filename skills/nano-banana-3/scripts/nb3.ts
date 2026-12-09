@@ -268,12 +268,15 @@ type Interaction = {
 type Reply = { ok: true; interaction: Interaction } | { ok: false; status: number; message: string };
 
 // status 0 means the request never got an answer: a timeout or a network error.
-const request = async (url: string, init: RequestInit): Promise<Reply> => {
+const request = async (url: string, init: RequestInit, limitMs = timeoutMs): Promise<Reply> => {
   let response: Response;
   try {
-    response = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(timeoutMs) });
+    response = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(limitMs) });
   } catch (error) {
-    const reason = error instanceof Error && error.name === 'TimeoutError' ? `no answer in ${opt.timeout} s` : String(error);
+    const reason =
+      error instanceof Error && error.name === 'TimeoutError'
+        ? `no answer in ${Math.round(limitMs / 100) / 10} s`
+        : String(error);
     return { ok: false, status: 0, message: reason };
   }
   const raw = await response.text();
@@ -306,15 +309,18 @@ const pending = () => interaction.status === 'queued' || interaction.status === 
 if (pending()) {
   console.error(`nb3: job ${interaction.id} is running; read it later with GET ${BASE_URL}/${interaction.id}`);
 }
+// A poll is tried again only when nothing answered, or on 429 or a 5xx. Every
+// poll gets the time that is left, so the whole wait ends at --timeout.
 while (pending()) {
-  if (Date.now() - started > timeoutMs) {
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+  const remaining = timeoutMs - (Date.now() - started);
+  if (remaining <= 0) {
     fail(`job ${interaction.id} is still ${interaction.status} after ${opt.timeout} s`);
   }
-  await new Promise((resolve) => setTimeout(resolve, 5000));
-  const poll = await request(`${BASE_URL}/${interaction.id}`, { method: 'GET' });
+  const poll = await request(`${BASE_URL}/${interaction.id}`, { method: 'GET' }, remaining);
   if (poll.ok) {
     interaction = poll.interaction;
-  } else if (poll.status >= 400 && poll.status < 500 && poll.status !== 429) {
+  } else if (poll.status !== 0 && poll.status !== 429 && poll.status < 500) {
     fail(`job ${interaction.id}: ${describe(poll)}`);
   }
 }
