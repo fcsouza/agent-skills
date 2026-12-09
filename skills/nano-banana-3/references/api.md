@@ -84,7 +84,7 @@ With `mime_type` unset, an opaque input and no request for transparency, the out
 | `thinking_level` | `minimal`, `medium`, `high` | Default `medium`. Thinking cannot be turned off. |
 | `image_config.task` | `upscale`, `svg_layering` | |
 | `image_config.image_size` | pixels as `WxH` | Tested with `1536x768` and `1600x400`: exact size returned. |
-| `image_config.person_generation` | `allow_all`, `allow_adult`, `allow_none` | Google Cloud only, and tested there. Tested on the Gemini API: HTTP 400, "not available on the Gemini API but it is available on the Gemini Enterprise Agent Platform". |
+| `image_config.person_generation` | `allow_all`, `allow_adult`, `allow_none` | Google Cloud only; tested there with `allow_adult` and `allow_none`. Tested on the Gemini API: HTTP 400, "not available on the Gemini API but it is available on the Gemini Enterprise Agent Platform". |
 | `image_config.prominent_people` | `allow`, `block` | Google Cloud only; the same error here. The SDK types say `person_generation` wins when both are set. |
 | `seed` | integer | Accepted. Tested: the same prompt and seed gave two different images (mean difference 9.7 out of 255). |
 | `thinking_summaries` | `auto`, `none` | Accepted (tested), but the `thought` steps held only a signature on the Developer API. |
@@ -185,7 +185,7 @@ Tested bodies, all HTTP 400, with `"code": "invalid_request"` unless the row say
 | `upscale` with `background: "transparent"` | `Transparent image generation is not supported by this model.` |
 | A hard-mask base over the 2K tier | `Request contains an invalid argument.` |
 | A mask whose size differs from the base | `Request contains an invalid argument.` |
-| On Google Cloud, an image stopped by `person_generation`, `prominent_people` or an `image_*` safety setting | code `image_safety`: `Unable to show the generated image. Your current PersonGeneration setting filtered the image. You will not be charged for blocked images. …` |
+| On Google Cloud, an image stopped by `person_generation`, `prominent_people` or an `image_*` safety setting | code `image_safety`: `Unable to show the generated image. Your current … setting filtered …`. The message names `PersonGeneration`, `ProminentPeople` or the safety setting, whichever stopped the image. |
 | On Google Cloud, `delivery: "uri"` with no `gcs_uri` | `gcs_uri is required when image delivery mode is URI.` |
 
 A key that is not valid also returns HTTP 400, in another shape: a one-item list holding `{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}`.
@@ -256,7 +256,7 @@ const ai = new GoogleGenAI({ enterprise: true, project: process.env.GOOGLE_CLOUD
 const result = await ai.interactions.create({ model: 'gemini-nano-banana-3', input: '…', response_format: { type: 'image', mime_type: 'image/png' } });
 ```
 
-Over REST the same body goes to `POST https://aiplatform.googleapis.com/v1beta1/projects/<project>/locations/global/interactions`, with `Authorization: Bearer <access token>` in place of the API key. A plain request also worked with `v1` in the path. A `minimal` 1K image took 9 to 10 seconds, as on the Gemini API. The first SDK call took 135 seconds and the repeat took 8.
+Over REST the same body goes to `POST https://aiplatform.googleapis.com/v1beta1/projects/<project>/locations/global/interactions`, with `Authorization: Bearer <access token>` in place of the API key. A plain request also worked with `v1` in the path. A `minimal` 1K image took 5 to 10 seconds, in the range seen on the Gemini API. The first SDK call took 135 seconds and the repeat took 8.
 
 What worked there as on the Gemini API: a transparent PNG, a follow-up by `previous_interaction_id`, an upscale that kept alpha, a layered SVG, Google Search grounding and a pixel size in `image_config.image_size`.
 
@@ -266,10 +266,10 @@ What only Cloud takes, tested:
 - `image_config.prominent_people: "block"` with a prompt naming a famous person returned the same error, naming `ProminentPeople`.
 - A `safety_settings` entry of type `image_dangerous_content` was accepted, and a gory prompt returned `image_safety` with `Your current safety setting filtered out the generated image.`
 - `generation_config.thinking_summaries: "auto"` put a `summary` list of text items on the thought step.
-- An input image as a `gs://` URI in `uri`: one image counted 1,143 input tokens.
-- `response_format.delivery: "uri"` with `gcs_uri: "gs://bucket/prefix"` writes the image to Cloud Storage. The image block then holds `uri` in place of `data`, such as `gs://bucket/prefix/image_<number>.jpeg`; the service names the file. Over REST there is no `output_image`: read the `uri` from the step. Without `gcs_uri`: `gcs_uri is required when image delivery mode is URI.`
+- An input image as a `gs://` URI in `uri`: the request counted 1,143 input tokens, 1,120 of them for the image.
+- `response_format.delivery: "uri"` with `gcs_uri: "gs://bucket/prefix"` writes the image to Cloud Storage. The image block then holds `uri` in place of `data`, such as `gs://bucket/prefix/image_<number>.jpeg`; the service names the file. Read the `uri` from the step; this delivery was not run through the SDK, so this skill cannot say what its `output_image` holds. Without `gcs_uri`: `gcs_uri is required when image delivery mode is URI.`
 - An 8K upscale sent straight to the bucket: a 2K image given by its `gs://` URI came back as a 9344x7008 JPEG of 22.9 MB in 28 seconds. The answer carried only the URI.
-- A video as a `gs://` URI in a `video` part: a 6 second clip counted 472 input tokens, and the image came back in 9 seconds.
+- A video as a `gs://` URI in a `video` part: the request counted 472 input tokens, 420 of them for a 6 second clip, and the image came back in 9 seconds.
 - The bucket was in the same project and the caller could write to it. No extra permission was set.
 
 From the Cloud guide, not tested by this skill:
