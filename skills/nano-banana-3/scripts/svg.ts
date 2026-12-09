@@ -157,15 +157,21 @@ for (const url of imports) {
     }
   }
 }
-// A family whose weights match no face keeps all its faces: a font that is a
-// little heavy beats the fallback font.
-const matched = new Set(faces.filter((face) => inRange(face.family.toLowerCase(), face.weight)).map((face) => face.family.toLowerCase()));
+// A family keeps only the faces its weights name when every weight finds a
+// face. When one finds none, the family keeps all its faces, so the browser
+// picks the nearest as it would from the import.
+const faceFor = (family: string, weight: number) =>
+  faces.some((face) => {
+    const [low, high = low] = (face.weight ?? '400').trim().split(/\s+/).map(Number);
+    return face.family.toLowerCase() === family && weight >= low && weight <= high;
+  });
+const exact = new Set([...weights].filter(([family, wanted]) => [...wanted].every((weight) => faceFor(family, weight))).map(([family]) => family));
 const keep = faces.filter((face) => {
   const family = face.family.toLowerCase();
   if (keepAll || wholeFamily.has(family)) {
     return true;
   }
-  return weights.has(family) && (matched.has(family) ? inRange(family, face.weight) : true);
+  return weights.has(family) && (exact.has(family) ? inRange(family, face.weight) : true);
 });
 const embedded: { family: string; weight: string | null; bytes: number }[] = [];
 let css = '';

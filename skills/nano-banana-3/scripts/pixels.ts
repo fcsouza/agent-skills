@@ -365,7 +365,7 @@ const commands: Record<string, () => Promise<object>> = {
 
   // Find each sprite on a transparent sheet by its alpha, wherever the model
   // put it, and write frames of one size with every sprite standing on the
-  // same baseline. Parts closer than --gap pixels count as one sprite.
+  // same baseline. Parts about --gap pixels apart or closer count as one sprite.
   sprites: async () => {
     need(2);
     const sheet = await load(files[0]);
@@ -387,18 +387,20 @@ const commands: Record<string, () => Promise<object>> = {
     if (kept.length === 0) {
       fail('no sprites found: is the sheet transparent?');
     }
-    // Read the sheet like text. A sprite starts a new row when its centre lies
-    // below the bottom of the row so far; inside a row the order is left to right.
-    kept.sort((a, b) => a.y0 + a.y1 - (b.y0 + b.y1));
+    // Read the sheet like text: rows top to bottom, each row left to right.
+    // Two sprites share a row when their centres are closer than half the
+    // median sprite height. The median keeps one tall sprite from joining two
+    // rows, and a short sprite at the top of its row from starting its own.
+    const centre = (box: (typeof kept)[number]) => (box.y0 + box.y1) / 2;
+    const heights = kept.map((box) => box.y1 - box.y0 + 1).sort((a, b) => a - b);
+    const reach = heights[Math.floor(heights.length / 2)] / 2;
+    kept.sort((a, b) => centre(a) - centre(b));
     const rows: (typeof kept)[] = [];
-    let bottom = -1;
-    for (const box of kept) {
-      if (rows.length === 0 || (box.y0 + box.y1) / 2 > bottom) {
+    for (const [index, box] of kept.entries()) {
+      if (index === 0 || centre(box) - centre(kept[index - 1]) > reach) {
         rows.push([]);
-        bottom = box.y1;
       }
       rows[rows.length - 1].push(box);
-      bottom = Math.max(bottom, box.y1);
     }
     const ordered = rows.flatMap((row) => row.sort((a, b) => a.x0 - b.x0));
     const frameWidth = Math.max(...ordered.map((box) => box.x1 - box.x0 + 1)) + pad * 2;

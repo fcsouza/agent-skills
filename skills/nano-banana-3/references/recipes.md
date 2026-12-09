@@ -101,7 +101,7 @@ bun scripts/pixels.ts sprites sheet-0.png frames/run
 ```
 
 - `2048x1024` is a pixel size: the ratio 2:1 is not one of the presets.
-- `sprites` finds each sprite by its alpha, so the grid does not have to be exact. It writes `frames/run-0.png` onward, all one size, each sprite centred and standing on the same baseline. Parts up to `--gap` pixels apart count as one sprite; `--pad` sets the margin. It creates the output folder, reads the sheet row by row, and reports specks it dropped as `dropped_specks`.
+- `sprites` finds each sprite by its alpha, so the grid does not have to be exact. It writes `frames/run-0.png` onward, all one size, each sprite centred and standing on the same baseline. Parts about `--gap` pixels apart or closer count as one sprite; `--pad` sets the margin. It creates the output folder, reads the sheet row by row, and reports specks it dropped as `dropped_specks`.
 - Run `bun scripts/pixels.ts clean` on a frame before you scale it.
 
 Tested: the sheet took 43 seconds and cost $0.08. `sprites` found 8 frames of 453x309. The fox kept its colours and proportions across the frames. The poses are a plausible run, not a checked animation cycle: play the frames before you ship them.
