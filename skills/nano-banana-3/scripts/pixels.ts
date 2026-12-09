@@ -388,19 +388,27 @@ const commands: Record<string, () => Promise<object>> = {
       fail('no sprites found: is the sheet transparent?');
     }
     // Read the sheet like text: rows top to bottom, each row left to right.
-    // A row is a band of sprites whose boxes overlap vertically, whatever
-    // their heights: a sprite starts a new row only when its top lies below
-    // the bottom of the row so far. Sorting by centre first puts a sprite
-    // that spans two rows into the lower one instead of joining them.
+    // A row is a band of sprites that overlap vertically. A sprite joins the
+    // band when at least half of the smaller of the two heights, its own or
+    // the band's, lies inside the band. So a short sprite at the top of a
+    // row, a tall frame on a shared baseline and a sword that reaches into
+    // the next row all stay in their rows. This is a rule of thumb, not a
+    // proof: the output gives `rows` so the caller can check it against the
+    // grid asked for, and `slice --grid` cuts by a fixed grid instead.
     const centre = (box: (typeof kept)[number]) => (box.y0 + box.y1) / 2;
     kept.sort((a, b) => centre(a) - centre(b));
     const rows: (typeof kept)[] = [];
+    let top = 0;
     let bottom = -1;
     for (const box of kept) {
-      if (box.y0 > bottom) {
+      const inside = Math.min(box.y1, bottom) - Math.max(box.y0, top) + 1;
+      if (inside * 2 < Math.min(box.y1 - box.y0, bottom - top) + 1) {
         rows.push([]);
+        top = box.y0;
+        bottom = box.y1;
       }
       rows[rows.length - 1].push(box);
+      top = Math.min(top, box.y0);
       bottom = Math.max(bottom, box.y1);
     }
     const ordered = rows.flatMap((row) => row.sort((a, b) => a.x0 - b.x0));
