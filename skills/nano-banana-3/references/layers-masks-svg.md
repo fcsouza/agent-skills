@@ -37,6 +37,7 @@ Requirements:
 - White (above 127) is edited; black is kept. At least one white pixel.
 - The base image is opaque, at least 512x512, at most the 2K budget, and no more extreme than 8:1. Edit at 2K or under, then upscale.
 - One `mask` and one `base_image` per turn. Other images in the turn may go untagged.
+- A base over the 2K tier, or a mask whose size differs from the base, returns a bare `Request contains an invalid argument.` (tested). `bun scripts/pixels.ts fit photo.jpg base.jpg` writes an upright copy that fits; `recipes.md` shows the whole flow for a camera photo.
 
 A pipeline that was tested end to end:
 
@@ -66,6 +67,8 @@ What the tests showed:
 - A mask that ended inside the object left the handle of the old mug in the picture, and 2.1% of outside pixels moved by more than 20. The mask holds, so the object must fit inside it.
 - After `restore`, the outside pixels were identical to the original (difference 0).
 - `--grow` widens the mask evenly. A long cast shadow reaches farther than 14 pixels: raise `--grow`, or ask the segmentation call for "the book and its shadow on the desk".
+- The mask is the room the new object gets. Tested: a skirt asked for inside a trouser-shaped mask was drawn wider than the mask, and `restore` then cut it to the trouser shape. With the mask grown to the skirt's shape, 0.09% of outside pixels moved by more than 8.
+- At 2K the edge band can be wider. Tested: one 2K edit moved 2.1% of outside pixels by more than 8.
 
 The Cloud guide says the same in words: pixels at the mask boundary may change so the edit blends in.
 
@@ -95,7 +98,7 @@ const interaction = await ai.interactions.create({
 - No `background` field, or `auto`. `transparent` forces alpha on layer 0 as well.
 - `mime_type: 'image/png'`, or layer 0 arrives as JPEG.
 - `aspect_ratio` equal to the source's. A mismatch makes the layers drift.
-- `high` thinking for dense layouts. Lower levels can return enlarged, centred cutouts. `medium` is enough for a simple 3-layer studio shot.
+- `high` thinking for dense layouts: the prompting guide says lower levels can return enlarged, centred cutouts. Tested on a simple four-object photo, `medium` held as well as `high`: 5 of 5 aligned at each, with half the thinking tokens at `medium`.
 - Layers are raster. For text you can edit, ask for the text to be left out of the layers and set it yourself, or use the SVG mode.
 - Each layer bills as one image.
 
@@ -131,9 +134,9 @@ That prompt is Google's. Set `background: 'transparent'` and PNG. For a catalogu
 
 Several objects in one call: "Extract 3 separate full-canvas transparent cutouts from this image, returning one image per object in order: (1) …, (2) …, (3) …. Keep each object at its original position and scale on a transparent background." `transparent` applies to every image in the answer.
 
-Tested at `high`: two of three cutouts kept their place. The third, the mug, came back nearly twice its size and moved, its bounding box 499 pixels wide against 273 in the source. The layer call on the same photo placed all three correctly.
+Tested: the first three-object call, at `high`, returned the mug nearly twice its size and moved, its bounding box 499 pixels wide against 273 in the source. Ten more three-object calls, five at `high` and five at `medium`, all kept their place. One of five single-object calls at `minimal` moved its object. In all, 2 of 17 cutout calls misplaced an object; 13 of 13 layer splits did not.
 
-This skill's rule: for cutouts that must line up with the source, prefer a layer split, or one cutout per call, and run `bun scripts/pixels.ts layers` on the result either way.
+This skill's rule: run `pixels.ts layers` on any cutouts or layers you will composite, and ask again when a box is off. A wrong one is cheap to catch and looks plausible to the eye.
 
 Similar objects, one target: draw a bold red box, circle or arrow on a copy. Send the clean original as image 1 and the marked copy as image 2. "Image 1 is the clean original photo. Image 2 has a red box around one specific object. Extract ONLY the object indicated by the red box from Image 1 onto a transparent background, keeping its original canvas position and scale. Do not include the red box or any neighboring objects." Sending the clean image first keeps red out of the edges. Tested: the box picked the plant, the cutout sat within a pixel of the layer version on three sides, and no red pixel reached it.
 
@@ -146,6 +149,8 @@ Tested on a die-cut sticker: 75.7% fully empty, 1.0% trace alpha (1 to 15), 0.35
 Tested on three files: the colour under fully transparent pixels was a grey noise (mean about 158, 153, 144), never black. A viewer that ignores alpha shows that texture, and a resize without premultiplied alpha blends it into the edge as a grey halo. `bun scripts/pixels.ts clean in.png out.png` sets every pixel with alpha under 16 to transparent black.
 
 Alpha stores coverage, not refraction. A glass cut out with partial alpha looks right only over a background with matching light. Tested: a glass flask prompted as "semi-transparent in the alpha channel" came back with alpha 255 across its whole interior and partial alpha only on the edge. Read the alpha inside the object, and ask again or mask it yourself when it is solid.
+
+Partial alpha, tested with two runs of each prompt at `medium`: smoke came back see-through across the whole object both times; a soap bubble too, with a fully clear centre; an apple's "soft, semi-transparent contact shadow" was partial both times. A crystal goblet was opaque both times. A tumbler asked for with "the clear glass must be see-through in the PNG alpha channel: pixels of clear glass have partial alpha, and only the rim and the bright highlights are fully opaque" was see-through once and opaque once.
 
 ## Layered SVG
 
@@ -187,7 +192,8 @@ Tested output for a 4:5 card at 1K, in 41 seconds (a second card took 24):
 
 Using the file:
 
-- Fonts are fetched from Google Fonts by `@import`. Browsers do not load outside resources for an SVG used as an image (`<img>`, CSS `background-image`), so the text falls back to a system font there. Put the SVG inline in the HTML, or embed the font as a data URL in its `<style>`, or convert text to outlines for a print export.
+- Fonts are fetched from Google Fonts by `@import`. Browsers do not load outside resources for an SVG used as an image (`<img>`, CSS `background-image`), so the text falls back to a system font there. `bun scripts/svg.ts embed in.svg out.svg` downloads the fonts and writes them into the file as data URLs, keeping only the families, weights and character ranges the text uses. Tested: it added 112 KB to one card and 55 KB to another, and a screenshot of each in an `<img>` showed the system font before and the real fonts after.
+- `bun scripts/svg.ts info file.svg` lists the layers, each text with its font, weight and fill, whether the text sits in `<defs>`, and the font imports.
 - To edit copy, find the `<text>` elements, wherever they sit, and change their text or their `<tspan>` lines. Line breaks are fixed offsets, so longer text needs new breaks.
 - The `@import` is a request to Google Fonts from the reader's browser. Self-host the font where privacy rules or a content security policy forbid that.
 - To restyle, change `font-family`, `font-size` or `fill` on the `<text>`. No model call is needed.
@@ -222,5 +228,6 @@ Tested:
 - 2304x1728 to `8K` by `previous_interaction_id`: 9216x6912, a 32.5 MB JPEG, in 31 seconds.
 - 1152x864 straight to `8K`, and any upscale with a text part: `Request contains an invalid argument.`
 - An upscale with `aspect_ratio`: `aspect_ratio is not supported for upsampling; the output keeps the input image's aspect ratio.`
+- A transparent 1K PNG to `2K`, asking for PNG and no `background`: the alpha came through, matching the source's at an IoU of 0.997. With `background: "transparent"` the call returned `Transparent image generation is not supported by this model.`
 
 The Cloud guide says a 2K source gives the sharpest 8K detail, and a larger source is accepted.

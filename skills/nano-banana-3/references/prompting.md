@@ -26,7 +26,7 @@ A matte black ceramic pour-over kettle on a pale oak counter, steam rising from 
 - **Frame it like a photographer.** Name the shot (wide, macro, low angle), the lens (24mm wide, 50mm normal, 85mm portrait, 105mm on medium format), the light and where the subject sits in the frame.
 - **Describe what you want, not what you do not.** "An empty street with no sign of traffic" works better than "no cars". Keep negatives for clean exclusions: "no logos, no extra text", "no cast shadow".
 - **Break a complex scene into steps.** "First a misty forest at dawn. Then a mossy stone altar in the foreground. Finally a glowing sword on the altar."
-- **Keep optics and art style apart.** A lens and a film stock set the photograph; "risograph print" or "gouache" sets the medium. Do not mix them in one phrase.
+- **Change the lens or the medium one at a time.** Start from an approved anchor image. A lens and a film stock set the photograph; "risograph print" or "gouache" sets the medium.
 
 For people that look real, give the film and the faults: "medium-format film, natural window light, visible skin pores, natural fabric weave and creases. Avoid: airbrushed skin, HDR, CGI sheen, stock-photo posing."
 
@@ -59,9 +59,9 @@ Short forms from the Gemini docs. Fill the brackets.
 Reupholster the grey armchair by the window in forest-green velvet (#1F5A3D) and swap the round rug for a flat-woven jute one. Keep the lamp, the bookshelf, the daylight and the camera angle identical. Change nothing else.
 ```
 
-- One clear change per turn. Quote the keep clause in full each time: the model does not carry it from the last turn.
+- One clear change per turn. End every turn with the keep clause, in full.
 - Name the target so it cannot be mistaken: "the mug in the centre", "the second bottle from the left", "the object in the red circle".
-- When an edit drifts, add to the keep clause, then mark the area, then use a hard mask, in that order.
+- When an edit drifts, add to the keep clause. If it still drifts, mark the area or use a hard mask.
 
 **Sketch on a copy.**
 
@@ -91,6 +91,7 @@ Add the small details the masked area should carry (stitching, a pattern, how li
 - Say what to take and what to leave: "Use only the jacket from image 3, not its background."
 - Up to 4 characters and 10 objects hold their look in one request.
 - For a turnaround, ask one view per call: "in profile looking right", "from behind".
+- State the cut of a garment in words (length, fit, how it is worn). Tested: the model kept logos, patterns and text from garment photos and changed a trouser length. `recipes.md` has the full try-on prompt.
 
 ## Text in the image
 
@@ -105,13 +106,13 @@ Add the small details the masked area should carry (stitching, a pattern, how li
 
 - Give HEX values, and say which element takes which: "can body in satin #E2F13B, text in cobalt #1626C7, lid left bare aluminium".
 - Tested: a HEX on a lit 3D surface sets the hue; highlights and shadow shift the value. Check flat brand colours by sampling pixels.
-- For packaging, describe how the surface behaves: "the label wraps the can and bends under the droplets", "every letter creases across the crushed metal".
+- For packaging, start from an evenly lit blank product shot plus your flat label graphic, and describe how the surface behaves: "the label wraps the can and bends under the droplets", "every letter creases across the crushed metal".
 - For a family of variants, make one master, approve it, then branch: "Same can, Tart Cherry edition in #E62429."
 
 ## Transparent assets
 
 ```text
-[subject or sticker] + [isolated on a transparent background] + [border, margin, edges] + [shadow rule]
+[subject or sticker] + [isolated on a transparent background] + [border, margin, edges] + [reconstruction or alignment rule]
 ```
 
 ```text
@@ -119,6 +120,8 @@ Die-cut matte vinyl sticker of a round badge in cobalt #1626C7 and white, readin
 ```
 
 Do not name a background colour or a checkerboard. For a cutout from a photo, say what to rebuild: "reconstruct the hidden part of the sleeve, crisp edges, no cast shadow".
+
+Say how the shadow goes: "no cast shadow" or "a soft, semi-transparent contact shadow". Call out gaps inside the object: "keep the space inside the handle transparent".
 
 ## Layers
 
@@ -130,7 +133,7 @@ Do not name a background colour or a checkerboard. For a cutout from a photo, sa
 Decompose this 16:9 poster into 4 separate full-canvas registered layers, keeping every element at its exact original pixel coordinates and scale (do not re-centre, enlarge, or crop any layer): (1) the clean, fully inpainted wall with the window shadow, with the shoe and all text removed, (2) only the headline "MOTION", with the letters hidden behind the shoe restored, on a transparent background, (3) only the running shoe on a transparent background, (4) only the small corner text on a transparent background.
 ```
 
-Name each object or depth plane. Group small props into one layer. For parallax, name planes from far to near.
+Name each object or depth plane. Group small props into one layer. For parallax, name planes from far to near, as Google's parallax example does. An item you do not name stays baked into the background.
 
 ## Layered SVG
 
@@ -142,7 +145,7 @@ Name each object or depth plane. Group small props into one layer. For parallax,
 A layered 4:5 promo card for a coffee shop with editable text layers. Headline in bold Montserrat, cream #FAF5EE: "Promoção de Verão". Subline beneath in Inter, #F2C14E: "Até 50% de desconto em cafés gelados". Dark espresso-brown #2B1B12 background with a clean illustration of an iced coffee glass on the right. No other text.
 ```
 
-To convert a flat design: "Rebuild this slide as a layered SVG with live editable text for the headline, the stat and the labels, and keep the photograph on its own layer."
+To convert a flat design, which the guide calls a structured rebuild, not a pixel trace: "Rebuild this slide as a layered SVG with live editable text for the headline, the stat and the labels, and keep the photograph on its own layer."
 
 ## Grounding
 
@@ -160,7 +163,7 @@ The same shape works for a video: "Draw the three main steps shown in this video
 
 | Fault | Fix |
 | --- | --- |
-| The edit changed things it should not | Longer keep clause; then mark the area; then a hard mask |
+| The edit changed things it should not | Longer keep clause; then mark the area or use a hard mask |
 | A shadow or reflection of the old object remains | Grow the mask to cover it |
 | A layer came back enlarged or centred | Add "keep exact original position and size", use `high` thinking, match `aspect_ratio` |
 | White or dark fringe on a transparent asset | Remove any background colour from the prompt |
@@ -168,6 +171,6 @@ The same shape works for a video: "Draw the three main steps shown in this video
 | People look plastic | Describe skin texture, fabric and how the light bounces; add the "Avoid:" line |
 | Odd glow or a light with no source | Name every light source |
 | Extra words or labels | Quote all text and end with "No other text." |
-| Wrong letters in long copy | `2K`, `high` thinking, shorter lines, copy written first |
+| Wrong letters in long copy | `2K`, `high` thinking, copy written first |
 | Detail lost after many turns | Go back to the approved image and branch |
 | The wrong one of several similar objects | Send a marked copy as image 2 |

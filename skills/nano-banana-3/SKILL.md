@@ -1,7 +1,7 @@
 ---
 name: nano-banana-3
 description: >-
-  Use when creating or editing images with Google's Nano Banana 3 (`gemini-nano-banana-3`) on the Gemini Interactions API: transparent PNG assets, stickers, icons and game sprites, posters and ads with exact text, HEX colours and named fonts, multi-turn edits, hard-mask and sketch-guided edits, cutouts, layer decomposition, editable layered SVG, 2K to 8K upscaling, reference images, Google Search grounding, and depth, surface-normal or segmentation maps. Also use when a request fails with `invalid_request`, a layer or cutout comes back re-centred, an asset has a white fringe, an edit changed more than it should, or the user says Nano Banana, `@google/genai` image generation, `interactions.create`, `svg_layering` or `image_metadata`, or asks Gemini to generate an image (gerar imagem) or remove a background (remover ou recortar fundo).
+  Use when creating or editing images with Google's Nano Banana 3 (`gemini-nano-banana-3`) through the Gemini API, on Interactions or `generateContent`: transparent PNG assets, stickers, icons and sprite sheets, posters and ads with exact text, HEX colours and named fonts, multi-turn edits, hard-mask and sketch-guided edits, virtual try-on and other reference-image work, cutouts, layer decomposition, editable layered SVG, 2K to 8K upscaling, Google Search grounding, Batch jobs, and depth, surface-normal or segmentation maps. Also use when a request fails with `invalid_request` or `prohibited_content`, a layer or cutout comes back re-centred, an asset has a white fringe, an edit changed more than it should, or the user says Nano Banana, `@google/genai` image generation, `interactions.create`, `svg_layering` or `image_metadata`, or asks Gemini to generate an image (gerar imagem) or remove a background (remover ou recortar fundo).
 ---
 
 # Nano Banana 3
@@ -19,6 +19,7 @@ The docs serve Markdown: append `.md` to any `aistudio.google.com/docs/<page>` U
 - Set the API version to `v1beta`. The SDK defaults to `v1`, and `v1` rejects the new fields. Tested: `The field 'background' at 'response_format' is only available in v1beta.`
 - Set a 300 second timeout. 4K, 8K, layers, SVG and `high` thinking can run for minutes.
 - REST: `POST https://generativelanguage.googleapis.com/v1beta/interactions` with header `x-goog-api-key`. The doc samples also send `Api-Revision: 2026-05-20`; tested, requests work without it.
+- Code that already calls `ai.models.generateContent`, and every Batch job, uses the same model with other field names. Read `references/generate-content.md` for those.
 
 ```ts
 import { writeFileSync } from 'node:fs';
@@ -66,7 +67,7 @@ To run a request without writing code, use `scripts/nb3.ts`; see "Scripts".
 | `previous_interaction_id` | an earlier `id` | Carries the conversation only. Send `tools`, `generation_config` and `response_format` again. |
 | `background` (top level) | `true` | Runs as a job you poll. Not the same field as `response_format.background`. |
 
-Do not send `generation_config.max_output_tokens`: tested, it returns `max_output_tokens is not supported for this model.` `temperature` and `top_p` are deprecated and do not touch image sampling. `response_modalities` is marked deprecated in the 3.8.0 SDK types; `response_format` replaces it.
+Do not send `generation_config.max_output_tokens`: tested, it returns `max_output_tokens is not supported for this model.` `temperature` and `top_p` are deprecated and do not touch image sampling. `response_modalities` is marked deprecated in the 3.8.0 SDK types; `response_format` replaces it. `seed` is accepted and does not repeat an image. `person_generation`, `prominent_people` and the `image_*` safety types are rejected here: they exist only on Google Cloud.
 
 ## The response
 
@@ -76,6 +77,7 @@ Do not send `generation_config.max_output_tokens`: tested, it returns `max_outpu
 - `usage` splits tokens: `total_input_tokens`, `total_thought_tokens`, and `output_tokens_by_modality`.
 - `id` is what you pass as `previous_interaction_id`. Interactions are stored by default, for 55 days on the paid tier. Tested: with `store: false` the response has no `id`, so no follow-up turn.
 - Errors are HTTP 400 with `{"error":{"message":"…","code":"invalid_request"}}`. The SDK throws `BadRequestError` with `status` 400. `references/api.md` lists the messages.
+- A prompt the policy blocks is also HTTP 400, with code `prohibited_content`. Tested: a named cartoon character was blocked this way. Do not retry it unchanged.
 
 ## Pick the mode
 
@@ -85,12 +87,15 @@ Do not send `generation_config.max_output_tokens`: tested, it returns `max_outpu
 | A transparent asset | `background: 'transparent'` | "Transparent assets" |
 | A change to an image | the image plus a prompt, or `previous_interaction_id` | "Edits" |
 | A change inside one region only | base image and PNG mask with `annotations` | "Edits" |
+| A model dressed in garments, or products put in a scene | several images plus a prompt that names each one | "Reference images" |
 | One object lifted out | image, prompt, `background: 'transparent'` | "Layers and cutouts" |
-| The image split into layers | image, a prompt naming each layer, `thinking_level: 'high'` | "Layers and cutouts" |
+| The image split into layers | image, a prompt naming each layer | "Layers and cutouts" |
 | A design with editable text | `image_config.task: 'svg_layering'` | "Layered SVG" |
+| A sprite sheet | a prompt for a grid, `background: 'transparent'` | `references/recipes.md` |
 | More pixels | `image_config.task: 'upscale'`, images only | "Upscale" |
 | Facts or a real landmark | `tools` with `google_search` | "Grounding" |
 | Depth, normals or masks as data | a map prompt, PNG output | `references/perception.md` |
+| Thousands of images at half price | the Batch API, in `generateContent` form | `references/generate-content.md` |
 
 ## Working order and cost
 
@@ -105,11 +110,11 @@ Prices read on 2026-12-09.
 | 4K image | 3,780 | $0.113 | $0.0567 |
 | 8K image | 11,340 | $0.3402 | $0.1701 |
 
-Input costs $1.50 per million tokens, and an input image is about 1,100 tokens. Thinking is billed as output text at $7.50 per million and can cost more than the image: tested calls used from 150 thinking tokens (a `minimal` icon) to 10,000 (a depth map at `high`). A multi-image answer bills every image: 4 layers at 1K came to $0.17 to $0.18.
+Input costs $1.50 per million tokens, and an input image is about 1,100 tokens. Thinking is billed as output text at $7.50 per million and can cost more than the image: tested calls used from 150 thinking tokens (a `minimal` icon) to 10,000 (a depth map at `high`). A multi-image answer bills every image: 4 layers at 1K came to $0.17 to $0.18. A follow-up turn bills its whole history as input again: tested, a pose change after a six-image request counted 10,200 input tokens.
 
-Tested: a `minimal` 1K image took 6 to 14 seconds, and a 4-layer split at `high` took 38 to 60. `references/api.md` lists tokens, seconds and thinking for each kind of call.
+Tested: a `minimal` 1K image took 6 to 14 seconds, and a 4-layer split took 28 to 60. `references/api.md` lists tokens, seconds and thinking for each kind of call.
 
-Raise `thinking_level` to `high` only for dense text, aligned layers, several objects in one answer, and copy on curved packaging. Use `2K` for dense text or fine texture.
+Google's guide keeps `high` thinking for dense text, fine detail, complex layouts and aligned layers. Tested: `medium` was enough for a 4-layer split (5 of 5 aligned, at half the thinking) and for a five-garment try-on, where `high` cost more and looked the same. Start at `medium` and raise it when a result fails. Use `2K` for dense text or fine texture.
 
 ## Transparent assets
 
@@ -118,10 +123,11 @@ Set `background: 'transparent'`. The result is a real RGBA PNG.
 - Describe the subject and write "isolated on a transparent background". Do not write "checkerboard", "white background", "black background" or "solid background": the model can paint the squares into the pixels or leave a light or dark fringe.
 - Say "no cast shadow", or ask for "a soft, semi-transparent contact shadow". Do not mention a floor or plinth.
 - For a sticker, ask for a thick even die-cut contour and a generous margin.
-- For glass, smoke and soft shadows, name the material and its alpha: "a crystal goblet, semi-transparent in the alpha channel". Tested: a glass flask asked for this way still came back fully opaque inside. Check the alpha inside the object before you rely on it.
+- Soft things come back with partial alpha. Tested, two runs each: smoke, a soap bubble and a contact shadow were see-through every time.
+- Solid glass usually comes back opaque. Tested: "semi-transparent in the alpha channel", Google's wording, gave an opaque goblet and flask in 3 of 3 runs. Spelling out which pixels are partial worked in 1 of 2. Check the alpha inside the object with `bun scripts/pixels.ts alpha`, and ask again when it is solid.
 - Transparent pixels still carry colour. Tested: where alpha was 0, the RGB was a grey noise, never black. A resize that does not premultiply alpha drags that grey into the edge. Run `bun scripts/pixels.ts clean in.png out.png` before you scale or pack a sprite.
 - Treat alpha below 16 as empty when you crop or slice a sprite sheet. Tested: 1% of a sticker's pixels had alpha between 1 and 15.
-- An opaque image can still be an RGBA file. Check the alpha range, not the colour mode: `bun scripts/pixels.ts alpha file.png`.
+- An opaque image can still be an RGBA file. Check the alpha range, not the colour mode.
 - To edit a transparent PNG and keep its alpha, send it with `background: 'transparent'`. To place it on a scene, use `background: 'opaque'`.
 
 ## Edits
@@ -130,23 +136,33 @@ Send the image and say what changes. End every edit with a keep clause: "Keep th
 
 - **By turns.** Pass `previous_interaction_id` instead of uploading the image again, with one change per turn. Tested: a recolour by turn left the rest of the scene at a mean difference of 0.78 out of 255. Branch new variants from the approved image, one or two turns deep, not from a long chain.
 - **Hard mask.** Tag the base image with `annotations: [{type:'image_metadata', reference_type:'base_image'}]` and a PNG mask of the same pixel size with `reference_type: 'mask'`. White is edited, black is kept. Details and limits are in `references/layers-masks-svg.md`.
-- **Cover the whole object.** Mask the object, its shadow and its reflection, plus a margin. Tested: a mask smaller than a mug left the handle behind. Build the mask from a segmentation call: `bun scripts/pixels.ts mask map.png mask.png --grow 14 --size WxH`, with the base image's width and height. The mask must have the base's pixel size, and a map comes back at a tier size.
-- **Unmasked pixels are close, not identical.** Tested: outside a well-sized mask, 0.3% to 0.7% of pixels moved by more than 8 out of 255, in a band at the mask edge. When they must be identical, run `bun scripts/pixels.ts restore original.png edited.png mask.png out.png`.
+- **Fit the base first.** The base must be within the 2K tier, and the mask must match its upright pixel size. Tested: a 3024x4032 base, and a mask of the wrong size, each returned a bare `Request contains an invalid argument.` `bun scripts/pixels.ts fit photo.jpg base.jpg` writes an upright copy that fits.
+- **Mask what comes in, not only what goes out.** Mask the new object's shape, plus shadow, reflection and a margin. Tested: a mask shaped like trousers could not hold a flared skirt; the model drew past the mask. A mask grown to the skirt's shape came out clean. Build the mask from a segmentation call: `bun scripts/pixels.ts mask map.png mask.png --grow 14 --size WxH`, with the base's width and height.
+- **Unmasked pixels are close, not identical.** Tested: outside a well-sized mask, 0.1% to 0.7% of pixels moved by more than 8 out of 255, and 2% in one run at 2K, in a band at the mask edge. When they must be identical, run `bun scripts/pixels.ts restore original.png edited.png mask.png out.png`. The original sets the size, so an edit made on a fitted copy comes back at full resolution.
 - **Sketch on a copy.** Draw a red box, circle or arrow on a copy. Send the clean image first and the marked copy second, say what each mark means, and ask for the marks to be removed. Tested: a red box picked the right object and no red reached the cutout.
-- **Reference images.** Up to 14: 10 objects and 4 characters. Label each by role ("Image 1 is the desk photo. Image 2 is the sticker.") and say what not to copy.
+
+## Reference images
+
+Send up to 14 images: 10 objects and 4 characters keep their look. Label each by role ("Image 1 is the model. Images 2 to 6 are garments.") and say what not to copy ("not their white backgrounds").
+
+- Tested at 2K: one model photo and five garment photos gave a dressed model with the face, hair, a chest logo with its word, a houndstooth pattern, buttons and the text on a bag all kept, in 39 seconds for $0.08.
+- Tested: two pose changes by `previous_interaction_id`, one of them from behind, kept the person and every garment.
+- The cut of a garment is read, not copied: full-length trousers came back cropped. Say the length and fit in words.
+- To swap one garment later, use a hard mask with the new garment as a third image. `references/recipes.md` has both flows.
 
 ## Layers and cutouts
 
 **Layers.** One call splits an image into 3 to 6 full-canvas PNGs. The first is the background with the holes filled in; the rest are transparent layers at their original position.
 
 - Leave `background` unset. `transparent` would make the background layer transparent too.
-- Set `mime_type: 'image/png'`, the source `aspect_ratio`, and `thinking_level: 'high'`.
-- Name every layer and what it holds. Use Google's wording: "keeping every element at its EXACT original pixel coordinates and scale (do not re-center, enlarge, or crop any layer)". Ask for hidden parts to be rebuilt.
-- Tested: 4 layers came back aligned in 38 seconds. Every layer is redrawn, not copied. In the background layer, 3% of the pixels nothing covered moved by more than 20 out of 255. A book that lay under another object's shadow came back without the shadow. When the picture must match the source, keep the source and use layer 0 only under the foreground; `references/layers-masks-svg.md` shows how.
+- Set `mime_type: 'image/png'` and the source `aspect_ratio`.
+- Name every layer and what it holds; an item you do not name stays in the background. Use the wording of Google's doc: "keeping every element at its EXACT original pixel coordinates and scale (do not re-center, enlarge, or crop any layer)". Ask for hidden parts to be rebuilt.
+- Tested on one photo: 13 of 13 four-layer splits came back aligned, at `medium` and at `high`.
+- Every layer is redrawn, not copied. Tested: in the background layer, 3% of the pixels nothing covered moved by more than 20 out of 255, and a book that lay under another object's shadow came back without the shadow. When the picture must match the source, keep the source and use layer 0 only under the foreground; `references/layers-masks-svg.md` shows how.
 
-**Cutouts.** Describe one object and set `background: 'transparent'`. Say whether it stays "at its original canvas position and scale" or is centred with even transparent margins.
+**Cutouts.** Describe one object and set `background: 'transparent'`. Say whether it stays "at its original canvas position and scale" or is centred with even transparent margins. Call out gaps inside the object: "keep the space inside the handle transparent".
 
-- Tested: asking for 3 cutouts in one call returned one of them enlarged and moved, at `high` thinking and with the position sentence. The layer call on the same image held all three in place.
+- Tested: 2 of 17 cutout calls returned an object enlarged and moved, one in a three-object call at `high` and one in a single-object call at `minimal`.
 - This skill's rule: check alignment before you composite. `bun scripts/pixels.ts layers source.png layer0.png layer1.png …` prints each bounding box and how far the rebuilt image is from the source.
 
 ## Layered SVG
@@ -156,9 +172,10 @@ Set `generation_config.image_config.task` to `svg_layering`. The answer holds an
 - It is single-turn and takes no tools. `previous_interaction_id` returns `Multi-turn requests are not supported when image_config.task is SVG_LAYERING.`
 - Say "layered" and "editable text" in the prompt. Quote each text string and give its role, font and HEX colour. End with "No other text."
 - Tested structure: `<g id="layer-…">` groups, live `<text>` with the named font, and the pictures as base64 `<image>` elements. The pictures are raster, not paths. A 1K card was 2 to 2.9 MB.
-- The layout of the file changes between runs. Tested: one run put the text in the layer groups with `<tspan>` lines; another kept it in `<defs>` and placed it with `<use>`. Find the text by searching for `<text>`, not by a fixed path.
-- Tested: fonts arrive as a Google Fonts `@import`. An SVG shown through `<img>` or a CSS background cannot load outside files, so the text falls back to another font there. Inline the SVG in the page, or embed the fonts, before you ship it.
+- The layout of the file changes between runs. Tested: one run put the text in the layer groups with `<tspan>` lines; another kept it in `<defs>` and placed it with `<use>`. `bun scripts/svg.ts info file.svg` lists the layers, the text and the fonts whatever the layout.
+- Tested: fonts arrive as a Google Fonts `@import`, and an SVG shown through `<img>` or a CSS background cannot load outside files, so the text falls back to a system font there. `bun scripts/svg.ts embed in.svg out.svg` writes the fonts into the file; it added 55 to 112 KB and the text then rendered in the right font.
 - Name web fonts. A proprietary font falls back to the closest match.
+- Converting an existing image is a rebuild, not a trace: expect the layout redrawn.
 
 ## Upscale
 
@@ -168,8 +185,9 @@ Set `image_config.task` to `upscale` and `image_size` to `2K` (the default here)
 - No text and no `aspect_ratio`. Tested: text returns `Request contains an invalid argument.` with no reason given; `aspect_ratio` returns a message that names it.
 - The result is 2 or 4 times the input on each side, not the size in the table. Tested: 1152x864 became 2304x1728 at `2K`.
 - `8K` needs a 2K input. Tested: 1K to 8K fails with the same bare message. Go 1K to 2K, then 2K to 8K.
+- A transparent PNG keeps its alpha. Tested: ask for PNG and leave `background` unset; `background: 'transparent'` is rejected here.
 - `thinking_level` and tools do nothing here.
-- Tested: 2K to 8K took 31 seconds and returned a 9216x6912 JPEG of 32.5 MB. A PNG at 8K runs to tens of megabytes or more; ask for JPEG unless you need alpha.
+- Tested: 2K to 8K took 31 seconds and returned a 9216x6912 JPEG of 32.5 MB. A PNG at 8K can reach tens of megabytes; ask for JPEG unless you need alpha.
 
 ## Text, colour and fonts
 
@@ -187,40 +205,51 @@ Add the `google_search` tool. `web_search` brings facts; `image_search` brings p
 - The answer adds `google_search_call` and `google_search_result` steps. With image search you must show the `search_suggestions` HTML from the result step.
 - Grounding does not use web images of real people. It is not available with `upscale` or `svg_layering`.
 - After a free monthly allowance, search costs $14 per 1,000 queries, and one request can run several.
+- A video works as input the same way an image does: a YouTube URL in a `video` part. Tested: one clip counted 44,900 input tokens, about $0.07.
 
 ## Perception maps
 
-The same call returns a depth map, a surface-normal map or segmentation masks as a picture you decode. There is no special flag: the prompt states the colour code. Always ask for `image/png`. Read `references/perception.md` for the prompts, the decoding rules and the accuracy limits. `scripts/pixels.ts` decodes depth and normals and turns a mask map into a hard mask. Start at `minimal` thinking for depth and `medium` for normals; crowded instance masks can need `high`.
+The same call returns a depth map, a surface-normal map or segmentation masks as a picture you decode. There is no special flag: the prompt states the colour code. Always ask for `image/png`. Read `references/perception.md` for the prompts, the decoding rules and the accuracy limits. `scripts/maps.ts` decodes depth, normals, palette masks and instance masks. Start at `minimal` thinking for depth and `medium` for normals; crowded instance masks can need `high`.
 
 ## Scripts
 
-Both run with Bun alone, with nothing to install. Tested with Bun 1.4.4.
+All run with Bun alone, with nothing to install. Tested with Bun 1.4.4. Run `pixels.ts` or `maps.ts` with no command for their arguments. Each prints JSON; boxes are `[x0, y0, x1, y1]` in pixels.
 
-- `scripts/nb3.ts` sends one request and saves every image in order as `<out>-0.<ext>`, `<out>-1.<ext>` and so on, with the extension taken from the type returned: `bun scripts/nb3.ts --prompt "…" --background transparent --aspect 1:1 --out out/icon`. `--help` lists the flags; `--dry-run` prints the request. `--task svg` asks for a layered SVG. It refuses the common bad combinations before it sends, reads the key from `GEMINI_API_KEY` (or `--key-env NAME`), and prints the interaction id, tokens, search queries and an estimated token cost as JSON.
-- `scripts/pixels.ts` reads PNG, JPEG or WebP through Bun's built-in image decoder. Commands: `alpha`, `clean`, `layers`, `diff`, `restore`, `mask`, `cut`, `depth`, `normals`; run it with no command for their arguments. Each prints JSON. Boxes are `[x0, y0, x1, y1]` in pixels; `--probe x,y` reads one pixel and can be repeated.
+- `scripts/nb3.ts` sends one request and saves every image in order as `<out>-0.<ext>`, `<out>-1.<ext>` and so on, with the extension taken from the type returned: `bun scripts/nb3.ts --prompt "…" --background transparent --aspect 1:1 --out out/icon`. `--help` lists the flags; `--dry-run` prints the request. `--task svg` asks for a layered SVG. It refuses the common bad combinations before it sends, reads the key from `GEMINI_API_KEY` (or `--key-env NAME`), and prints the interaction id, tokens, search queries and an estimated token cost.
+- `scripts/pixels.ts` checks and prepares assets: `alpha`, `clean`, `fit`, `layers`, `diff`, `restore`, `mask`, `cut`, `slice`, `sprites`. It reads PNG, JPEG or WebP and applies EXIF rotation.
+- `scripts/maps.ts` decodes perception maps: `depth`, `normals`, `palette`, `instances`. `--probe x,y` reads one pixel and can be repeated.
+- `scripts/svg.ts` works on a layered SVG: `info` and `embed`.
+- `scripts/image.ts` is the code the others share. It is not a command.
 
 ## Pitfalls
 
 - Do not read `output_image` for layers, cutouts or SVG. It is the last image only.
 - Do not leave the API version at the SDK default. Set `v1beta`.
 - Do not leave `aspect_ratio` unset for a text prompt. The model picks the shape.
-- Do not expect a follow-up turn to remember `response_format`, `generation_config` or `tools`. Send them again.
-- Do not set `background: 'transparent'` on a layer split.
+- Do not count on `seed` to repeat an image. Tested: the same prompt and seed gave two different images.
+- Do not set `background: 'transparent'` on a layer split or an upscale.
 - Do not composite layers or cutouts without checking their position.
-- Do not trust a hard mask to hold unmasked pixels byte for byte. Restore them yourself.
+- Do not trust a hard mask to hold unmasked pixels byte for byte, or to hold an object bigger than the mask. Grow the mask, then restore.
+- Do not send a camera photo as a mask base. Fit it to the 2K tier first.
 - Do not send text or `aspect_ratio` with `upscale`, and do not jump from 1K to 8K.
-- Do not treat a layered SVG as vector art. Only the text is live.
+- Do not treat a layered SVG as vector art, and do not ship it in an `<img>` before you embed its fonts.
 - Do not write "white background" or "checkerboard" when you want transparency.
 - Do not ask for `image_size: '512'`. Tested: the API accepts it and returns a 1K image, billed as 1K.
+- Do not send `person_generation`, `prominent_people` or Interactions field names to the wrong API. The first two exist only on Google Cloud; `generateContent` and Batch use other names.
 - Do not read a depth map as a measurement. Its shape is good; its metres are rough.
 - Do not try to remove the watermark. Every image carries SynthID and C2PA credentials.
 
 ## Files
 
-- `references/api.md`: read when you need a field, a size in pixels, a limit, an error message, the job and batch modes, prices, the Cloud differences or the `generateContent` names.
+- `references/api.md`: read when you need a field, a size in pixels, a limit, an error message, the job mode, prices or the Cloud differences.
+- `references/generate-content.md`: read when the code calls `generateContent`, or before you build a Batch job.
 - `references/prompting.md`: read before you write a prompt for a new image, an edit, text in an image or a brand asset, and when a result has a fault to fix.
 - `references/layers-masks-svg.md`: read before you build a mask edit, a layer split, a cutout pipeline, a layered SVG or an upscale chain.
+- `references/recipes.md`: read before you build a try-on, a garment swap, an edit of a camera photo, a sprite sheet or a one-image shader sheet.
 - `references/perception.md`: read before you ask for depth, normals or segmentation maps, or decode one.
 - `references/sources.md`: read when you need the page or the test behind a claim.
 - `scripts/nb3.ts`: run to send a request without writing code.
-- `scripts/pixels.ts`: run to check or clean alpha, to check alignment and preserved pixels, to build or apply a mask, to cut an object from the source, and to decode depth and normals.
+- `scripts/pixels.ts`: run to check or clean alpha, to fit a photo, to check alignment and preserved pixels, to build or apply a mask, to cut an object from the source, and to slice a sheet into panels or sprites.
+- `scripts/maps.ts`: run to decode a depth, normal, palette or instance map.
+- `scripts/svg.ts`: run to list what a layered SVG holds and to embed its fonts.
+- `scripts/image.ts`: the pixel reading and writing the other scripts import.
