@@ -12,7 +12,7 @@ A plugin bundles skills you install in one step.
 |--------|-------------|----------|
 | [game-dev](skills/game-dev/) | Game development skills for design, art and assets, engineering, narrative and infrastructure, eight workflow commands, and an index skill that routes a task to the right one | Game Dev |
 | fstack | Four skills for trusting an agent's work: corrections encoded as checks, runtime verification, formal verification and UI fuzzing. See [fstack](#fstack) below | Claude Code |
-| standalone-skills | The eight skills under [Standalone](#standalone) below | Various |
+| standalone-skills | The nine skills under [Standalone](#standalone) below | Various |
 
 ## Claude Code Mods
 
@@ -75,7 +75,7 @@ A first session in a project can look like this:
 
 ### Standalone
 
-Each skill stands on its own. Install one, or all eight with the `standalone-skills` plugin.
+Each skill stands on its own. Install one, or all nine with the `standalone-skills` plugin.
 
 | Skill | Description | Platform |
 |-------|-------------|----------|
@@ -84,6 +84,7 @@ Each skill stands on its own. Install one, or all eight with the `standalone-ski
 | [database-performance-tuning](skills/database-performance-tuning/) | Find and fix slow Postgres and MySQL queries: measure first, read the plan, change one thing, verify. Ships a read-only Postgres diagnostic script | PostgreSQL / MySQL |
 | [foundry-vtt-dev](skills/foundry-vtt-dev/) | Build and migrate Foundry VTT v14 modules and game systems: manifests, TypeDataModel, ApplicationV2 sheets, GM-checked queries, Active Effects V2, Regions, world migrations, Vite build and release | [Foundry VTT](https://foundryvtt.com) |
 | [judge](skills/judge/) | Review a pull request, branch or diff before merge: deterministic checks, fresh-context reviewers, verified findings with evidence, a coverage table, a gate script, then a fix loop | Claude Code |
+| [nano-banana-3](skills/nano-banana-3/) | Create and edit images with Nano Banana 3 on the Gemini Interactions API: transparent assets, masked edits, layers, layered SVG, 8K upscaling and depth, normal and mask maps, with tested limits and two scripts that send requests and check pixels | [Gemini API](https://aistudio.google.com/docs/image-generation) |
 | [nuvemshop-sdk](skills/nuvemshop-sdk/) | Build, audit and publish Nuvemshop/Tiendanube apps: OAuth and scopes, webhook signature checks, Nexo, NubeSDK and App Store homologation | [Nuvemshop](https://nuvemshop.dev) |
 | [openclaw-genie](skills/openclaw-genie/) | Install, configure and deploy the OpenClaw gateway safely: points to the official docs and sets rules for secrets, channels and network exposure | [OpenClaw](https://openclaw.ai) |
 | [react-animations](skills/react-animations/) | Motion for React: CSS or Motion, exit animations, reduced motion, bundle size, and game HUD effects such as health bars, card flips and screen shake | React |
