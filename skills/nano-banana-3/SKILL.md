@@ -20,6 +20,7 @@ The docs serve Markdown: append `.md` to any `aistudio.google.com/docs/<page>` U
 - Set a 300 second timeout. 4K, 8K, layers, SVG and `high` thinking can run for minutes.
 - REST: `POST https://generativelanguage.googleapis.com/v1beta/interactions` with header `x-goog-api-key`. The doc samples also send `Api-Revision: 2026-05-20`; tested, requests work without it.
 - Code that already calls `ai.models.generateContent`, and every Batch job, uses the same model with other field names. Read `references/generate-content.md` for those.
+- On Google Cloud the same request body works with `new GoogleGenAI({ enterprise: true, project, location: 'global' })` and Application Default Credentials. Tested; `references/api.md` has the setup, the REST path and the fields only Cloud takes.
 
 ```ts
 import { writeFileSync } from 'node:fs';

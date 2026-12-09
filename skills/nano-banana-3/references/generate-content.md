@@ -117,4 +117,14 @@ POST https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-
 - Results sit in `response.inlinedResponses.inlinedResponses[]`: each has your `metadata.key` and a normal `generateContent` response.
 - Inline requests must stay under 20 MB in all. For more, upload a JSONL file with one request per line; the doc recommends that for images.
 
-Tested: a job of two transparent icons went from pending to running to succeeded in 2 minutes 26 seconds, and both PNGs came back RGBA.
+Tested with inline requests: a job of two transparent icons went from pending to running to succeeded in 2 minutes 26 seconds, and both PNGs came back RGBA.
+
+A JSONL job, tested with two lines:
+
+1. Each line is `{"key": "…", "request": {…}}`, where `request` is a plain `generateContent` body. Here the key sits beside the request, not under `metadata`.
+2. Upload the file with the Files API: start a resumable upload at `POST /upload/v1beta/files` with `X-Goog-Upload-Header-Content-Type: application/jsonl`, then send the bytes to the upload URL it returns. The answer holds `file.name`, such as `files/…`.
+3. Create the job with `{"batch": {"display_name": "…", "input_config": {"file_name": "files/…"}}}`.
+4. Poll as above. When the job succeeds, `response.responsesFile` names a results file. Download it from `GET /download/v1beta/<responsesFile>:download?alt=media`.
+5. Each line of the results is `{"key": "…", "response": {…}}`, with a normal `generateContent` response.
+
+Tested: the JSONL job went from created to succeeded in 2 minutes 6 seconds. The line that asked for `TRANSPARENT` returned an RGBA PNG and the line that asked for `OPAQUE` returned a JPEG.
