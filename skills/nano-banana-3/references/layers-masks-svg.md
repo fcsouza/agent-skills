@@ -67,7 +67,7 @@ What the tests showed:
 - A mask that ended inside the object left the handle of the old mug in the picture, and 2.1% of outside pixels moved by more than 20. The mask holds, so the object must fit inside it.
 - After `restore`, the outside pixels were identical to the original (difference 0).
 - `--grow` widens the mask evenly. A long cast shadow reaches farther than 14 pixels: raise `--grow`, or ask the segmentation call for "the book and its shadow on the desk".
-- The mask is the room the new object gets. Tested: a skirt asked for inside a trouser-shaped mask was drawn wider than the mask, and `restore` then cut it to the trouser shape. With the mask grown to the skirt's shape, 0.09% of outside pixels moved by more than 8.
+- Size the mask for the new object, not the old one. Tested: a skirt asked for inside a trouser-shaped mask was drawn wider than the mask, and `restore` then cut it to the trouser shape. With the mask grown to the skirt's shape, 0.09% of outside pixels moved by more than 8.
 - At 2K the edge band can be wider. Tested: one 2K edit moved 2.1% of outside pixels by more than 8.
 
 The Cloud guide says the same in words: pixels at the mask boundary may change so the edit blends in.
@@ -134,7 +134,7 @@ That prompt is Google's. Set `background: 'transparent'` and PNG. For a catalogu
 
 Several objects in one call: "Extract 3 separate full-canvas transparent cutouts from this image, returning one image per object in order: (1) …, (2) …, (3) …. Keep each object at its original position and scale on a transparent background." `transparent` applies to every image in the answer.
 
-Tested: the first three-object call, at `high`, returned the mug nearly twice its size and moved, its bounding box 499 pixels wide against 273 in the source. Ten more three-object calls, five at `high` and five at `medium`, all kept their place. One of five single-object calls at `minimal` moved its object. In all, 2 of 17 cutout calls misplaced an object; 13 of 13 layer splits did not.
+Tested: the first three-object call, at `high`, returned the mug nearly twice its size and moved, its bounding box 499 pixels wide against 273 in the source. Ten more three-object calls, five at `high` and five at `medium`, all kept their place. One of five single-object calls at `minimal` moved its object. With the red-box call below, that is 2 of 17 cutout calls with a misplaced object. None of 13 layer splits misplaced one: the ten repeat runs, two earlier runs and one through `generateContent`.
 
 This skill's rule: run `pixels.ts layers` on any cutouts or layers you will composite, and ask again when a box is off. A wrong one is cheap to catch and looks plausible to the eye.
 
@@ -192,7 +192,7 @@ Tested output for a 4:5 card at 1K, in 41 seconds (a second card took 24):
 
 Using the file:
 
-- Fonts are fetched from Google Fonts by `@import`. Browsers do not load outside resources for an SVG used as an image (`<img>`, CSS `background-image`), so the text falls back to a system font there. `bun scripts/svg.ts embed in.svg out.svg` downloads the fonts and writes them into the file as data URLs, keeping only the families, weights and character ranges the text uses. Tested: it added 112 KB to one card and 55 KB to another, and a screenshot of each in an `<img>` showed the system font before and the real fonts after.
+- Fonts are fetched from Google Fonts by `@import`. Browsers do not load outside resources for an SVG used as an image (`<img>`, CSS `background-image`), so the text falls back to a system font there. `bun scripts/svg.ts embed in.svg out.svg` downloads the fonts and writes them into the file as data URLs, keeping only the families, weights and character ranges the text uses. Tested: it added 112 KB to one card and 55 KB to another, and a screenshot of the first in an `<img>` showed the system font before and the real fonts after.
 - `bun scripts/svg.ts info file.svg` lists the layers, each text with its font, weight and fill, whether the text sits in `<defs>`, and the font imports.
 - To edit copy, find the `<text>` elements, wherever they sit, and change their text or their `<tspan>` lines. Line breaks are fixed offsets, so longer text needs new breaks.
 - The `@import` is a request to Google Fonts from the reader's browser. Self-host the font where privacy rules or a content security policy forbid that.

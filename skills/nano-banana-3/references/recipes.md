@@ -17,8 +17,9 @@ What the prompt does: it gives every image a role, says how the garments are wor
 
 Tested with a generated model and five generated garment photos:
 
-- The face, hair and pose held. The logo, its word, the pattern, the buttons, the boots and the text on the bag all came through.
-- `medium` took 39 seconds and cost $0.08; `high` took 56 seconds and $0.10 and looked the same.
+- The face, hair and pose held. The pattern, the buttons and the boots came through.
+- The `medium` image cannot show whether the two words held: the open jacket covered part of the word on the chest, and the bag hung edge-on. The `high` image showed the bag's word in full, and a pose turn after the `medium` run showed both words intact.
+- `medium` took 39 seconds and cost $0.08; `high` took 56 seconds and $0.10.
 - Six input images counted 6,900 input tokens.
 - The trousers came back cropped above the ankle; the source was full length. The model reads the cut of a flat-lay, so state length and fit: "full-length, wide leg, breaking over the boots".
 
@@ -57,7 +58,7 @@ Tested both ways:
 - With the mask grown 20 pixels, in the shape of the trousers, the model drew a flared skirt wider than the mask. `restore` then cut the skirt to the trouser shape. The result was unusable.
 - With the mask grown 110 pixels, to where the skirt would reach, the edit stayed inside: 0.09% of outside pixels moved by more than 8 out of 255, and `restore` lost nothing.
 
-The rule: the mask is the room the new object gets. Size it for what comes in.
+The rule: size the mask for what comes in, not for what goes out.
 
 ## Edit a camera photo
 
@@ -100,7 +101,7 @@ bun scripts/pixels.ts sprites sheet-0.png frames/run
 ```
 
 - `2048x1024` is a pixel size: the ratio 2:1 is not one of the presets.
-- `sprites` finds each sprite by its alpha, so the grid does not have to be exact. It writes `frames/run-0.png` onward, all one size, each sprite centred and standing on the same baseline. `--gap` sets how close two parts must be to count as one sprite; `--pad` sets the margin.
+- `sprites` finds each sprite by its alpha, so the grid does not have to be exact. It writes `frames/run-0.png` onward, all one size, each sprite centred and standing on the same baseline. Parts up to `--gap` pixels apart count as one sprite; `--pad` sets the margin. It creates the output folder, reads the sheet row by row, and reports specks it dropped as `dropped_specks`.
 - Run `bun scripts/pixels.ts clean` on a frame before you scale it.
 
 Tested: the sheet took 43 seconds and cost $0.08. `sprites` found 8 frames of 453x309. The fox kept its colours and proportions across the frames. The poses are a plausible run, not a checked animation cycle: play the frames before you ship them.

@@ -71,10 +71,10 @@ Decoding masks:
 
 - White on black: a pixel is in the mask when its mean of R, G and B is above 127.
 - Fixed palette: assign each pixel to the nearest palette colour. The cookbook drops pixels farther than 140 in RGB distance from every colour and removes isolated specks.
-- Free instance colours: group connected pixels of near-equal colour (the cookbook uses a tolerance of 36, then merges groups within 22), and drop tiny groups.
-
-`bun scripts/maps.ts palette map.png --legend "mug=255,0,0;plant=0,255,0;book=0,0,255" --out class` decodes a fixed palette: it prints each class's share and bounding box and writes one mask per class. `bun scripts/maps.ts instances map.png --out item` counts free-colour instances and writes one mask each. Tested: a palette map of a desk gave the three objects' boxes to within two pixels of other calls, with 0.06% of pixels unassigned; an instance map of a photo of ten lemons decoded to ten instances.
+- Free instance colours: group connected pixels of near-equal colour (the cookbook uses a tolerance of 36, then merges nearby groups whose colours are within 22), and drop tiny groups.
 - Resize to the source size with nearest-neighbour. The cookbook uses bilinear for a single white mask before the threshold; this skill's scripts use nearest for both.
+
+`bun scripts/maps.ts palette map.png --legend "mug=255,0,0;plant=0,255,0;book=0,0,255;desk=255,255,0" --out class` decodes a fixed palette: it prints each class's share and bounding box and writes one mask per class. Give the legend every colour the prompt asked for: a colour left out shows up as unassigned pixels. `bun scripts/maps.ts instances map.png --out item` counts free-colour instances and writes one mask each. Tested: a four-class palette map of a desk gave the three objects' boxes to within two pixels of other calls, with 0.06% of pixels unassigned; an instance map of a photo of ten lemons decoded to ten instances.
 
 ## Metric depth
 

@@ -95,7 +95,7 @@ Rejected or useless: `max_output_tokens` (400), `thinking_level: "low"` (400), `
 
 | Field | Notes |
 | --- | --- |
-| `previous_interaction_id` | Keeps inputs and outputs only. The docs name `tools`, `system_instruction` and `generation_config` as per request. This skill's rule: send `response_format` again too. Tested: a follow-up with no `response_format`, after a transparent PNG, still returned a transparent PNG, because `auto` follows the input's alpha; an opaque result would have come back as JPEG. Each turn bills the history again as input. |
+| `previous_interaction_id` | Keeps inputs and outputs only. The docs name `tools`, `system_instruction` and `generation_config` as per request. This skill's rule: send `response_format` again too. Tested: a follow-up with no `response_format`, after a transparent PNG, still returned a transparent PNG. This skill's reading, from one run: `auto` followed the input's alpha. An opaque follow-up was not tested. Each turn bills the history again as input. |
 | `store` | Default `true`. `false` returns no `id` (tested) and cannot be used with `background` or a follow-up turn. |
 | `background` | `true` returns at once with `status: "in_progress"`; poll `GET /interactions/{id}`. Tested. |
 | `tools` | `[{ "type": "google_search", "search_types": ["web_search", "image_search"] }]`. Web search is the default type. |
@@ -164,7 +164,7 @@ The launch post calls 1K and 2K native output and 4K and 8K upscaled. Tested: a 
 
 ## Errors
 
-Tested bodies, all HTTP 400 with `"code": "invalid_request"`. The docs call these `400 INVALID_ARGUMENT`.
+Tested bodies, all HTTP 400, with `"code": "invalid_request"` unless the row says otherwise. The docs call these `400 INVALID_ARGUMENT`.
 
 | Cause | Message |
 | --- | --- |
@@ -181,7 +181,7 @@ Tested bodies, all HTTP 400 with `"code": "invalid_request"`. The docs call thes
 | `background` on `v1` | `The field 'background' at 'response_format' is only available in v1beta. Change your version to v1beta to use this …` |
 | `delivery: "uri"` on the Developer API | `Image delivery mode is not supported.` |
 | A prompt the policy blocks | `Request blocked due to prohibited content guidelines. Please modify your input and retry.` with code `prohibited_content` |
-| `person_generation` or `prominent_people` | `The parameter 'person_generation' at 'generation_config.image_config' is not available on the Gemini API but it is available on the Gemini Enterprise Agent Platform.` |
+| `person_generation` or `prominent_people` | `The parameter 'person_generation' at 'generation_config.image_config' is not available on the Gemini API but it is available on the Gemini Enterprise Agent Platform.` The message names the parameter you sent. |
 | `upscale` with `background: "transparent"` | `Transparent image generation is not supported by this model.` |
 | A hard-mask base over the 2K tier | `Request contains an invalid argument.` |
 | A mask whose size differs from the base | `Request contains an invalid argument.` |
@@ -211,7 +211,7 @@ Standard tier, USD per million tokens, read on 2026-12-09. Batch is half.
 - Layered SVG bills at the same text and image rates.
 - Upscale: the docs say each input image costs 1,120 input tokens and the output bills at the tier of the size actually returned. Tested: `usage` reported 1 to 17 input tokens and the full output tier.
 
-Tested runs at 1K, to size a budget:
+Tested runs, at 1K unless the row gives a size, to size a budget:
 
 | Call | Thinking | Seconds | Image tokens | Thought tokens |
 | --- | --- | --- | --- | --- |
@@ -238,6 +238,8 @@ Tested runs at 1K, to size a budget:
 | Normal map | medium | 42 | 1,120 | 6,983 |
 | Upscale 1K to 2K | none | 5 to 16 | 1,680 | 0 |
 | Upscale 2K to 8K | none | 31 | 11,340 | 0 |
+
+Some runs also billed output text tokens with no text part in the answer: 1,822 on the palette map and 1,180 on the three-map image. Leave room for them in a budget.
 
 ## Gemini for business (Google Cloud)
 

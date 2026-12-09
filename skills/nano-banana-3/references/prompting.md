@@ -83,7 +83,7 @@ Image 1 is the clean photo. Image 2 is the same photo with marks. Move the chair
 Replace only the masked jeans with the black pleated skirt from image 3. Keep the coat, the pose and the steps locked.
 ```
 
-Add the small details the masked area should carry (stitching, a pattern, how light falls on it). The mask fixes where; the prompt still has to say what.
+Add the small details the masked area should carry (stitching, a pattern, how light falls on it). The mask fixes where; the prompt still has to say what. A skirt is wider than jeans: grow the mask to the new object's shape first (`recipes.md`).
 
 ## Reference images
 
@@ -130,7 +130,7 @@ Say how the shadow goes: "no cast shadow" or "a soft, semi-transparent contact s
 ```
 
 ```text
-Decompose this 16:9 poster into 4 separate full-canvas registered layers, keeping every element at its exact original pixel coordinates and scale (do not re-centre, enlarge, or crop any layer): (1) the clean, fully inpainted wall with the window shadow, with the shoe and all text removed, (2) only the headline "MOTION", with the letters hidden behind the shoe restored, on a transparent background, (3) only the running shoe on a transparent background, (4) only the small corner text on a transparent background.
+Decompose this 16:9 poster into 4 separate full-canvas registered layers, keeping every element at its EXACT original pixel coordinates and scale (do not re-center, enlarge, or crop any layer): (1) the clean, fully inpainted wall with the window shadow, with the shoe and all text removed, (2) only the headline "MOTION", with the letters hidden behind the shoe restored, on a transparent background, (3) only the running shoe on a transparent background, (4) only the small corner text on a transparent background.
 ```
 
 Name each object or depth plane. Group small props into one layer. For parallax, name planes from far to near, as Google's parallax example does. An item you do not name stays baked into the background.
@@ -165,7 +165,7 @@ The same shape works for a video: "Draw the three main steps shown in this video
 | --- | --- |
 | The edit changed things it should not | Longer keep clause; then mark the area or use a hard mask |
 | A shadow or reflection of the old object remains | Grow the mask to cover it |
-| A layer came back enlarged or centred | Add "keep exact original position and size", use `high` thinking, match `aspect_ratio` |
+| A layer came back enlarged or centred | Add Google's sentence, "keeping every element at its EXACT original pixel coordinates and scale", use `high` thinking, match `aspect_ratio` |
 | White or dark fringe on a transparent asset | Remove any background colour from the prompt |
 | Grey squares painted into the image | Remove the word "checkerboard" |
 | People look plastic | Describe skin texture, fabric and how the light bounces; add the "Avoid:" line |

@@ -7,15 +7,28 @@
 // pixels of the map as loaded (after --size) and can be repeated. --size
 // resizes the map with nearest-neighbour, the only safe way to resize one.
 
-import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { components, encodePng, fail, load, parseSize, percent, type Raster, round, type Size, writeMask } from './image';
+import {
+  components,
+  encodePng,
+  fail,
+  labelBoxes,
+  load,
+  parseSize,
+  percent,
+  type Raster,
+  round,
+  save,
+  type Size,
+  usageError,
+  writeMask,
+} from './image';
 
 const USAGE: Record<string, string> = {
-  depth: 'depth <depth-map.png> [--out depth-mm.png] [--scale 10] [--size WxH] [--probe x,y]',
+  depth: 'depth <depth-map.png> [--out depth-mm.png] [--scale N] [--size WxH] [--probe x,y]',
   normals: 'normals <normal-map.png> [--out normals.f32] [--size WxH] [--probe x,y]',
   palette: 'palette <map.png> --legend "mug=#FF0000;plant=0,255,0" [--out prefix] [--size WxH]',
-  instances: 'instances <map.png> [--out prefix] [--min 0.02] [--size WxH]',
+  instances: 'instances <map.png> [--out prefix] [--min PERCENT] [--size WxH]',
 };
 
 const { values: opt, positionals } = parseArgs({
@@ -33,7 +46,7 @@ const [command, ...files] = positionals;
 
 const need = (count: number) => {
   if (files.length < count) {
-    fail(`usage: bun maps.ts ${USAGE[command]}`);
+    usageError('maps.ts', USAGE, command);
   }
 };
 const scale = Number(opt.scale);
@@ -76,21 +89,7 @@ const colourDistance = (map: Raster, p: number, r: number, g: number, b: number)
 // One mask and one summary line for each group of pixels.
 const describe = (map: Size, owner: Int32Array, groups: number, names: string[], colours: string[]) => {
   const total = map.width * map.height;
-  const stats = Array.from({ length: groups }, () => ({ pixels: 0, x0: map.width, y0: map.height, x1: -1, y1: -1 }));
-  for (let p = 0; p < total; p++) {
-    if (owner[p] === 0) {
-      continue;
-    }
-    const entry = stats[owner[p] - 1];
-    const x = p % map.width;
-    const y = (p - x) / map.width;
-    entry.pixels++;
-    entry.x0 = Math.min(entry.x0, x);
-    entry.y0 = Math.min(entry.y0, y);
-    entry.x1 = Math.max(entry.x1, x);
-    entry.y1 = Math.max(entry.y1, y);
-  }
-  return stats.map((entry, index) => {
+  return labelBoxes(owner, groups, map.width, () => true).map((entry, index) => {
     let out: string | null = null;
     if (opt.out && entry.pixels > 0) {
       const mask = Buffer.alloc(total);
@@ -168,7 +167,7 @@ const commands: Record<string, () => Promise<object>> = {
         const value = metres[p];
         millimetres.writeUInt16BE(Number.isNaN(value) ? 0 : Math.min(65535, Math.round(value * 1000)), p * 2);
       }
-      writeFileSync(opt.out, encodePng(millimetres, map.width, map.height, 0, 16));
+      save(opt.out, encodePng(millimetres, map.width, map.height, 0, 16));
     }
     const [p5, p50, p95] = percentiles(metres, [0.05, 0.5, 0.95]);
     return {
@@ -214,7 +213,7 @@ const commands: Record<string, () => Promise<object>> = {
       normals[p * 3 + 2] = z / safe;
     }
     if (opt.out) {
-      writeFileSync(opt.out, Buffer.from(normals.buffer));
+      save(opt.out, Buffer.from(normals.buffer));
     }
     const unitFraction = round(unit / total, 3);
     return {
@@ -236,18 +235,24 @@ const commands: Record<string, () => Promise<object>> = {
   // from all of them: the cookbook's cut-off.
   palette: async () => {
     need(1);
-    const legend = (opt.legend ?? '').split(';').filter(Boolean).map((entry) => {
-      const [label, colour] = entry.split('=');
-      const parts = colour?.startsWith('#')
+    const legend = (opt.legend ?? '').split(';').filter((entry) => entry.trim()).map((entry) => {
+      const [label, colour] = entry.split('=').map((part) => part.trim());
+      const rgb = /^#[0-9a-f]{6}$/i.test(colour ?? '')
         ? [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16))
-        : (colour ?? '').split(',').map(Number);
-      if (!label || parts.length !== 3 || parts.some((value) => !(value >= 0 && value <= 255))) {
-        fail(`bad legend entry "${entry}": write label=#RRGGBB or label=R,G,B, entries split by ;`);
+        : /^\d{1,3},\s*\d{1,3},\s*\d{1,3}$/.test(colour ?? '')
+          ? colour.split(',').map(Number)
+          : [];
+      // The label becomes part of a file name.
+      if (!/^[\w.-]+$/.test(label ?? '') || rgb.length !== 3 || rgb.some((value) => value > 255)) {
+        fail(`bad legend entry "${entry.trim()}": write label=#RRGGBB or label=R,G,B, entries split by ; and labels of letters, digits, - _ .`);
       }
-      return { label, rgb: parts };
+      return { label, rgb };
     });
+    if (new Set(legend.map((entry) => entry.label)).size !== legend.length) {
+      fail('two legend entries share a label');
+    }
     if (legend.length === 0) {
-      fail(`usage: bun maps.ts ${USAGE.palette}`);
+      usageError('maps.ts', USAGE, 'palette');
     }
     const map = await load(files[0], parseSize(opt.size), 'nearest');
     const total = map.width * map.height;
@@ -284,8 +289,10 @@ const commands: Record<string, () => Promise<object>> = {
   },
 
   // A map where every object has its own flat colour on black. Touching
-  // pixels within 36 of a group's first colour form a group; groups whose mean
-  // colours are within 22 are one object split in two; small groups are noise.
+  // pixels within 36 of a group's first colour form a group. Two groups are
+  // one object split in two when their mean colours are within 22 and they sit
+  // close together, the cookbook's test: the box around both is at most five
+  // times their two boxes. Groups under --min percent of the image are dropped.
   instances: async () => {
     need(1);
     const map = await load(files[0], parseSize(opt.size), 'nearest');
@@ -297,7 +304,7 @@ const commands: Record<string, () => Promise<object>> = {
       (seed, p) =>
         colourDistance(map, p, map.data[seed * 4], map.data[seed * 4 + 1], map.data[seed * 4 + 2]) <= 36,
     );
-    const sums = Array.from({ length: count }, () => ({ r: 0, g: 0, b: 0, pixels: 0 }));
+    const sums = Array.from({ length: count }, () => ({ r: 0, g: 0, b: 0 }));
     for (let p = 0; p < total; p++) {
       if (labels[p] === 0) {
         continue;
@@ -306,23 +313,38 @@ const commands: Record<string, () => Promise<object>> = {
       sum.r += map.data[p * 4];
       sum.g += map.data[p * 4 + 1];
       sum.b += map.data[p * 4 + 2];
-      sum.pixels++;
     }
-    // Large groups first, so a fragment joins the object it belongs to.
-    const order = sums.map((_, index) => index).filter((index) => sums[index].pixels >= (total * minPercent) / 100);
-    order.sort((a, b) => sums[b].pixels - sums[a].pixels);
-    const objects: { r: number; g: number; b: number }[] = [];
+    const boxes = labelBoxes(labels, count, map.width, () => true);
+    const area = (box: { x0: number; y0: number; x1: number; y1: number }) => (box.x1 - box.x0 + 1) * (box.y1 - box.y0 + 1);
+    // Large groups first, so a fragment joins the object beside it.
+    const order = boxes.map((_, index) => index).filter((index) => boxes[index].pixels >= (total * minPercent) / 100);
+    order.sort((a, b) => boxes[b].pixels - boxes[a].pixels);
+    const objects: { r: number; g: number; b: number; x0: number; y0: number; x1: number; y1: number }[] = [];
     const objectOf = new Int32Array(count);
     for (const index of order) {
-      const mean = {
-        r: sums[index].r / sums[index].pixels,
-        g: sums[index].g / sums[index].pixels,
-        b: sums[index].b / sums[index].pixels,
-      };
-      let found = objects.findIndex((object) => Math.hypot(object.r - mean.r, object.g - mean.g, object.b - mean.b) <= 22);
+      const box = boxes[index];
+      const mean = { r: sums[index].r / box.pixels, g: sums[index].g / box.pixels, b: sums[index].b / box.pixels };
+      let found = objects.findIndex((object) => {
+        const around = {
+          x0: Math.min(object.x0, box.x0),
+          y0: Math.min(object.y0, box.y0),
+          x1: Math.max(object.x1, box.x1),
+          y1: Math.max(object.y1, box.y1),
+        };
+        return (
+          Math.hypot(object.r - mean.r, object.g - mean.g, object.b - mean.b) <= 22 &&
+          area(around) <= 5 * (area(object) + area(box))
+        );
+      });
       if (found < 0) {
-        objects.push(mean);
+        objects.push({ ...mean, x0: box.x0, y0: box.y0, x1: box.x1, y1: box.y1 });
         found = objects.length - 1;
+      } else {
+        const object = objects[found];
+        object.x0 = Math.min(object.x0, box.x0);
+        object.y0 = Math.min(object.y0, box.y0);
+        object.x1 = Math.max(object.x1, box.x1);
+        object.y1 = Math.max(object.y1, box.y1);
       }
       objectOf[index] = found + 1;
     }
@@ -349,6 +371,6 @@ const commands: Record<string, () => Promise<object>> = {
 
 const run = commands[command ?? ''];
 if (!run) {
-  fail(`usage:\n${Object.values(USAGE).map((line) => `  bun maps.ts ${line}`).join('\n')}`);
+  usageError('maps.ts', USAGE);
 }
 console.log(JSON.stringify(await run(), null, 2));

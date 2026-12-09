@@ -36,7 +36,7 @@ for (const part of response.candidates?.[0]?.content?.parts ?? []) {
 }
 ```
 
-Tested with `@google/genai` 3.8.0: this sample ran and wrote a transparent PNG. In TypeScript the SDK types these two values as enums (`ThinkingLevel`, `Background`, and `ImageTask` for `task`); plain strings fail the typecheck. Over REST the fields of `config` sit under `generationConfig`, as strings.
+Tested with `@google/genai` 3.8.0: this sample ran and wrote a transparent PNG (the run's output was not kept). In TypeScript the SDK types these values as enums (`ThinkingLevel`, `Background`, and `ImageTask` for `task`); plain strings fail the typecheck. Over REST the fields of `config` sit under `generationConfig`, as strings.
 
 ## Field map
 
@@ -68,7 +68,7 @@ In the SDK, the keys of `generationConfig` go in `config`.
 - **Upscale** to `2K`: a 2304x1728 JPEG from a 1152x864 PNG.
 - **Layered SVG**: two empty parts, then an `image/svg+xml` part, then a PNG preview. Pick parts by `mimeType`.
 - **Hard mask**: the edit came back as a JPEG at the base's size.
-- Every image part carried a `thoughtSignature`.
+- Every PNG and JPEG part carried a `thoughtSignature`. The SVG part did not.
 
 Two consequences:
 

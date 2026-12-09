@@ -303,7 +303,8 @@ bun install --frozen-lockfile && bun run typecheck
 - To re-verify a source, open the URL in its `references/sources.md` line and check that the page still supports the claim after `supports:`. If it does not, fix or remove the claim and the line, and update the `checked` date.
 - `tools/eval-game-dev.sh` runs the eval suite in `evals/game-dev/` against a temporary copy of the game-dev skills, because the repo root is a marketplace and `claude plugin eval .` finds no plugin there. Pass `claude plugin eval` options through, for example `--case 'trigger-*' --concurrency 4`. Only the last `--case` counts, so pass one glob per run. Each case is a real Claude run on your account, so the full suite costs money. Reports land in `evals/results/`, which git ignores.
 - A new game-dev skill needs a trigger case in `evals/game-dev/trigger-<name>/` and its name in every `trigger-negative-*` grader. Lint check E1 fails until both exist.
-- `tools/eval-nano-banana-3.sh` runs the trigger evals in `evals/nano-banana-3/` against a temporary plugin that holds only that skill. It takes the same options.
+- `tools/eval-nano-banana-3.sh` runs the trigger evals in `evals/nano-banana-3/` against a temporary plugin that holds only that skill. It takes the same options. The plugin holds one skill, so these evals do not test the skill against others that cover nearby ground.
+- Both scripts call `tools/eval-suite.sh <suite>`, which builds the temporary plugin for any folder in `evals/`.
 - When a skill never fires, run `/skill-doctor` in Claude Code and tighten that skill's `description`.
 
 ## License

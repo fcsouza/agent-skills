@@ -1,10 +1,10 @@
-// Shared by pixels.ts and maps.ts: reading and writing pixels with Bun alone.
+// Shared by pixels.ts, maps.ts and svg.ts: errors, PNG reading and writing, masks.
 // Bun.Image decodes PNG, JPEG and WebP, applies EXIF rotation and resizes; a
 // small PNG reader and writer below turn its output into raw pixels and back.
 // Tested on 2026-12-09 with Bun 1.4.4.
 
-import { writeFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { basename, dirname } from 'node:path';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 export type Raster = { data: Buffer; width: number; height: number };
@@ -14,6 +14,16 @@ export function fail(message: string): never {
   console.error(`${basename(process.argv[1] ?? 'script')}: ${message}`);
   process.exit(1);
 }
+// Print one command's usage, or every command's, and stop.
+export function usageError(script: string, usage: Record<string, string>, command?: string): never {
+  const lines = command && usage[command] ? [usage[command]] : Object.values(usage);
+  fail(`usage:\n${lines.map((line) => `  bun ${script} ${line}`).join('\n')}`);
+}
+// Write a file, creating its folder first.
+export const save = (file: string, bytes: Uint8Array) => {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, bytes);
+};
 export const round = (value: number, digits = 2) => Number(value.toFixed(digits));
 export const percent = (count: number, total: number) => round((count / Math.max(1, total)) * 100);
 
@@ -100,7 +110,7 @@ export const encodePng = (pixels: Uint8Array, width: number, height: number, col
   ]);
 };
 export const writeRgba = (data: Uint8Array, size: Size, file: string) =>
-  writeFileSync(file, encodePng(data, size.width, size.height, 6));
+  save(file, encodePng(data, size.width, size.height, 6));
 
 // A one-channel mask, 255 or 0 per pixel, written as a white-on-black RGB PNG.
 export const writeMask = (binary: Uint8Array, width: number, height: number, file: string) => {
@@ -108,7 +118,7 @@ export const writeMask = (binary: Uint8Array, width: number, height: number, fil
   for (let p = 0; p < binary.length; p++) {
     rgb[p * 3] = rgb[p * 3 + 1] = rgb[p * 3 + 2] = binary[p];
   }
-  writeFileSync(file, encodePng(rgb, width, height, 2));
+  save(file, encodePng(rgb, width, height, 2));
 };
 
 // RGBA pixels of a PNG, JPEG or WebP, upright. Data maps are resized with
@@ -129,7 +139,8 @@ export const load = async (file: string, size?: Size, filter: 'nearest' | 'lancz
 };
 
 // One warning for each file whose own size differs from the reference: the
-// caller is about to resample it.
+// caller is about to resample it. The size that counts is the upright one,
+// after EXIF rotation, which only a decode gives.
 export const sizeWarnings = async (reference: Size, others: string[]) => {
   const warnings: string[] = [];
   for (const file of others) {
@@ -155,7 +166,8 @@ export const parseSize = (value: string | undefined): Size | undefined => {
 export const isWhite = (mask: Raster, p: number) =>
   (mask.data[p * 4] + mask.data[p * 4 + 1] + mask.data[p * 4 + 2]) / 3 > 127;
 
-// Alpha below 16 counts as empty: empty areas carry stray alpha of 1 to 5.
+// Alpha below 16 counts as empty: empty areas carry stray low alpha, and 16
+// is the cut Google's doc gives.
 export const alphaStats = ({ data, width, height }: Raster) => {
   let min = 255;
   let max = 0;
@@ -274,4 +286,23 @@ export const components = (
     }
   }
   return { labels, count };
+};
+
+// Pixel count and bounding box of each label, for the pixels `counts` accepts.
+export const labelBoxes = (labels: Int32Array, count: number, width: number, counts: (p: number) => boolean) => {
+  const boxes = Array.from({ length: count }, () => ({ pixels: 0, x0: width, y0: labels.length, x1: -1, y1: -1 }));
+  for (let p = 0; p < labels.length; p++) {
+    if (labels[p] === 0 || !counts(p)) {
+      continue;
+    }
+    const box = boxes[labels[p] - 1];
+    const x = p % width;
+    const y = (p - x) / width;
+    box.pixels++;
+    box.x0 = Math.min(box.x0, x);
+    box.y0 = Math.min(box.y0, y);
+    box.x1 = Math.max(box.x1, x);
+    box.y1 = Math.max(box.y1, y);
+  }
+  return boxes;
 };

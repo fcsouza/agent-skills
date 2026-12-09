@@ -5,6 +5,8 @@
 // Every command prints one JSON object. Pixel values are 0 to 255. Boxes are
 // [x0, y0, x1, y1], both corners inside.
 
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
   alphaStats,
@@ -12,12 +14,14 @@ import {
   fail,
   growMask,
   isWhite,
+  labelBoxes,
   load,
   parseSize,
   percent,
   type Raster,
   round,
   sizeWarnings,
+  usageError,
   writeMask,
   writeRgba,
 } from './image';
@@ -25,14 +29,14 @@ import {
 const USAGE: Record<string, string> = {
   alpha: 'alpha <image>',
   clean: 'clean <png> <out.png>',
-  fit: 'fit <image> <out.png|out.jpg>',
-  layers: 'layers <source> <layer0> <layer1> [...] [--out recomposed.png] [--region fg.png --grow 6]',
+  fit: 'fit <image> <out.png|out.jpg|out.webp>',
+  layers: 'layers <source> <layer0> <layer1> [...] [--out recomposed.png] [--region fg.png --grow N]',
   diff: 'diff <a> <b> [--mask mask.png]',
   restore: 'restore <original> <edited> <mask> <out.png>',
-  mask: 'mask <map-or-cutout> <out.png> [--grow 14] [--size WxH]',
+  mask: 'mask <map-or-cutout> <out.png> [--grow N] [--size WxH]',
   cut: 'cut <source> <mask-or-cutout> <out.png>',
   slice: 'slice <image> <out-prefix> --grid COLSxROWS',
-  sprites: 'sprites <sheet.png> <out-prefix> [--gap 8] [--pad 4]',
+  sprites: 'sprites <sheet.png> <out-prefix> [--gap N] [--pad N]',
 };
 
 const { values: opt, positionals } = parseArgs({
@@ -52,7 +56,7 @@ const [command, ...files] = positionals;
 
 const need = (count: number) => {
   if (files.length < count) {
-    fail(`usage: bun pixels.ts ${USAGE[command]}`);
+    usageError('pixels.ts', USAGE, command);
   }
 };
 const wholeNumber = (name: 'grow' | 'gap' | 'pad') => {
@@ -66,7 +70,10 @@ const grow = wholeNumber('grow');
 const gap = wholeNumber('gap');
 const pad = wholeNumber('pad');
 
-// The 2K tier is about 4.19 megapixels. A hard-mask base must fit inside it.
+// A hard-mask base must fit inside the 2K tier, about 4.19 megapixels. Tested on
+// 2026-12-09: a 4.09 megapixel base was accepted and a 12.2 megapixel one was
+// refused. The limit between them was not probed, so this stays a little under
+// the smallest 2K size in the table (704x5632, 3.96 megapixels) rounded up.
 const MAX_BASE_PIXELS = 4_000_000;
 
 const pixelDiff = (a: Raster, b: Raster, p: number) =>
@@ -111,7 +118,6 @@ const hasRealAlpha = (image: Raster) => {
   return stats.empty_pct + stats.trace_pct > 0.5;
 };
 
-// Copy a w x h block of RGBA pixels out of an image.
 const crop = (image: Raster, x0: number, y0: number, width: number, height: number) => {
   const data = Buffer.alloc(width * height * 4);
   for (let y = 0; y < height; y++) {
@@ -148,9 +154,13 @@ const commands: Record<string, () => Promise<object>> = {
   fit: async () => {
     need(2);
     const source = await load(files[0]);
+    if (!/\.(png|jpe?g|webp)$/i.test(files[1])) {
+      fail('the output must end in .png, .jpg, .jpeg or .webp');
+    }
     const scale = Math.min(1, Math.sqrt(MAX_BASE_PIXELS / (source.width * source.height)));
-    const width = Math.round(source.width * scale);
-    const height = Math.round(source.height * scale);
+    const width = Math.floor(source.width * scale);
+    const height = Math.floor(source.height * scale);
+    mkdirSync(dirname(files[1]), { recursive: true });
     await new Bun.Image(files[0]).resize(width, height).write(files[1]);
     return {
       out: files[1],
@@ -344,7 +354,13 @@ const commands: Record<string, () => Promise<object>> = {
         cells.push({ out, covered_pct: stats.covered_pct, bbox_xyxy: stats.bbox_xyxy });
       }
     }
-    return { cell_width: width, cell_height: height, cells };
+    return {
+      cell_width: width,
+      cell_height: height,
+      unused_right: image.width - width * columns,
+      unused_bottom: image.height - height * rows,
+      cells,
+    };
   },
 
   // Find each sprite on a transparent sheet by its alpha, wherever the model
@@ -358,62 +374,67 @@ const commands: Record<string, () => Promise<object>> = {
     for (let p = 0; p < width * height; p++) {
       solid[p] = sheet.data[p * 4 + 3] >= 16 ? 255 : 0;
     }
-    const joined = growMask(solid, width, height, gap);
+    // Growing both parts by half the gap joins parts up to one gap apart.
+    const joined = growMask(solid, width, height, Math.ceil(gap / 2));
     const { labels, count } = components(
       width,
       height,
       (p) => joined[p] !== 0,
       () => true,
     );
-    const boxes = Array.from({ length: count }, () => ({ x0: width, y0: height, x1: -1, y1: -1, pixels: 0 }));
-    for (let p = 0; p < width * height; p++) {
-      if (!solid[p]) {
-        continue;
-      }
-      const box = boxes[labels[p] - 1];
-      const x = p % width;
-      const y = (p - x) / width;
-      box.x0 = Math.min(box.x0, x);
-      box.y0 = Math.min(box.y0, y);
-      box.x1 = Math.max(box.x1, x);
-      box.y1 = Math.max(box.y1, y);
-      box.pixels++;
-    }
-    // Drop specks, then read the sheet like text: rows top to bottom, left to right.
-    const kept = boxes.filter((box) => box.pixels >= width * height * 0.0005);
+    const found = labelBoxes(labels, count, width, (p) => solid[p] !== 0).map((box, index) => ({ ...box, label: index + 1 }));
+    const kept = found.filter((box) => box.pixels >= width * height * 0.0005);
     if (kept.length === 0) {
       fail('no sprites found: is the sheet transparent?');
     }
-    const tallest = Math.max(...kept.map((box) => box.y1 - box.y0 + 1));
-    kept.sort((a, b) => {
-      const sameRow = Math.abs((a.y0 + a.y1) / 2 - (b.y0 + b.y1) / 2) < tallest / 2;
-      return sameRow ? a.x0 - b.x0 : a.y0 - b.y0;
-    });
-    const frameWidth = Math.max(...kept.map((box) => box.x1 - box.x0 + 1)) + pad * 2;
-    const frameHeight = tallest + pad * 2;
-    const frames = kept.map((box, index) => {
-      const sprite = crop(sheet, box.x0, box.y0, box.x1 - box.x0 + 1, box.y1 - box.y0 + 1);
+    // Read the sheet like text. A sprite starts a new row when its centre lies
+    // below the bottom of the row so far; inside a row the order is left to right.
+    kept.sort((a, b) => a.y0 + a.y1 - (b.y0 + b.y1));
+    const rows: (typeof kept)[] = [];
+    let bottom = -1;
+    for (const box of kept) {
+      if (rows.length === 0 || (box.y0 + box.y1) / 2 > bottom) {
+        rows.push([]);
+        bottom = box.y1;
+      }
+      rows[rows.length - 1].push(box);
+      bottom = Math.max(bottom, box.y1);
+    }
+    const ordered = rows.flatMap((row) => row.sort((a, b) => a.x0 - b.x0));
+    const frameWidth = Math.max(...ordered.map((box) => box.x1 - box.x0 + 1)) + pad * 2;
+    const frameHeight = Math.max(...ordered.map((box) => box.y1 - box.y0 + 1)) + pad * 2;
+    const frames = ordered.map((box, index) => {
+      const spriteWidth = box.x1 - box.x0 + 1;
+      const spriteHeight = box.y1 - box.y0 + 1;
       const frame = Buffer.alloc(frameWidth * frameHeight * 4);
-      const left = Math.floor((frameWidth - sprite.width) / 2);
-      const top = frameHeight - pad - sprite.height;
-      for (let y = 0; y < sprite.height; y++) {
-        for (let x = 0; x < sprite.width; x++) {
-          const from = (y * sprite.width + x) * 4;
-          if (sprite.data[from + 3] >= 16) {
-            sprite.data.copy(frame, ((top + y) * frameWidth + left + x) * 4, from, from + 4);
+      const left = Math.floor((frameWidth - spriteWidth) / 2);
+      const top = frameHeight - pad - spriteHeight;
+      // Only this sprite's pixels: a neighbour can reach into its box.
+      for (let y = 0; y < spriteHeight; y++) {
+        for (let x = 0; x < spriteWidth; x++) {
+          const p = (box.y0 + y) * width + box.x0 + x;
+          if (solid[p] && labels[p] === box.label) {
+            sheet.data.copy(frame, ((top + y) * frameWidth + left + x) * 4, p * 4, p * 4 + 4);
           }
         }
       }
       const out = `${files[1]}-${index}.png`;
       writeRgba(frame, { width: frameWidth, height: frameHeight }, out);
-      return { out, bbox_xyxy: [box.x0, box.y0, box.x1, box.y1], width: sprite.width, height: sprite.height };
+      return { out, row: rows.findIndex((row) => row.includes(box)), bbox_xyxy: [box.x0, box.y0, box.x1, box.y1], width: spriteWidth, height: spriteHeight };
     });
-    return { sprites: frames.length, frame_width: frameWidth, frame_height: frameHeight, frames };
+    return {
+      sprites: frames.length,
+      rows: rows.length,
+      dropped_specks: found.length - kept.length,
+      frame_width: frameWidth,
+      frame_height: frameHeight,
+      frames,
+    };
   },
 };
 
 const run = commands[command ?? ''];
 if (!run) {
-  fail(`usage:\n${Object.values(USAGE).map((line) => `  bun pixels.ts ${line}`).join('\n')}`);
+  usageError('pixels.ts', USAGE);
 }
 console.log(JSON.stringify(await run(), null, 2));
