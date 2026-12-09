@@ -10,7 +10,7 @@ The prompts in code blocks below are Google's, from the Gemini cookbook notebook
 2. Ask for `mime_type: 'image/png'`. JPEG compression shifts the colours and breaks decoding.
 3. Decode with fixed rules. Resize depth and coloured masks with nearest-neighbour only: blending two colours makes a third that means something else.
 
-Settings: Google's benchmarks used `2K` and `high` thinking. The cookbook examples run at `1K` with `minimal` to `high`. Tested at 1K: a `minimal` depth map took 12 seconds and about 700 thinking tokens; the same map at `high` took 58 seconds and 10,000 thinking tokens ($0.11), and its distances sat about 15% from the `minimal` runs; a `medium` normal map took 42 seconds and 7,000. This skill's rule: start at `minimal` for depth and `medium` for normals.
+Settings: Google's benchmarks used `2K` and `high` thinking. The cookbook examples run at `1K` with `minimal` to `high`. This skill's rule: start at `minimal` for depth and `medium` for normals. Tested at 1K, a depth map at `high` cost 15 times the thinking of one at `minimal` and gave distances about 15% apart, with nothing to say which was closer. `api.md` has the figures.
 
 When to use it: offline work, asset pipelines, labelling data, and odd or ambiguous requests a fixed vision model cannot take. It is slower and dearer per frame than a specialist model, so not for real-time use.
 
@@ -44,7 +44,7 @@ Pick colours far apart in RGB, and never black for a class. To label the whole s
 [TASK: REFERRING_SEGMENTATION] Generate an image of the segmentation mask where only the exact object(s) or region described as "the blue mug" are filled with solid white and the rest of the image is filled with solid black.
 ```
 
-Tested: this mask matched the same object's layer alpha with an IoU of 0.974. It is the input for `pixels.ts mask`, which makes a hard mask for an edit.
+Tested: this mask matched the same object's layer alpha with an IoU of 0.974. It is the input for `bun scripts/pixels.ts mask`, which makes a hard mask for an edit.
 
 **A question instead of a name:**
 
@@ -72,7 +72,7 @@ Decoding masks:
 - White on black: a pixel is in the mask when its mean of R, G and B is above 127.
 - Fixed palette: assign each pixel to the nearest palette colour. The cookbook drops pixels farther than 140 in RGB distance from every colour and removes isolated specks.
 - Free instance colours: group connected pixels of near-equal colour (the cookbook uses a tolerance of 36, then merges groups within 22), and drop tiny groups.
-- Resize to the source size with nearest-neighbour for palettes, bilinear for a single white mask.
+- Resize to the source size with nearest-neighbour. The cookbook uses bilinear for a single white mask before the threshold; `pixels.ts` uses nearest for both.
 
 ## Metric depth
 
@@ -86,7 +86,7 @@ Depth is painted along a fixed path through the RGB cube, near to far:
 [TASK: MONOCULAR_METRIC_DEPTH] Produce a metric depth visualization for this image using strictly this continuous rainbow color gradient in meters (do not use any other colormap): black at 0m, dark red at 0.38m, red at 0.80m, orange at 1.28m, yellow at 1.83m, yellow-green at 2.47m, green at 3.23m, aquamarine at 4.14m, cyan at 5.28m, sky blue at 6.73m, blue at 8.71m, violet at 11.6m, magenta at 16.5m, pink at 27.4m, pale pink at 50m, and white at infinity. Along receding ground planes, start at the true physical distance of the bottom image border (~1m on close-ups, ~2m in rooms, ~5-7m cyan/sky blue in street scenes) and blend smoothly without original colors, textures, or shadows.
 ```
 
-For wide outdoor or aerial scenes, the cookbook has a preset with every stop multiplied by 10 (black 0 m, red 8.0 m, yellow 18.3 m … pale pink 500 m). Multiply the decoded metres by 10 for it: `pixels.ts depth map.png --scale 10`.
+For wide outdoor or aerial scenes, the cookbook has a preset with every stop multiplied by 10 (black 0 m, red 8.0 m, yellow 18.3 m … pale pink 500 m). Multiply the decoded metres by 10 for it: `bun scripts/pixels.ts depth map.png --scale 10`.
 
 Decode:
 
@@ -103,7 +103,8 @@ How far to trust it:
 - The shape of the scene is good. After a per-image scale and shift, 95% to 99% of pixels fall within 1.25 times the true depth on five of Google's benchmarks.
 - The raw metres are rough. With no alignment, that share drops to 36% to 66%. The best specialist depth model on each benchmark reaches 75% to 99%.
 - So use the map for relative depth, parallax, occlusion and relighting. For real distances, fit a scale and shift to one or two distances you know, or to a second sensor.
-- Runs disagree. Tested: three depth maps of the same photo put the same point on a mug at 0.97 m, 1.03 m and 1.13 m, and the whole scene scaled with it. With nothing to calibrate against, report a range, not a number.
+- Maps of the same photo disagree. Tested: two maps at `minimal` thinking put the same point on a mug at 0.97 m and 1.03 m, and one at `high` put it at 1.13 m; the whole scene scaled with it. With nothing to calibrate against, report a range, not a number.
+- A probe reports `reading`: `ok`, `far` for white (past about 100 m), or `none` for a pixel that is not a depth colour.
 - Pixels on sharp silhouettes blend two depths and decode as points floating between them. Drop pixels where depth jumps between neighbours.
 - The `playbanana3` viewer estimates the shift from the normal map: over a smooth surface the normals give the true ratio of the depths at two points.
 

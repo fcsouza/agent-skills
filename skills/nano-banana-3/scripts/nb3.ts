@@ -1,15 +1,14 @@
-#!/usr/bin/env bun
 // Nano Banana 3 over the Interactions REST API. No dependencies: run with Bun.
 // Tested on 2026-12-09 against gemini-nano-banana-3 with Bun 1.4.4.
 //
 //   bun nb3.ts --prompt "Die-cut sticker of a fox, isolated on a transparent background" \
-//     --background transparent --size 1K --thinking minimal --out out/fox
+//     --background transparent --aspect 1:1 --thinking minimal --out out/fox
 //
 // Saves every returned image as <out>-<index>.<ext> in the order the API
 // returned them, then prints one JSON summary: id, status, files, text, usage
 // and an estimated cost. The key is read from GEMINI_API_KEY and never printed.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -17,6 +16,7 @@ const MODEL = 'gemini-nano-banana-3';
 const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 // USD per million tokens, standard tier, read on 2026-12-09.
 const PRICE = { input: 1.5, text: 7.5, image: 30 };
+const ASPECTS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9', '1:4', '4:1', '1:8', '8:1'];
 
 const HELP = `Usage: bun nb3.ts [options]
 
@@ -26,8 +26,9 @@ const HELP = `Usage: bun nb3.ts [options]
   --mask <file>          PNG, same size as --base, white = edit, black = keep
   --previous <id>        continue from an earlier interaction id
   --out <path>           output prefix (default: nb3)
-  --size <v>             1K (default), 2K, 4K, 8K, or exact pixels such as 1536x768
-  --aspect <v>           1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 16:9 21:9 1:4 4:1 1:8 8:1
+  --size <v>             1K, 2K, 4K, 8K, or exact pixels such as 1536x768
+                         (API default: 1K, or 2K for upscale)
+  --aspect <v>           ${ASPECTS.join(' ')}
   --background <v>       auto (default), transparent, opaque
   --format <v>           png or jpeg
   --thinking <v>         minimal, medium (default), high
@@ -37,7 +38,7 @@ const HELP = `Usage: bun nb3.ts [options]
   --async                run as a background job and poll until it ends
   --no-store             do not keep the interaction (no id, no follow-up)
   --key-env <NAME>       environment variable holding the key (default: GEMINI_API_KEY)
-  --timeout <seconds>    default 300
+  --timeout <seconds>    per request, and in all for --async (default 300)
   --dry-run              print the request, image bytes elided, and exit
 `;
 
@@ -66,10 +67,10 @@ const { values: opt } = parseArgs({
   },
 });
 
-const fail = (message: string): never => {
+function fail(message: string): never {
   console.error(`nb3: ${message}`);
   process.exit(1);
-};
+}
 
 if (opt.help) {
   console.log(HELP);
@@ -91,6 +92,9 @@ const imagePart = (file: string, referenceType?: 'base_image' | 'mask') => {
   if (!mime) {
     fail(`unsupported image type: ${file}`);
   }
+  if (!existsSync(file)) {
+    fail(`no such file: ${file}`);
+  }
   return {
     type: 'image',
     mime_type: mime,
@@ -99,18 +103,40 @@ const imagePart = (file: string, referenceType?: 'base_image' | 'mask') => {
   };
 };
 
-// Refuse the requests the API rejects, before any image is uploaded. Two of
-// these come back from the API as a bare "Request contains an invalid argument."
+// Refuse bad requests before any image is uploaded. The API rejects these too,
+// some of them with a bare "Request contains an invalid argument."
 const images = opt.image ?? [];
 const pixelSize = opt.size && /^\d+x\d+$/.test(opt.size) ? opt.size : undefined;
-if (opt.thinking && !['minimal', 'medium', 'high'].includes(opt.thinking)) {
+const searchKinds = opt.search ? opt.search.split(',').map((kind) => kind.trim()) : [];
+const timeoutMs = Number(opt.timeout) * 1000;
+const isOneOf = (value: string | undefined, allowed: string[]) => value === undefined || allowed.includes(value);
+
+if (!(timeoutMs > 0)) {
+  fail('--timeout is a number of seconds above 0');
+}
+if (!isOneOf(opt.thinking, ['minimal', 'medium', 'high'])) {
   fail(`--thinking is minimal, medium or high (got ${opt.thinking})`);
 }
 if (opt.size && !pixelSize && !['1K', '2K', '4K', '8K'].includes(opt.size)) {
   fail('--size is 1K, 2K, 4K, 8K (uppercase K) or pixels such as 1536x768');
 }
-if (opt.task && !['upscale', 'svg'].includes(opt.task)) {
+if (!isOneOf(opt.aspect, ASPECTS)) {
+  fail(`--aspect is one of ${ASPECTS.join(' ')}; for another shape pass --size as pixels`);
+}
+if (!isOneOf(opt.background, ['auto', 'transparent', 'opaque'])) {
+  fail('--background is auto, transparent or opaque');
+}
+if (!isOneOf(opt.format, ['png', 'jpeg'])) {
+  fail('--format is png or jpeg');
+}
+if (!isOneOf(opt.task, ['upscale', 'svg'])) {
   fail('--task is upscale or svg');
+}
+if (searchKinds.some((kind) => kind !== 'web' && kind !== 'image')) {
+  fail('--search is web, image or web,image');
+}
+if (images.length + (opt.base ? 1 : 0) > 14) {
+  fail('at most 14 input images');
 }
 if (opt.background === 'transparent' && opt.format === 'jpeg') {
   fail('a transparent background needs --format png');
@@ -120,6 +146,12 @@ if (Boolean(opt.mask) !== Boolean(opt.base)) {
 }
 if (opt.mask && extname(opt.mask).toLowerCase() !== '.png') {
   fail('--mask must be a PNG');
+}
+if (pixelSize && opt.aspect) {
+  fail('a pixel size fixes the aspect ratio: drop --aspect');
+}
+if (opt['no-store'] && (opt.async || opt.previous)) {
+  fail('--no-store cannot be used with --async or --previous');
 }
 if (opt.task === 'upscale') {
   if (opt.prompt) {
@@ -132,11 +164,11 @@ if (opt.task === 'upscale') {
     fail('upscale needs --image or --previous');
   }
 }
-if (opt.task === 'svg' && (opt.previous || opt.search)) {
-  fail('svg is single-turn and takes no tools: drop --previous and --search');
+if (opt.task && opt.search) {
+  fail('upscale and svg take no tools: drop --search');
 }
-if (pixelSize && opt.aspect) {
-  fail('a pixel size fixes the aspect ratio: drop --aspect');
+if (opt.task === 'svg' && opt.previous) {
+  fail('svg is single-turn: drop --previous');
 }
 
 const parts: object[] = [];
@@ -155,7 +187,7 @@ if (parts.length === 0 && !opt.prompt && !opt.previous) {
 
 const imageFormat: Record<string, string> = { type: 'image' };
 if (opt.format) {
-  imageFormat.mime_type = opt.format === 'png' ? 'image/png' : 'image/jpeg';
+  imageFormat.mime_type = `image/${opt.format}`;
 }
 if (opt.aspect) {
   imageFormat.aspect_ratio = opt.aspect;
@@ -197,8 +229,8 @@ if (opt.previous) {
 if (Object.keys(generationConfig).length > 0) {
   body.generation_config = generationConfig;
 }
-if (opt.search) {
-  body.tools = [{ type: 'google_search', search_types: opt.search.split(',').map((kind) => `${kind.trim()}_search`) }];
+if (searchKinds.length > 0) {
+  body.tools = [{ type: 'google_search', search_types: searchKinds.map((kind) => `${kind}_search`) }];
 }
 if (opt.async) {
   body.background = true;
@@ -216,8 +248,7 @@ const key = process.env[opt['key-env']]?.trim();
 if (!key) {
   fail(`${opt['key-env']} is empty. Nano Banana 3 needs a paid-tier Gemini API key.`);
 }
-const headers = { 'x-goog-api-key': key as string, 'Content-Type': 'application/json' };
-const timeoutMs = Number(opt.timeout) * 1000;
+const headers = { 'x-goog-api-key': key, 'Content-Type': 'application/json' };
 
 type Content = { type: string; mime_type?: string; data?: string; text?: string };
 type Step = { type: string; content?: Content[] };
@@ -230,24 +261,62 @@ type Interaction = {
     total_thought_tokens?: number;
     total_output_tokens?: number;
     output_tokens_by_modality?: { modality: string; tokens: number }[];
+    grounding_tool_count?: { type: string; count: number }[];
   };
   error?: { message?: string; code?: string };
 };
+type Reply = { ok: true; interaction: Interaction } | { ok: false; status: number; message: string };
 
-const call = async (url: string, init: RequestInit): Promise<Interaction> => {
-  const response = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(timeoutMs) });
-  const json = (await response.json()) as Interaction;
-  if (!response.ok || json.error) {
-    fail(`HTTP ${response.status}: ${json.error?.message ?? 'no message'}`);
+// status 0 means the request never got an answer: a timeout or a network error.
+const request = async (url: string, init: RequestInit): Promise<Reply> => {
+  let response: Response;
+  try {
+    response = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(timeoutMs) });
+  } catch (error) {
+    const reason = error instanceof Error && error.name === 'TimeoutError' ? `no answer in ${opt.timeout} s` : String(error);
+    return { ok: false, status: 0, message: reason };
   }
-  return json;
+  const raw = await response.text();
+  // An error for a bad key arrives as a one-item list; the rest as an object.
+  let parsed: Interaction | undefined;
+  try {
+    const value: unknown = JSON.parse(raw);
+    parsed = (Array.isArray(value) ? value[0] : value) as Interaction;
+  } catch {
+    parsed = undefined;
+  }
+  if (response.ok && parsed && !parsed.error) {
+    return { ok: true, interaction: parsed };
+  }
+  return { ok: false, status: response.status, message: parsed?.error?.message ?? raw.slice(0, 200) };
 };
+const describe = (reply: { status: number; message: string }) =>
+  reply.status === 0 ? reply.message : `HTTP ${reply.status}: ${reply.message}`;
 
 const started = Date.now();
-let interaction = await call(BASE_URL, { method: 'POST', body: JSON.stringify(body) });
-while (interaction.status === 'queued' || interaction.status === 'in_progress') {
+const first = await request(BASE_URL, { method: 'POST', body: JSON.stringify(body) });
+if (!first.ok) {
+  fail(describe(first));
+}
+let interaction = first.interaction;
+
+// A background job is billed whether or not this script sees it finish, so
+// the id goes out first and a failed poll is tried again.
+const pending = () => interaction.status === 'queued' || interaction.status === 'in_progress';
+if (pending()) {
+  console.error(`nb3: job ${interaction.id} is running; read it later with GET ${BASE_URL}/${interaction.id}`);
+}
+while (pending()) {
+  if (Date.now() - started > timeoutMs) {
+    fail(`job ${interaction.id} is still ${interaction.status} after ${opt.timeout} s`);
+  }
   await new Promise((resolve) => setTimeout(resolve, 5000));
-  interaction = await call(`${BASE_URL}/${interaction.id}`, { method: 'GET' });
+  const poll = await request(`${BASE_URL}/${interaction.id}`, { method: 'GET' });
+  if (poll.ok) {
+    interaction = poll.interaction;
+  } else if (poll.status >= 400 && poll.status < 500 && poll.status !== 429) {
+    fail(`job ${interaction.id}: ${describe(poll)}`);
+  }
 }
 
 // output_image, which the SDKs add, holds only the last image. Walk the steps.
@@ -272,8 +341,8 @@ for (const step of interaction.steps ?? []) {
   }
 }
 
-// The per-modality list names image tokens only. Text output, which includes
-// the body of a layered SVG, is the rest of total_output_tokens.
+// The per-modality list names image tokens only. The rest of
+// total_output_tokens, which leaves thinking out, is counted here as text.
 const imageTokens =
   interaction.usage?.output_tokens_by_modality?.find((entry) => entry.modality === 'image')?.tokens ?? 0;
 const usage = {
@@ -281,7 +350,9 @@ const usage = {
   thought: interaction.usage?.total_thought_tokens ?? 0,
   image: imageTokens,
   text: Math.max(0, (interaction.usage?.total_output_tokens ?? 0) - imageTokens),
+  search_queries: (interaction.usage?.grounding_tool_count ?? []).reduce((sum, tool) => sum + tool.count, 0),
 };
+// Tokens only. Search queries are billed apart, per query.
 const cost = (usage.input * PRICE.input + (usage.thought + usage.text) * PRICE.text + usage.image * PRICE.image) / 1e6;
 
 console.log(

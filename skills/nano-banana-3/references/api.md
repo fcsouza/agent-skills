@@ -95,7 +95,7 @@ Rejected or useless: `max_output_tokens` (400), `thinking_level: "low"` (400), `
 
 | Field | Notes |
 | --- | --- |
-| `previous_interaction_id` | Keeps inputs and outputs only. `tools`, `system_instruction` and `generation_config` are per request. |
+| `previous_interaction_id` | Keeps inputs and outputs only. The docs name `tools`, `system_instruction` and `generation_config` as per request. This skill's rule: send `response_format` again too; whether it carries over was not tested. |
 | `store` | Default `true`. `false` returns no `id` (tested) and cannot be used with `background` or a follow-up turn. |
 | `background` | `true` returns at once with `status: "in_progress"`; poll `GET /interactions/{id}`. Tested. |
 | `tools` | `[{ "type": "google_search", "search_types": ["web_search", "image_search"] }]`. Web search is the default type. |
@@ -130,7 +130,8 @@ Retention: 55 days on the paid tier, and you can shorten it to 7, 14 or 28 in AI
 - That shape is the tested REST body. It also carries `created`, `updated`, `object` and `service_tier`.
 - Statuses in the SDK types: `queued`, `in_progress`, `completed`, `failed`, `cancelled`, `incomplete`, `requires_action`, `requires_continuation`, `budget_exceeded`, `idle`.
 - A multi-image answer puts each image in its own `model_output` step, with a `thought` step before each (tested with layers and cutouts). Read them in order.
-- `output_tokens_by_modality` listed image tokens only (tested). Text output, which includes the body of a layered SVG, is `total_output_tokens` minus the image tokens. `total_output_tokens` does not include thinking.
+- `output_tokens_by_modality` listed image tokens only (tested). `total_output_tokens` leaves thinking out. A text answer showed up only as the gap between the two: 4 tokens for "Nothing to segment." In the one layered SVG response saved, the total was 4,752, the image tokens were 2,240 (two images), and 2,512 tokens were listed under no modality. `nb3.ts` counts that gap as text.
+- A search answer adds `usage.grounding_tool_count`, such as `[{"type":"google_search","count":2}]`: the number of queries billed.
 - A search answer adds `{ "type": "google_search_call", "arguments": { "queries": […] }, "search_type": "web_search" }` and `{ "type": "google_search_result", "result": [{ "search_suggestions": "<html>" }] }`. Text blocks can carry `url_citation` annotations.
 - The docs say the model draws up to two interim "thought images", which are not billed.
 
@@ -156,6 +157,8 @@ Tiers are set by pixel area, so every ratio in a tier costs the same.
 | 8:1 | 2816x352 | 5632x704 | 11264x1408 | 22528x2816 |
 | Output tokens | 1,120 | 1,680 | 3,780 | 11,340 |
 
+With `aspect_ratio` unset, an edit matches its input image. For a text prompt the docs say 1:1; tested, two icon prompts came back 1344x756 (16:9) and one 1024x1024. Upscale does not use this table: it returns 2 or 4 times the input on each side.
+
 The launch post calls 1K and 2K native output and 4K and 8K upscaled. Tested: a 1536x768 pixel request billed 1,680 tokens (the 2K tier) and a 1600x400 request billed 1,120.
 
 ## Errors
@@ -172,9 +175,12 @@ Tested bodies, all HTTP 400 with `"code": "invalid_request"`. The docs call thes
 | JPEG mask | `Mask image must be encoded as lossless PNG (image/png).` |
 | `svg_layering` with `previous_interaction_id` | `Multi-turn requests are not supported when image_config.task is SVG_LAYERING.` |
 | `upscale` with a text part | `Request contains an invalid argument.` |
+| `upscale` with `aspect_ratio` | `aspect_ratio is not supported for upsampling; the output keeps the input image's aspect ratio.` |
 | `upscale` from 1K to 8K | `Request contains an invalid argument.` |
 | `background` on `v1` | `The field 'background' at 'response_format' is only available in v1beta. Change your version to v1beta to use this …` |
 | `delivery: "uri"` on the Developer API | `Image delivery mode is not supported.` |
+
+A key that is not valid also returns HTTP 400, in another shape: a one-item list holding `{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}`.
 
 `'512'` is in the size list, and the docs say Nano Banana 3 does not support it. Tested: the request succeeded, returned a 1344x756 image and billed 1,120 tokens.
 
@@ -203,7 +209,7 @@ Tested runs at 1K, to size a budget:
 
 | Call | Thinking | Seconds | Image tokens | Thought tokens |
 | --- | --- | --- | --- | --- |
-| Icon or sticker, transparent | minimal | 6 to 9 | 1,120 | 150 to 250 |
+| Icon or sticker, transparent | minimal | 6 to 14 | 1,120 | 150 to 320 |
 | Photo scene | medium | 12 | 1,120 | 1,083 |
 | Edit by turn | medium | 10 | 1,120 | 519 |
 | Hard-mask edit | minimal or medium | 12 to 20 | 1,120 | 400 to 1,000 |
@@ -211,7 +217,7 @@ Tested runs at 1K, to size a budget:
 | Web-grounded chart | medium | 21 | 1,120 | 3,080 |
 | 3 cutouts in one call | high | 28 | 3,360 | 2,703 |
 | 4-layer split | high | 38 to 60 | 4,480 | 5,043 to 6,249 |
-| Layered SVG | medium | 24 to 41 | 4,752 output in all | 2,391 to 4,275 |
+| Layered SVG | medium | 24 to 41 | 4,752 output in all (one run) | 2,391 to 4,275 |
 | Depth map | minimal | 12 | 1,120 | 707 |
 | Depth map | high | 58 | 1,120 | 10,362 |
 | Normal map | medium | 42 | 1,120 | 6,983 |

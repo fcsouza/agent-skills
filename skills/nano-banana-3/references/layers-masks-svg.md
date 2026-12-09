@@ -36,7 +36,7 @@ Requirements:
 - The mask has the base image's pixel width and height after EXIF rotation. Rotate a camera JPEG upright before you draw its mask.
 - White (above 127) is edited; black is kept. At least one white pixel.
 - The base image is opaque, at least 512x512, at most the 2K budget, and no more extreme than 8:1. Edit at 2K or under, then upscale.
-- One `mask` and one `base_image` per turn. More untagged reference images may ride along.
+- One `mask` and one `base_image` per turn. Other images in the turn may go untagged.
 
 A pipeline that was tested end to end:
 
@@ -45,8 +45,8 @@ A pipeline that was tested end to end:
 bun scripts/nb3.ts --image desk.png --format png --size 1K --out work/mug-map \
   --prompt '[TASK: REFERRING_SEGMENTATION] Generate an image of the segmentation mask where only the exact object(s) or region described as "the blue mug" are filled with solid white and the rest of the image is filled with solid black.'
 
-# 2. Turn it into a hard mask, grown to cover the shadow and the edge.
-bun scripts/pixels.ts mask work/mug-map-0.png work/mask.png --grow 14
+# 2. Turn it into a hard mask at the base image's size, grown to cover the shadow and the edge.
+bun scripts/pixels.ts mask work/mug-map-0.png work/mask.png --grow 14 --size 1152x864
 
 # 3. Edit under the mask.
 bun scripts/nb3.ts --base desk.png --mask work/mask.png --format png --size 1K --out work/edit \
@@ -57,11 +57,13 @@ bun scripts/pixels.ts diff desk.png work/edit-0.png --mask work/mask.png
 bun scripts/pixels.ts restore desk.png work/edit-0.png work/mask.png work/final.png
 ```
 
+`--size` is the base image's width and height. The map comes back at a tier size, which equals the base's size only when the base is itself a tier size, as this 1152x864 photo is.
+
 What the tests showed:
 
 - The segmentation mask matched the mug layer's alpha with an IoU of 0.974.
 - With a mask grown 14 pixels, 0.26% of the pixels outside it moved by more than 8 out of 255 and 0.07% by more than 20, all in a band at the mask edge. A rectangle mask gave 0.51% and 0.03%. A second object, masked the same way in a separate trial, gave 0.71% and 0.07%.
-- A mask that ended inside the object left the handle of the old mug in the picture, and 2.1% of outside pixels moved by more than 20. The mask holds; so the object has to fit inside it.
+- A mask that ended inside the object left the handle of the old mug in the picture, and 2.1% of outside pixels moved by more than 20. The mask holds, so the object must fit inside it.
 - After `restore`, the outside pixels were identical to the original (difference 0).
 - `--grow` widens the mask evenly. A long cast shadow reaches farther than 14 pixels: raise `--grow`, or ask the segmentation call for "the book and its shadow on the desk".
 
@@ -99,13 +101,13 @@ const interaction = await ai.interactions.create({
 
 Tested result at 1K, `high`: 4 layers in 38 seconds, each 1152x864, layer 0 opaque and the others RGBA. The mug layer and a separate segmentation mask of the mug agreed to within a pixel on three sides; the layer reached 20 pixels lower because it carries the contact shadow.
 
-Two limits showed in the numbers:
+Three limits showed in the numbers:
 
 - Layer 0 is drawn again across the frame. Where no foreground sat, 3.1% of its pixels differed from the source by more than 20 out of 255 (mean 4.4).
 - Stacking all 4 layers gave an image 9.7% of whose pixels differed from the source by more than 20. It looks the same; it is not the same file.
-- Foreground layers are redrawn, not copied. The plant and mug layers stayed close to the source inside the object (mean difference 6 to 7). The book lay under the mug's shadow in the source, and its layer came back without that shadow: 65% of its pixels differed by more than 20. That is what you want for a reusable asset and not what you want for a pixel-true crop. For the source's own pixels, use the layer's alpha as a mask over the source: `pixels.ts mask out-3.png book-mask.png`, then cut the source with it.
+- Foreground layers are redrawn, not copied. The plant and mug layers stayed close to the source inside the object (mean difference 6 to 7). The book lay under the mug's shadow in the source, and its layer came back without that shadow: 65% of its pixels differed by more than 20. That is what you want for a reusable asset and not what you want for a pixel-true crop. For the source's own pixels, cut the source with the layer's alpha: `bun scripts/pixels.ts cut source.png out-3.png book.png`. Tested: the cut kept the source's colours exactly inside the shape.
 
-This skill's rule: when the rest of the picture must not change, keep the source as the base and use layer 0 only where a foreground layer was. `pixels.ts layers … --region fg.png --grow 6` writes that region as a mask; `pixels.ts restore source.png out-0.png fg.png base.png` then builds the base.
+This skill's rule: when the rest of the picture must not change, keep the source as the base and use layer 0 only where a foreground layer was. `bun scripts/pixels.ts layers … --region fg.png --grow 6` writes that region as a mask; `bun scripts/pixels.ts restore source.png out-0.png fg.png base.png` then builds the base.
 
 Check a split before you use it:
 
@@ -131,7 +133,7 @@ Several objects in one call: "Extract 3 separate full-canvas transparent cutouts
 
 Tested at `high`: two of three cutouts kept their place. The third, the mug, came back nearly twice its size and moved, its bounding box 499 pixels wide against 273 in the source. The layer call on the same photo placed all three correctly.
 
-This skill's rule: for cutouts that must line up with the source, prefer a layer split, or one cutout per call, and run `pixels.ts layers` on the result either way.
+This skill's rule: for cutouts that must line up with the source, prefer a layer split, or one cutout per call, and run `bun scripts/pixels.ts layers` on the result either way.
 
 Similar objects, one target: draw a bold red box, circle or arrow on a copy. Send the clean original as image 1 and the marked copy as image 2. "Image 1 is the clean original photo. Image 2 has a red box around one specific object. Extract ONLY the object indicated by the red box from Image 1 onto a transparent background, keeping its original canvas position and scale. Do not include the red box or any neighboring objects." Sending the clean image first keeps red out of the edges. Tested: the box picked the plant, the cutout sat within a pixel of the layer version on three sides, and no red pixel reached it.
 
@@ -219,5 +221,6 @@ Tested:
 - A 1600x400 image to `2K` by `previous_interaction_id`: 3200x800 in 5 seconds.
 - 2304x1728 to `8K` by `previous_interaction_id`: 9216x6912, a 32.5 MB JPEG, in 31 seconds.
 - 1152x864 straight to `8K`, and any upscale with a text part: `Request contains an invalid argument.`
+- An upscale with `aspect_ratio`: `aspect_ratio is not supported for upsampling; the output keeps the input image's aspect ratio.`
 
 The Cloud guide says a 2K source gives the sharpest 8K detail, and a larger source is accepted.

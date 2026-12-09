@@ -62,7 +62,6 @@ Reupholster the grey armchair by the window in forest-green velvet (#1F5A3D) and
 - One clear change per turn. Quote the keep clause in full each time: the model does not carry it from the last turn.
 - Name the target so it cannot be mistaken: "the mug in the centre", "the second bottle from the left", "the object in the red circle".
 - When an edit drifts, add to the keep clause, then mark the area, then use a hard mask, in that order.
-- For a long session, go back to the approved image and branch one or two turns from it. Long chains lose detail.
 
 **Sketch on a copy.**
 
@@ -100,7 +99,7 @@ Add the small details the masked area should carry (stitching, a pattern, how li
 - Name the font, or point at a specimen: "Re-set only the headline to match the slab serif in image 2, same height and colour."
 - Use `2K` for dense copy and small type. Use `high` thinking for dense layouts and for copy on curved or crumpled surfaces.
 - Write the copy before you ask for the image. Do not ask the model to invent the words and draw them in one step.
-- To localize: quote each translated string against the original, then a keep clause for layout, colours and photo.
+- To localise: quote each translated string against the original, then a keep clause for layout, colours and photo.
 
 ## Colour and brand
 
@@ -155,7 +154,7 @@ To convert a flat design: "Rebuild this slide as a layered SVG with live editabl
 Search for the current population of the five largest cities in Brazil, then design a clean 16:9 bar chart titled "As 5 maiores cidades do Brasil" with each city and its population. White background, #1A73E8 bars, #1F1F1F text. No other text.
 ```
 
-The same shape works for a video or a PDF: "Summarize the three growth drivers from this PDF into a 16:9 slide in #1A73E8 and #1F1F1F."
+The same shape works for a video: "Draw the three main steps shown in this video as a 16:9 slide in #1A73E8 and #1F1F1F." Google's prompting guide also names PDFs as input; the model page lists text, image and video only, and this skill did not test a PDF.
 
 ## Fixes
 
@@ -167,7 +166,7 @@ The same shape works for a video or a PDF: "Summarize the three growth drivers f
 | White or dark fringe on a transparent asset | Remove any background colour from the prompt |
 | Grey squares painted into the image | Remove the word "checkerboard" |
 | People look plastic | Describe skin texture, fabric and how the light bounces; add the "Avoid:" line |
-| Odd glow or a light with no source | Name every light source; add "no logos, no extra text" |
+| Odd glow or a light with no source | Name every light source |
 | Extra words or labels | Quote all text and end with "No other text." |
 | Wrong letters in long copy | `2K`, `high` thinking, shorter lines, copy written first |
 | Detail lost after many turns | Go back to the approved image and branch |
