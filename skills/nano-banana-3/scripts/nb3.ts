@@ -269,9 +269,13 @@ type Reply = { ok: true; interaction: Interaction } | { ok: false; status: numbe
 
 // status 0 means the request never got an answer: a timeout or a network error.
 const request = async (url: string, init: RequestInit, limitMs = timeoutMs): Promise<Reply> => {
+  // The limit covers the body too: a large answer can be cut off after its
+  // headers arrive.
   let response: Response;
+  let raw: string;
   try {
     response = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(limitMs) });
+    raw = await response.text();
   } catch (error) {
     const reason =
       error instanceof Error && error.name === 'TimeoutError'
@@ -279,7 +283,6 @@ const request = async (url: string, init: RequestInit, limitMs = timeoutMs): Pro
         : String(error);
     return { ok: false, status: 0, message: reason };
   }
-  const raw = await response.text();
   // An error for a bad key arrives as a one-item list; the rest as an object.
   let parsed: Interaction | undefined;
   try {
