@@ -1,30 +1,43 @@
-// Pixel checks and decoders for Nano Banana 3 output. No dependencies: run
-// with Bun 1.4 or later, which decodes and resizes images through Bun.Image.
-// Tested on 2026-12-09 with Bun 1.4.4.
+// Pixel checks and asset tools for Nano Banana 3 output. No dependencies: run
+// with Bun 1.4 or later. Tested on 2026-12-09 with Bun 1.4.4.
 //
 // Run with no command to list the commands. Inputs may be PNG, JPEG or WebP.
 // Every command prints one JSON object. Pixel values are 0 to 255. Boxes are
-// [x0, y0, x1, y1], both corners inside. --probe takes x,y in pixels of the
-// map as loaded (after --size) and can be repeated.
+// [x0, y0, x1, y1], both corners inside.
 
-import { writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
-import { crc32, deflateSync, inflateSync } from 'node:zlib';
+import {
+  alphaStats,
+  components,
+  fail,
+  growMask,
+  isWhite,
+  labelBoxes,
+  load,
+  parseSize,
+  percent,
+  type Raster,
+  round,
+  sizeWarnings,
+  usageError,
+  writeMask,
+  writeRgba,
+} from './image';
 
 const USAGE: Record<string, string> = {
   alpha: 'alpha <image>',
   clean: 'clean <png> <out.png>',
-  layers: 'layers <source> <layer0> <layer1> [...] [--out recomposed.png] [--region fg.png --grow 6]',
+  fit: 'fit <image> <out.png|out.jpg|out.webp>',
+  layers: 'layers <source> <layer0> <layer1> [...] [--out recomposed.png] [--region fg.png --grow N]',
   diff: 'diff <a> <b> [--mask mask.png]',
   restore: 'restore <original> <edited> <mask> <out.png>',
-  mask: 'mask <map-or-cutout> <out.png> [--grow 14] [--size WxH]',
+  mask: 'mask <map-or-cutout> <out.png> [--grow N] [--size WxH]',
   cut: 'cut <source> <mask-or-cutout> <out.png>',
-  depth: 'depth <depth-map.png> [--out depth-mm.png] [--scale 10] [--size WxH] [--probe x,y]',
-  normals: 'normals <normal-map.png> [--out normals.f32] [--size WxH] [--probe x,y]',
+  slice: 'slice <image> <out-prefix> --grid COLSxROWS',
+  sprites: 'sprites <sheet.png> <out-prefix> [--gap N] [--pad N]',
 };
-
-type Raster = { data: Buffer; width: number; height: number };
-type Size = { width: number; height: number };
 
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
@@ -34,250 +47,34 @@ const { values: opt, positionals } = parseArgs({
     region: { type: 'string' },
     grow: { type: 'string', default: '0' },
     size: { type: 'string' },
-    scale: { type: 'string', default: '1' },
-    probe: { type: 'string', multiple: true },
+    grid: { type: 'string' },
+    gap: { type: 'string', default: '8' },
+    pad: { type: 'string', default: '4' },
   },
 });
 const [command, ...files] = positionals;
 
-function fail(message: string): never {
-  console.error(`pixels: ${message}`);
-  process.exit(1);
-}
 const need = (count: number) => {
   if (files.length < count) {
-    fail(`usage: bun pixels.ts ${USAGE[command]}`);
+    usageError('pixels.ts', USAGE, command);
   }
 };
-const round = (value: number, digits = 2) => Number(value.toFixed(digits));
-const percent = (count: number, total: number) => round((count / Math.max(1, total)) * 100);
+const wholeNumber = (name: 'grow' | 'gap' | 'pad') => {
+  const value = Number(opt[name]);
+  if (!(Number.isInteger(value) && value >= 0)) {
+    fail(`--${name} is a whole number of pixels, 0 or more`);
+  }
+  return value;
+};
+const grow = wholeNumber('grow');
+const gap = wholeNumber('gap');
+const pad = wholeNumber('pad');
 
-const grow = Number(opt.grow);
-if (!(Number.isInteger(grow) && grow >= 0)) {
-  fail('--grow is a whole number of pixels, 0 or more');
-}
-const scale = Number(opt.scale);
-if (!(scale > 0)) {
-  fail('--scale is a number above 0');
-}
-
-// Bun.Image hands back encoded bytes only, so pixels are read from a PNG it
-// writes, which is always 8-bit RGBA and not interlaced.
-const decodePng = (png: Uint8Array): Raster => {
-  const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
-  let width = 0;
-  let height = 0;
-  const chunks: Uint8Array[] = [];
-  for (let offset = 8; offset < png.length; ) {
-    const length = view.getUint32(offset);
-    const type = String.fromCharCode(png[offset + 4], png[offset + 5], png[offset + 6], png[offset + 7]);
-    const data = png.subarray(offset + 8, offset + 8 + length);
-    if (type === 'IHDR') {
-      width = view.getUint32(offset + 8);
-      height = view.getUint32(offset + 12);
-      if (data[8] !== 8 || data[9] !== 6 || data[12] !== 0) {
-        fail('expected an 8-bit RGBA PNG from Bun.Image; this Bun version writes something else');
-      }
-    } else if (type === 'IDAT') {
-      chunks.push(data);
-    } else if (type === 'IEND') {
-      break;
-    }
-    offset += 12 + length;
-  }
-  const stride = width * 4;
-  const packed = inflateSync(Buffer.concat(chunks));
-  const data = Buffer.alloc(stride * height);
-  for (let y = 0; y < height; y++) {
-    const filter = packed[y * (stride + 1)];
-    const from = y * (stride + 1) + 1;
-    const to = y * stride;
-    for (let x = 0; x < stride; x++) {
-      const left = x >= 4 ? data[to + x - 4] : 0;
-      const up = y > 0 ? data[to + x - stride] : 0;
-      const corner = x >= 4 && y > 0 ? data[to + x - stride - 4] : 0;
-      let predicted = 0;
-      if (filter === 1) {
-        predicted = left;
-      } else if (filter === 2) {
-        predicted = up;
-      } else if (filter === 3) {
-        predicted = (left + up) >> 1;
-      } else if (filter === 4) {
-        const estimate = left + up - corner;
-        const dl = Math.abs(estimate - left);
-        const du = Math.abs(estimate - up);
-        const dc = Math.abs(estimate - corner);
-        predicted = dl <= du && dl <= dc ? left : du <= dc ? up : corner;
-      }
-      data[to + x] = (packed[from + x] + predicted) & 255;
-    }
-  }
-  return { data, width, height };
-};
-
-// colour 6 = RGBA, 2 = RGB, 0 = grey. depth is bits per sample.
-const encodePng = (pixels: Uint8Array, width: number, height: number, colour: 0 | 2 | 6, depth: 8 | 16 = 8) => {
-  const stride = pixels.length / height;
-  const rows = Buffer.alloc((stride + 1) * height);
-  for (let y = 0; y < height; y++) {
-    rows.set(pixels.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
-  }
-  const chunk = (type: string, data: Uint8Array) => {
-    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
-    const out = Buffer.alloc(body.length + 8);
-    out.writeUInt32BE(data.length, 0);
-    body.copy(out, 4);
-    out.writeUInt32BE(crc32(body), body.length + 4);
-    return out;
-  };
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header[8] = depth;
-  header[9] = colour;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk('IHDR', header),
-    chunk('IDAT', deflateSync(rows)),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
-};
-const writeRgba = (data: Uint8Array, size: Size, file: string) =>
-  writeFileSync(file, encodePng(data, size.width, size.height, 6));
-
-// RGBA pixels of a PNG, JPEG or WebP. Data maps are resized with nearest:
-// averaging two depth colours or two mask colours makes a third value that
-// means something else.
-const load = async (file: string, size?: Size, filter: 'nearest' | 'lanczos3' = 'lanczos3'): Promise<Raster> => {
-  if (typeof Bun === 'undefined' || !Bun.Image) {
-    fail('this script needs Bun 1.4 or later (Bun.Image)');
-  }
-  if (!(await Bun.file(file).exists())) {
-    fail(`no such file: ${file}`);
-  }
-  let image = new Bun.Image(file);
-  if (size) {
-    image = image.resize(size.width, size.height, { filter });
-  }
-  return decodePng(await image.png({ compressionLevel: 0 }).bytes());
-};
-// One warning for each file whose own size differs from the reference: the
-// caller is about to resample it.
-const sizeWarnings = async (reference: Size, others: string[]) => {
-  const warnings: string[] = [];
-  for (const file of others) {
-    const native = await new Bun.Image(file).metadata();
-    if (native.width !== reference.width || native.height !== reference.height) {
-      warnings.push(`${file} is ${native.width}x${native.height}, resampled to ${reference.width}x${reference.height}`);
-    }
-  }
-  return warnings;
-};
-const requestedSize = (): Size | undefined => {
-  if (!opt.size) {
-    return undefined;
-  }
-  const [width, height] = opt.size.split('x').map(Number);
-  if (!(width > 0 && height > 0)) {
-    fail('--size is WxH, such as 1152x864');
-  }
-  return { width, height };
-};
-const probes = (map: Size) =>
-  (opt.probe ?? []).map((pair) => {
-    const [x, y] = pair.split(',').map(Number);
-    if (!(Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < map.width && y < map.height)) {
-      fail(`--probe ${pair} is outside the ${map.width}x${map.height} map`);
-    }
-    return { x, y };
-  });
-const isWhite = (mask: Raster, p: number) =>
-  (mask.data[p * 4] + mask.data[p * 4 + 1] + mask.data[p * 4 + 2]) / 3 > 127;
-
-// Alpha below 16 counts as empty: empty areas carry stray alpha of 1 to 5.
-const alphaStats = ({ data, width, height }: Raster) => {
-  let min = 255;
-  let max = 0;
-  let empty = 0;
-  let trace = 0;
-  let partial = 0;
-  let x0 = width;
-  let y0 = height;
-  let x1 = -1;
-  let y1 = -1;
-  for (let p = 0; p < width * height; p++) {
-    const alpha = data[p * 4 + 3];
-    min = Math.min(min, alpha);
-    max = Math.max(max, alpha);
-    if (alpha === 0) {
-      empty++;
-    } else if (alpha < 16) {
-      trace++;
-    } else {
-      if (alpha < 255) {
-        partial++;
-      }
-      const x = p % width;
-      const y = (p - x) / width;
-      x0 = Math.min(x0, x);
-      y0 = Math.min(y0, y);
-      x1 = Math.max(x1, x);
-      y1 = Math.max(y1, y);
-    }
-  }
-  const total = width * height;
-  return {
-    width,
-    height,
-    alpha_min: min,
-    alpha_max: max,
-    transparent: min < 16,
-    empty_pct: percent(empty, total),
-    trace_pct: percent(trace, total),
-    partial_pct: percent(partial, total),
-    covered_pct: percent(total - empty - trace, total),
-    bbox_xyxy: x1 < 0 ? null : [x0, y0, x1, y1],
-  };
-};
-
-// Grow the white area of a one-channel mask by a square of `by` pixels: one
-// pass along rows, one along columns.
-const growMask = (binary: Buffer, width: number, height: number, by: number) => {
-  if (by === 0) {
-    return binary;
-  }
-  const rows = Buffer.alloc(binary.length);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      for (let k = Math.max(0, x - by); k <= Math.min(width - 1, x + by); k++) {
-        if (binary[y * width + k]) {
-          rows[y * width + x] = 255;
-          break;
-        }
-      }
-    }
-  }
-  const grown = Buffer.alloc(binary.length);
-  for (let x = 0; x < width; x++) {
-    for (let y = 0; y < height; y++) {
-      for (let k = Math.max(0, y - by); k <= Math.min(height - 1, y + by); k++) {
-        if (rows[k * width + x]) {
-          grown[y * width + x] = 255;
-          break;
-        }
-      }
-    }
-  }
-  return grown;
-};
-const writeMask = (binary: Buffer, width: number, height: number, file: string) => {
-  const rgb = Buffer.alloc(binary.length * 3);
-  for (let p = 0; p < binary.length; p++) {
-    rgb[p * 3] = rgb[p * 3 + 1] = rgb[p * 3 + 2] = binary[p];
-  }
-  writeFileSync(file, encodePng(rgb, width, height, 2));
-};
+// A hard-mask base must fit inside the 2K tier, about 4.19 megapixels. Tested on
+// 2026-12-09: a 4.09 megapixel base was accepted and a 12.2 megapixel one was
+// refused. The limit between them was not probed, so this stays a little under
+// the smallest 2K size in the table (704x5632, 3.96 megapixels) rounded up.
+const MAX_BASE_PIXELS = 4_000_000;
 
 const pixelDiff = (a: Raster, b: Raster, p: number) =>
   (Math.abs(a.data[p * 4] - b.data[p * 4]) +
@@ -315,18 +112,18 @@ const diffStats = (a: Raster, b: Raster, keep: (p: number) => boolean) => {
   };
 };
 
-const percentiles = (values: Float32Array, points: number[]) => {
-  const step = Math.max(1, Math.floor(values.length / 500_000));
-  const sample: number[] = [];
-  for (let i = 0; i < values.length; i += step) {
-    if (Number.isFinite(values[i])) {
-      sample.push(values[i]);
-    }
+// A cutout has a real share of empty pixels; one stray pixel does not count.
+const hasRealAlpha = (image: Raster) => {
+  const stats = alphaStats(image);
+  return stats.empty_pct + stats.trace_pct > 0.5;
+};
+
+const crop = (image: Raster, x0: number, y0: number, width: number, height: number) => {
+  const data = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    image.data.copy(data, y * width * 4, ((y0 + y) * image.width + x0) * 4, ((y0 + y) * image.width + x0 + width) * 4);
   }
-  sample.sort((x, y) => x - y);
-  return points.map((point) =>
-    sample.length === 0 ? null : round(sample[Math.min(sample.length - 1, Math.floor(sample.length * point))]),
-  );
+  return { data, width, height };
 };
 
 const commands: Record<string, () => Promise<object>> = {
@@ -350,6 +147,28 @@ const commands: Record<string, () => Promise<object>> = {
     }
     writeRgba(image.data, image, files[1]);
     return { out: files[1], cleared_pct: percent(cleared, image.width * image.height), ...alphaStats(image) };
+  },
+
+  // An upright copy small enough to be a hard-mask base: EXIF rotation applied,
+  // scaled down to the 2K tier when larger. The format follows the extension.
+  fit: async () => {
+    need(2);
+    const source = await load(files[0]);
+    if (!/\.(png|jpe?g|webp)$/i.test(files[1])) {
+      fail('the output must end in .png, .jpg, .jpeg or .webp');
+    }
+    const scale = Math.min(1, Math.sqrt(MAX_BASE_PIXELS / (source.width * source.height)));
+    const width = Math.floor(source.width * scale);
+    const height = Math.floor(source.height * scale);
+    mkdirSync(dirname(files[1]), { recursive: true });
+    await new Bun.Image(files[0]).resize(width, height).write(files[1]);
+    return {
+      out: files[1],
+      width,
+      height,
+      source: `${source.width}x${source.height}`,
+      scaled: scale < 1,
+    };
   },
 
   // Do the layers still line up with the source, and how far did layer 0 move
@@ -424,7 +243,8 @@ const commands: Record<string, () => Promise<object>> = {
   },
 
   // A hard mask keeps unmasked pixels close, not identical. This puts the
-  // original pixels back everywhere the mask is black.
+  // original pixels back everywhere the mask is black. The original sets the
+  // size, so an edit made on a smaller copy comes back at full size.
   restore: async () => {
     need(4);
     const original = await load(files[0]);
@@ -454,12 +274,10 @@ const commands: Record<string, () => Promise<object>> = {
   // image's pixel size, which the API requires.
   mask: async () => {
     need(2);
-    const source = await load(files[0], requestedSize(), 'nearest');
+    const source = await load(files[0], parseSize(opt.size), 'nearest');
     const { width, height } = source;
     const total = width * height;
-    const stats = alphaStats(source);
-    // A cutout has a real share of empty pixels; one stray pixel does not count.
-    const fromAlpha = stats.empty_pct + stats.trace_pct > 0.5;
+    const fromAlpha = hasRealAlpha(source);
     const binary = Buffer.alloc(total);
     let white = 0;
     for (let p = 0; p < total; p++) {
@@ -497,8 +315,7 @@ const commands: Record<string, () => Promise<object>> = {
     const source = await load(files[0]);
     const size = { width: source.width, height: source.height };
     const shape = await load(files[1], size, 'nearest');
-    const stats = alphaStats(shape);
-    const fromAlpha = stats.empty_pct + stats.trace_pct > 0.5;
+    const fromAlpha = hasRealAlpha(shape);
     for (let p = 0; p < size.width * size.height; p++) {
       const alpha = fromAlpha ? shape.data[p * 4 + 3] : isWhite(shape, p) ? 255 : 0;
       if (alpha < 16) {
@@ -516,127 +333,119 @@ const commands: Record<string, () => Promise<object>> = {
     };
   },
 
-  // The depth colour walks seven edges of the RGB cube, near to far:
-  // black, red, yellow, green, cyan, blue, magenta, white. w is the distance
-  // along that path over 7, and metres = 10 * ((1 - w) ^ -0.5 - 1).
-  depth: async () => {
-    need(1);
-    const map = await load(files[0], requestedSize(), 'nearest');
-    const total = map.width * map.height;
-    const path = [
-      [0, 0, 0],
-      [1, 0, 0],
-      [1, 1, 0],
-      [0, 1, 0],
-      [0, 1, 1],
-      [0, 0, 1],
-      [1, 0, 1],
-      [1, 1, 1],
-    ];
-    const metres = new Float32Array(total);
-    let offPath = 0;
-    let sky = 0;
-    for (let p = 0; p < total; p++) {
-      const r = map.data[p * 4] / 255;
-      const g = map.data[p * 4 + 1] / 255;
-      const b = map.data[p * 4 + 2] / 255;
-      let best = Number.POSITIVE_INFINITY;
-      let w = 0;
-      for (let k = 0; k < 7; k++) {
-        const [ax, ay, az] = path[k];
-        const dx = path[k + 1][0] - ax;
-        const dy = path[k + 1][1] - ay;
-        const dz = path[k + 1][2] - az;
-        const t = Math.min(1, Math.max(0, (r - ax) * dx + (g - ay) * dy + (b - az) * dz));
-        const distance = (r - ax - t * dx) ** 2 + (g - ay - t * dy) ** 2 + (b - az - t * dz) ** 2;
-        if (distance < best) {
-          best = distance;
-          w = (k + t) / 7;
-        }
-      }
-      if (best > 0.28 ** 2) {
-        // Far from the path: leftover texture or a blend across an edge.
-        metres[p] = Number.NaN;
-        offPath++;
-      } else if (w >= 0.992) {
-        metres[p] = Number.POSITIVE_INFINITY;
-        sky++;
-      } else {
-        metres[p] = scale * 10 * ((1 - w) ** -0.5 - 1);
+  // Cut an image into a grid of equal cells, row by row: the panels of a
+  // sheet that holds several maps, or the frames of a strict sprite grid.
+  slice: async () => {
+    need(2);
+    const [columns, rows] = (opt.grid ?? '').split('x').map(Number);
+    if (!(Number.isInteger(columns) && Number.isInteger(rows) && columns > 0 && rows > 0)) {
+      fail('--grid is COLSxROWS, such as 4x2');
+    }
+    const image = await load(files[0]);
+    const width = Math.floor(image.width / columns);
+    const height = Math.floor(image.height / rows);
+    const cells: object[] = [];
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) {
+        const cell = crop(image, column * width, row * height, width, height);
+        const out = `${files[1]}-${cells.length}.png`;
+        writeRgba(cell.data, cell, out);
+        const stats = alphaStats(cell);
+        cells.push({ out, covered_pct: stats.covered_pct, bbox_xyxy: stats.bbox_xyxy });
       }
     }
-    if (opt.out) {
-      const millimetres = Buffer.alloc(total * 2);
-      for (let p = 0; p < total; p++) {
-        const value = metres[p];
-        millimetres.writeUInt16BE(Number.isNaN(value) ? 0 : Math.min(65535, Math.round(value * 1000)), p * 2);
-      }
-      writeFileSync(opt.out, encodePng(millimetres, map.width, map.height, 0, 16));
-    }
-    const [p5, p50, p95] = percentiles(metres, [0.05, 0.5, 0.95]);
     return {
-      width: map.width,
-      height: map.height,
-      metres: { p5, p50, p95 },
-      off_path_pct: percent(offPath, total),
-      sky_pct: percent(sky, total),
-      // reading: ok, far (white, past about 100 m), or none (not a depth colour).
-      probes: probes(map).map(({ x, y }) => {
-        const value = metres[y * map.width + x];
-        if (Number.isNaN(value)) {
-          return { x, y, metres: null, reading: 'none' };
-        }
-        return Number.isFinite(value)
-          ? { x, y, metres: round(value), reading: 'ok' }
-          : { x, y, metres: null, reading: 'far' };
-      }),
-      out: opt.out ?? null,
-      out_unit: opt.out ? '16-bit PNG, millimetres, 0 = no reading, 65535 = 65.5 m or farther' : null,
+      cell_width: width,
+      cell_height: height,
+      unused_right: image.width - width * columns,
+      unused_bottom: image.height - height * rows,
+      cells,
     };
   },
 
-  // RGB to a unit vector, then flip x: the map paints left-facing surfaces red.
-  // Output is OpenGL camera space: +x right, +y up, +z toward the viewer.
-  normals: async () => {
-    need(1);
-    const map = await load(files[0], requestedSize(), 'nearest');
-    const total = map.width * map.height;
-    const normals = new Float32Array(total * 3);
-    let unit = 0;
-    for (let p = 0; p < total; p++) {
-      const x = map.data[p * 4] / 127.5 - 1;
-      const y = map.data[p * 4 + 1] / 127.5 - 1;
-      const z = map.data[p * 4 + 2] / 127.5 - 1;
-      const length = Math.hypot(x, y, z);
-      if (Math.abs(length - 1) < 0.2) {
-        unit++;
+  // Find each sprite on a transparent sheet by its alpha, wherever the model
+  // put it, and write frames of one size with every sprite standing on the
+  // same baseline. Parts about --gap pixels apart or closer count as one sprite.
+  sprites: async () => {
+    need(2);
+    const sheet = await load(files[0]);
+    const { width, height } = sheet;
+    const solid = Buffer.alloc(width * height);
+    for (let p = 0; p < width * height; p++) {
+      solid[p] = sheet.data[p * 4 + 3] >= 16 ? 255 : 0;
+    }
+    // Growing both parts by half the gap joins parts up to one gap apart.
+    const joined = growMask(solid, width, height, Math.ceil(gap / 2));
+    const { labels, count } = components(
+      width,
+      height,
+      (p) => joined[p] !== 0,
+      () => true,
+    );
+    const found = labelBoxes(labels, count, width, (p) => solid[p] !== 0).map((box, index) => ({ ...box, label: index + 1 }));
+    const kept = found.filter((box) => box.pixels >= width * height * 0.0005);
+    if (kept.length === 0) {
+      fail('no sprites found: is the sheet transparent?');
+    }
+    // Read the sheet like text: rows top to bottom, each row left to right.
+    // A row is a band of sprites that overlap vertically. A sprite joins the
+    // band when at least half of the smaller of the two heights, its own or
+    // the band's, lies inside the band. So a short sprite at the top of a
+    // row, a tall frame on a shared baseline and a sword that reaches into
+    // the next row all stay in their rows. This is a rule of thumb, not a
+    // proof: the output gives `rows` so the caller can check it against the
+    // grid asked for, and `slice --grid` cuts by a fixed grid instead.
+    const centre = (box: (typeof kept)[number]) => (box.y0 + box.y1) / 2;
+    kept.sort((a, b) => centre(a) - centre(b));
+    const rows: (typeof kept)[] = [];
+    let top = 0;
+    let bottom = -1;
+    for (const box of kept) {
+      const inside = Math.min(box.y1, bottom) - Math.max(box.y0, top) + 1;
+      if (inside * 2 < Math.min(box.y1 - box.y0, bottom - top) + 1) {
+        rows.push([]);
+        top = box.y0;
+        bottom = box.y1;
       }
-      const safe = length || 1;
-      normals[p * 3] = -x / safe;
-      normals[p * 3 + 1] = y / safe;
-      normals[p * 3 + 2] = z / safe;
+      rows[rows.length - 1].push(box);
+      top = Math.min(top, box.y0);
+      bottom = Math.max(bottom, box.y1);
     }
-    if (opt.out) {
-      writeFileSync(opt.out, Buffer.from(normals.buffer));
-    }
-    const unitFraction = round(unit / total, 3);
+    const ordered = rows.flatMap((row) => row.sort((a, b) => a.x0 - b.x0));
+    const frameWidth = Math.max(...ordered.map((box) => box.x1 - box.x0 + 1)) + pad * 2;
+    const frameHeight = Math.max(...ordered.map((box) => box.y1 - box.y0 + 1)) + pad * 2;
+    const frames = ordered.map((box, index) => {
+      const spriteWidth = box.x1 - box.x0 + 1;
+      const spriteHeight = box.y1 - box.y0 + 1;
+      const frame = Buffer.alloc(frameWidth * frameHeight * 4);
+      const left = Math.floor((frameWidth - spriteWidth) / 2);
+      const top = frameHeight - pad - spriteHeight;
+      // Only this sprite's pixels: a neighbour can reach into its box.
+      for (let y = 0; y < spriteHeight; y++) {
+        for (let x = 0; x < spriteWidth; x++) {
+          const p = (box.y0 + y) * width + box.x0 + x;
+          if (solid[p] && labels[p] === box.label) {
+            sheet.data.copy(frame, ((top + y) * frameWidth + left + x) * 4, p * 4, p * 4 + 4);
+          }
+        }
+      }
+      const out = `${files[1]}-${index}.png`;
+      writeRgba(frame, { width: frameWidth, height: frameHeight }, out);
+      return { out, row: rows.findIndex((row) => row.includes(box)), bbox_xyxy: [box.x0, box.y0, box.x1, box.y1], width: spriteWidth, height: spriteHeight };
+    });
     return {
-      width: map.width,
-      height: map.height,
-      unit_norm_fraction: unitFraction,
-      usable: unitFraction >= 0.5,
-      probes: probes(map).map(({ x, y }) => {
-        const i = (y * map.width + x) * 3;
-        return { x, y, normal: [round(normals[i]), round(normals[i + 1]), round(normals[i + 2])] };
-      }),
-      out: opt.out ?? null,
-      out_format: opt.out ? 'raw float32, height * width * 3, OpenGL camera space' : null,
+      sprites: frames.length,
+      rows: rows.length,
+      dropped_specks: found.length - kept.length,
+      frame_width: frameWidth,
+      frame_height: frameHeight,
+      frames,
     };
   },
 };
 
 const run = commands[command ?? ''];
 if (!run) {
-  fail(`usage:\n${Object.values(USAGE).map((line) => `  bun pixels.ts ${line}`).join('\n')}`);
+  usageError('pixels.ts', USAGE);
 }
 console.log(JSON.stringify(await run(), null, 2));
