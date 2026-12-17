@@ -28,10 +28,15 @@ printf '{"name":"%s","version":"0.0.0","description":"%s eval copy"}\n' "$suite"
 skills="$(bun -e '
 const m = await Bun.file(process.argv[1]).json();
 const p = m.plugins.find((x) => x.name === process.argv[2]);
-for (const s of p?.skills ?? []) console.log(s);
+// Skill paths are relative to the plugin source; print them from the repo root.
+const base = (p?.source ?? "./").replace(/^\.\//, "").replace(/\/$/, "");
+for (const s of p?.skills ?? []) {
+  const rel = s.replace(/^\.\//, "");
+  console.log(base ? `${base}/${rel}` : rel);
+}
 ' "$root/.claude-plugin/marketplace.json" "$suite")"
 if [[ -z "$skills" ]]; then
-  skills="./skills/$suite"
+  skills="skills/$suite"
 fi
 while IFS= read -r skill; do
   cp -R "$root/${skill#./}" "$work/skills/"

@@ -114,6 +114,14 @@ printf '%s\n' '{"plugins":[{"name":"game-dev","skills":["./skills/demo","./skill
 link_readme skills/game-dev-commands/game-build
 expect_pass "nested command skill, excluded dirs, X1 resolves"
 
+# Skill paths resolve against the entry's source, the plugin root.
+printf '%s\n' '{"plugins":[{"name":"game-dev","source":"./skills","skills":["./demo","./game-dev-commands/game-build"]}]}' \
+  >"$FX/.claude-plugin/marketplace.json"
+expect_pass "skill paths relative to a ./skills source"
+printf '%s\n' '{"plugins":[{"name":"game-dev","source":"./skills","skills":["./demo","./skills/demo","./game-dev-commands/game-build"]}]}' \
+  >"$FX/.claude-plugin/marketplace.json"
+expect_fail M1 "repo-root path under a ./skills source"
+
 new_fixture
 cat >"$FX/README.md" <<'EOF'
 # Readme
