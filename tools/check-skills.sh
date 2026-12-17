@@ -507,11 +507,16 @@ load_entry() {
     return
   fi
   skills_json="$(printf '%s' "$ENTRY" | jq -r '.skills[]')"
-  local p
+  # Skill paths are relative to the entry's source, the plugin root.
+  local p base
+  base="$(printf '%s' "$ENTRY" | jq -r '.source // "./"')"
+  base="${base#./}"
+  base="${base%/}"
   while IFS= read -r p; do
     [[ -n $p ]] || continue
     p="${p#./}"
-    SKILLS+=("${p%/}")
+    p="${p%/}"
+    SKILLS+=("${base:+$base/}$p")
   done <<<"$skills_json"
 }
 
