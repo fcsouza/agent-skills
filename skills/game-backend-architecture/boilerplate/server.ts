@@ -1,5 +1,5 @@
-// Verified against: elysia 1.4.32, @elysiajs/cors 1.4.3, better-auth 1.7.23 (2026-11-14)
-import { cors } from '@elysiajs/cors';
+// Verified against: elysia 1.4.32, @elysia/cors 1.4.3, better-auth 1.7.23 (2026-11-14)
+import { cors } from '@elysia/cors';
 import type { Auth } from 'better-auth';
 import { Elysia } from 'elysia';
 import {

@@ -1,6 +1,6 @@
 # Sources
 
-Checked against `better-auth` 1.7.23, the version pinned in the repo's root `package.json`.
+Checked against `better-auth` 1.7.23.
 
 - Better Auth, "Introduction" (Better Auth docs) - https://www.better-auth.com/docs - supports: vendor pointer for setup that this skill does not restate - checked 2026-11-14
 - Better Auth, "Email & Password" (Better Auth docs) - https://www.better-auth.com/docs/authentication/email-password - supports: "Better Auth uses `scrypt` to hash passwords." - checked 2026-11-14
