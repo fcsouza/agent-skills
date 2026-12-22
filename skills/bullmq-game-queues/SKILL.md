@@ -6,7 +6,7 @@ description: >-
 
 # BullMQ Game Queues
 
-Working BullMQ 6 code for a game backend. The code in `boilerplate/` and `templates/` compiles against `bullmq` 6.7.6. For any API this skill does not cover, read the BullMQ docs at https://docs.bullmq.io.
+Working BullMQ 6 code for a game backend. The code in `boilerplate/` and `templates/` compiles against `bullmq` 6.7.16. For any API this skill does not cover, read the BullMQ docs at https://docs.bullmq.io.
 
 ## Setup
 

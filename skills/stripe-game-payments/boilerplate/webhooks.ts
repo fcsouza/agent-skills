@@ -1,4 +1,4 @@
-// Verified against: stripe 23.1.0 (2026-11-14)
+// Verified against: stripe 23.4.0 (2026-12-22)
 import type Stripe from 'stripe';
 
 /**

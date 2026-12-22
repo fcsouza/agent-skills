@@ -1,0 +1,4 @@
+[install]
+# A version must be three days old before Bun resolves to it. Versions already
+# in bun.lock stay.
+minimumReleaseAge = "3d"

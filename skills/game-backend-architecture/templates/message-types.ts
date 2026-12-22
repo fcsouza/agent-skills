@@ -1,4 +1,4 @@
-// Verified against: elysia 1.4.32 (2026-11-14)
+// Verified against: elysia 1.4.33 (2026-12-22)
 import { type Static, t } from "elysia";
 
 // ---------------------------------------------------------------------------

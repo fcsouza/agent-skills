@@ -1,4 +1,4 @@
-// Verified against: better-auth 1.7.23 (2026-11-14)
+// Verified against: better-auth 1.7.31 (2026-12-22)
 // Keeps moderators away from staff accounts. The admin plugin checks only the
 // caller's permission, never the target's role, so without this a moderator
 // with `user: ['ban']` could ban an admin.

@@ -1,6 +1,6 @@
 # Sources
 
-Code checked against the versions pinned in the repo's root `package.json`: `elysia` 1.4.32, `@elysiajs/cors` 1.4.3, `better-auth` 1.7.23, `ioredis` 6.0.0.
+Code typechecked against: `elysia` 1.4.33, `@elysia/cors` 1.4.3, `better-auth` 1.7.31, `ioredis` 6.2.0.
 
 ## Game architecture
 
@@ -29,7 +29,7 @@ Code checked against the versions pinned in the repo's root `package.json`: `ely
 
 ## Better Auth
 
-- Better Auth, "Elysia Integration" (Better Auth docs) - https://www.better-auth.com/docs/integrations/elysia - supports: "We need to mount the handler to Elysia endpoint."; CORS through `@elysiajs/cors` with `credentials: true` - checked 2026-11-14
+- Better Auth, "Elysia Integration" (Better Auth docs) - https://www.better-auth.com/docs/integrations/elysia - supports: "We need to mount the handler to Elysia endpoint."; CORS through the Elysia CORS plugin (now `@elysia/cors`) with `credentials: true` - checked 2026-11-14
 - Better Auth, "Basic Usage" (Better Auth docs) - https://www.better-auth.com/docs/basic-usage - supports: "It requires request headers object to be passed to the `getSession` method." - checked 2026-11-14
 - Better Auth, "Session Management" (Better Auth docs) - https://www.better-auth.com/docs/concepts/session-management - supports: `disableCookieCache:true` "will force the server to fetch the session from the database"; "When `cookieCache` is enabled, revoked sessions may remain active on other devices until the cookie cache expires" - checked 2026-11-14
 - Better Auth, "Security" (Better Auth docs) - https://www.better-auth.com/docs/reference/security - supports: "A direct `auth.api` call skips them, even when you pass the browser's headers."; extra origins go in `trustedOrigins` - checked 2026-11-14

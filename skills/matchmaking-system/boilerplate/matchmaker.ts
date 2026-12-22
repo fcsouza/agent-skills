@@ -1,4 +1,4 @@
-// Verified against: ioredis 6.0.0, bullmq 6.7.6 (2026-11-14)
+// Verified against: ioredis 6.2.0, bullmq 6.7.16 (2026-12-22)
 import { Queue, Worker } from "bullmq";
 import type { Redis } from "ioredis";
 

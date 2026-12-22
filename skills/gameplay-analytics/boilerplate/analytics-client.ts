@@ -1,4 +1,4 @@
-// Verified against: drizzle-orm 0.45.4, ioredis 6.0.0 (2026-11-14)
+// Verified against: drizzle-orm 0.45.4, ioredis 6.2.0 (2026-12-22)
 import { and, eq, isNull, lt } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type Redis from "ioredis";
