@@ -1,6 +1,6 @@
 # Sources
 
-Code checked against: `elysia` 1.4.32, `@elysia/cors` 1.4.3, `better-auth` 1.7.23, `ioredis` 6.0.0.
+Code typechecked against: `elysia` 1.4.33, `@elysia/cors` 1.4.3, `better-auth` 1.7.31, `ioredis` 6.2.0.
 
 ## Game architecture
 

@@ -1,6 +1,6 @@
 # Sources
 
-Checked against `bullmq` 6.7.6 and `ioredis` 6.0.0, the versions pinned in the repo's root `package.json`, and against the published types in `node_modules/bullmq`.
+Checked against `bullmq` 6.7.6 and `ioredis` 6.0.0, and against the published types in `node_modules/bullmq`.
 
 - BullMQ, "What is BullMQ" (BullMQ docs) - https://docs.bullmq.io - supports: vendor pointer for queue, worker and event APIs that this skill does not restate - checked 2026-11-14
 - BullMQ, "Migrate from v5 to v6" (BullMQ docs) - https://docs.bullmq.io/guide/migrations/migrate-from-v5-to-v6 - supports: "The legacy repeat option `repeat.utc` is removed. To run cron schedules in UTC, use: `upsertJobScheduler(..., { tz: 'UTC' })`"; legacy repeatable APIs (`Queue.add(..., { repeat })`, `getRepeatableJobs`, `removeRepeatable*`) are removed - checked 2026-11-14

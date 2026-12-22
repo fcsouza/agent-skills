@@ -1,4 +1,4 @@
-// Verified against: ioredis 6.0.0 (2026-11-14)
+// Verified against: ioredis 6.2.0 (2026-12-22)
 import type { Redis } from 'ioredis';
 
 // Messages that cross server instances. A room and its tick loop live on one

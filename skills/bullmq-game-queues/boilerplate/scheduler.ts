@@ -1,4 +1,4 @@
-// Verified against: bullmq 6.7.6 (2026-11-14)
+// Verified against: bullmq 6.7.16 (2026-12-22)
 // ============================================================
 // Scheduled & Delayed Jobs — Cron-based and one-off timers
 // ============================================================

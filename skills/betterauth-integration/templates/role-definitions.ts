@@ -1,4 +1,4 @@
-// Verified against: better-auth 1.7.23 (2026-11-14)
+// Verified against: better-auth 1.7.31 (2026-12-22)
 // Game roles for the Better Auth admin plugin: player, moderator, admin.
 // Pass `ac` and `roles` to admin() on the server and adminClient() on the client,
 // and set `defaultRole: 'player'`, or new users get the plugin's default role "user",
