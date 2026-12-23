@@ -2,7 +2,7 @@ import type { EngineInterface, Register, Timer } from 'claude-code';
 
 import { countChanges, parseWorktrees, shorten, type Worktree } from './parse';
 
-const LIMIT = 7;
+const LIMIT = 9;
 const REFRESH_MS = 60_000;
 
 let trees: Worktree[] = [];
