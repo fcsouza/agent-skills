@@ -70,7 +70,7 @@ Each dispatch prompt carries: the diff path, the core file list, the Step 1 and 
 
 Each reviewer returns: candidate findings (claim, severity, evidence), and for every core file the passes it actually read that file for. A reviewer that ran out of room says which files it did not reach.
 
-If Claude Code's built-in `code-review` skill is available, run it on the same target as a second, independent reviewer, with `high <target>`. Never pass `--fix` or `--comment`. Its findings join the candidates for Step 4. It reports no per-file passes, so it adds findings but never counts toward coverage.
+Do not run Claude Code's built-in `code-review` skill from here: it starts a second set of reviewers on the same diff. The report says whether a run is worth it (Step 6), and the user decides.
 
 ### Step 4: Verify
 
@@ -124,6 +124,7 @@ Print these sections in this order:
 7. **Checks run**: Step 1 counts.
 8. **Skipped files** with reasons.
 9. **Promote to lint rule**: findings a linter could catch next time, or "none".
+10. **Second review**: say whether `/code-review high` is worth running on this change, and why in one sentence. Recommend it when a core file is in "Not verified", when the change touches auth, money, migrations or production config, or when a 🔴 was found. Otherwise say it is not needed.
 
 ### Step 7: Fix
 

@@ -77,7 +77,7 @@
       "name": "standalone-skills",
       "source": "./skills",
       "description": "Standalone skills: Asaas payments, Claude Agent SDK, database tuning, Foundry VTT, the Judge PR review, Meta Ads through the MCP, Nano Banana 3 images, Nuvemshop apps, OpenClaw and Motion for React.",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "keywords": [
         "asaas",
         "pix",
