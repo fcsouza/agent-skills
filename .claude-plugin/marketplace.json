@@ -229,6 +229,17 @@
         "mod"
       ],
       "category": "productivity"
+    },
+    {
+      "name": "typescript-native-lsp",
+      "source": "./mods/typescript-native-lsp",
+      "description": "Code navigation for TypeScript and JavaScript through the native server of TypeScript 7 (tsc --lsp), in place of typescript-lsp. Uses about a third of the memory. Needs tsc 7 on PATH.",
+      "version": "0.1.0",
+      "keywords": [
+        "lsp",
+        "typescript"
+      ],
+      "category": "development"
     }
   ]
 }

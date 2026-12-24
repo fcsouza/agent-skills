@@ -1,0 +1,9 @@
+{
+  "name": "typescript-native-lsp",
+  "version": "0.1.0",
+  "description": "Code navigation for TypeScript and JavaScript through the native server of TypeScript 7 (tsc --lsp), in place of typescript-lsp. Uses about a third of the memory. Needs tsc 7 on PATH.",
+  "author": {
+    "name": "fcsouza"
+  },
+  "license": "MIT"
+}

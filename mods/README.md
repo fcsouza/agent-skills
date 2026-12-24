@@ -1,6 +1,6 @@
 # Claude Code mods
 
-Mods are Claude Code plugins built on function hooks. They run inside Claude Code and can guard tool calls or draw above the prompt. Each folder here is one mod. They need Claude Code 2.1.287 or later.
+Mods are Claude Code plugins built on function hooks, except [typescript-native-lsp](#typescript-native-lsp), which only names a language server. They run inside Claude Code and can guard tool calls or draw above the prompt. Each folder here is one mod. They need Claude Code 2.1.287 or later.
 
 | Mod | What it does |
 | --- | --- |
@@ -13,6 +13,7 @@ Mods are Claude Code plugins built on function hooks. They run inside Claude Cod
 | [pr-status](pr-status/) | Shows the pull request of the current branch: CI checks passed, failed and running, and the review decision. Reads `gh`; hidden when the branch has no open PR. |
 | [sql-guard](sql-guard/) | Holds `psql` commands that write (INSERT, UPDATE, DELETE, DROP, TRUNCATE, ALTER...) or run a SQL file, and `drizzle-kit push`/`migrate`, until you press Proceed. Local databases pass; passwords are hidden on screen. |
 | [pino-guard](pino-guard/) | Blocks edits that add a pino transport without an `isDevelopment()` guard: under `bun build` its worker thread kills every log stream. |
+| [typescript-native-lsp](typescript-native-lsp/) | Code navigation for TypeScript and JavaScript through `tsc --lsp`, the native server of TypeScript 7. Not a function hook: it only names the language server. See below. |
 
 ## Install
 
@@ -26,6 +27,25 @@ In a terminal session:
 Swap in any mod name from the table. In the desktop app, click + next to the prompt box, then Plugins, Add marketplace with `fcsouza/agent-skills`, then Add plugin.
 
 usage-rings replaces the usage band of the [skins](https://github.com/hellosverre/claude-skins) mod. If you use skins, run `/skin band off`.
+
+### typescript-native-lsp
+
+It takes the place of the official `typescript-lsp`, which starts `typescript-language-server` and a `tsserver` per session, with no memory limit ([claude-code#102642](https://github.com/anthropics/claude-code/issues/102642)). On one monorepo (2 apps, 700 files), after the same requests:
+
+| | typescript-lsp | typescript-native-lsp |
+| --- | --- | --- |
+| Memory | 2,023 MB | 626 MB |
+| First answer | 1.1 s | 0.55 s |
+| Callers of a method | 6 to 17 s | 0.01 s |
+
+Two runs each, on an M-series Mac, with TypeScript 7.1.2. Memory was within 7% between them.
+
+1. Install TypeScript 7 or later so that `tsc --version` answers it in any folder: `bun add -g typescript`. An older `tsc` has no `--lsp` and exits, so no server starts: `which -a tsc` shows which one comes first. The project may stay on TypeScript 5 or 6 if its `tsconfig.json` uses no option that 7 removed. With `baseUrl`, for example, imports that depend on it do not resolve.
+2. Install this plugin.
+3. Disable the official one: `claude plugin disable typescript-lsp@claude-plugins-official`. With both on, the first one registered handles the files.
+4. Start a new session.
+
+**No type errors after an edit.** Claude Code shows the errors a server sends by itself, and for source files this one only answers when asked (checked on Claude Code 2.1.358). Run your typecheck, such as `bun check` or `tsc --noEmit`.
 
 ## Develop
 
