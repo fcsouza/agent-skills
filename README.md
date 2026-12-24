@@ -16,7 +16,7 @@ A plugin bundles skills you install in one step.
 
 ## Claude Code Mods
 
-Mods are plugins built on function hooks: they run inside Claude Code, guard tool calls and draw above the prompt. See [mods/](mods/) for install steps.
+Mods are plugins built on function hooks: they run inside Claude Code, guard tool calls and draw above the prompt. typescript-native-lsp is the exception: it names a language server. See [mods/](mods/) for install steps.
 
 | Mod | Description |
 |-----|-------------|

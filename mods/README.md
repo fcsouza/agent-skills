@@ -1,6 +1,6 @@
 # Claude Code mods
 
-Mods are Claude Code plugins built on function hooks. They run inside Claude Code and can guard tool calls or draw above the prompt. Each folder here is one mod. They need Claude Code 2.1.287 or later.
+Mods are Claude Code plugins built on function hooks, except [typescript-native-lsp](#typescript-native-lsp), which only names a language server. They run inside Claude Code and can guard tool calls or draw above the prompt. Each folder here is one mod. They need Claude Code 2.1.287 or later.
 
 | Mod | What it does |
 | --- | --- |
@@ -36,16 +36,16 @@ It takes the place of the official `typescript-lsp`, which starts `typescript-la
 | --- | --- | --- |
 | Memory | 2,023 MB | 626 MB |
 | First answer | 1.1 s | 0.55 s |
-| Callers of a method | 16.7 s | 0.01 s |
+| Callers of a method | 6 to 17 s | 0.01 s |
 
-One run each, on an M-series Mac, with TypeScript 7.1.2.
+Two runs each, on an M-series Mac, with TypeScript 7.1.2. Memory was within 7% between them.
 
-1. Install TypeScript 7 or later so that `tsc --version` answers it in any folder: `bun add -g typescript`. An older `tsc` has no `--lsp`. The project may stay on TypeScript 5 or 6.
+1. Install TypeScript 7 or later so that `tsc --version` answers it in any folder: `bun add -g typescript`. An older `tsc` has no `--lsp` and exits, so no server starts: `which -a tsc` shows which one comes first. The project may stay on TypeScript 5 or 6 if its `tsconfig.json` uses no option that 7 removed. With `baseUrl`, for example, imports that depend on it do not resolve.
 2. Install this plugin.
 3. Disable the official one: `claude plugin disable typescript-lsp@claude-plugins-official`. With both on, the first one registered handles the files.
 4. Start a new session.
 
-**No type errors after an edit.** Claude Code shows the errors a server sends by itself, and this one only answers when asked (checked on Claude Code 2.1.358). Run your typecheck, such as `bun check` or `tsc --noEmit`.
+**No type errors after an edit.** Claude Code shows the errors a server sends by itself, and for source files this one only answers when asked (checked on Claude Code 2.1.358). Run your typecheck, such as `bun check` or `tsc --noEmit`.
 
 ## Develop
 
