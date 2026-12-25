@@ -68,7 +68,7 @@ Bartle's four types (achievers, explorers, socializers, killers) describe player
 - Read `references/sources.md` when you need the source behind a claim.
 - Copy `templates/gdd-template.md` when you need a short design document.
 - Copy `boilerplate/core-loop.ts` when you need a fixed-timestep system manager for a prototype.
-- Copy `boilerplate/feedback-system.ts` when you need an event bus, reward triggers and streak tracking for a prototype. Tune its numbers from playtests.
+- Copy `boilerplate/feedback-system.ts` when you need an event bus, reward triggers and streak tracking for a prototype. Its `StreakTracker` is for combos inside a session, not for daily streaks. Tune its numbers from playtests.
 
 ## Related skills
 

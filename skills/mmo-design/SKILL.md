@@ -70,10 +70,9 @@ Describe any group system on four axes (Bartle, ch. 5): formal or informal, temp
 
 When a group result depends on members' private habits, every number computed from them leaks them.
 
-- Compute anything on screen from public state and a plain profile, the same for every member. A win chance shown to the group, simulated with each member's real progress, moved from 35% to 5% as one teammate's private count went from 0 to 4.
-- Do not shrink a boss when someone takes a break: that tells everyone. Put a stand-in in the empty place and change nothing on screen.
-- Seat small groups together, because group size is the real protection. In our simulation, each member of a pair always knew whether the other had shown up. With five members, the result proved that all the others stayed away on 2.4% of nights.
-- Do not count on server-run fillers to hide a pair. With three of them, the result still proved the other's absence on a quarter of nights.
+- Compute anything the group sees from public state and a plain profile, the same for every member. A win chance shown to the group, simulated with each member's real progress, moved from 35% to 5% as one teammate's private count went from 0 to 4.
+- Do not shrink a boss when someone takes a break: that tells everyone. Put a stand-in in the empty place and change nothing on screen. A stand-in avoids the announcement, but it does not hide a pair: with three server-run fillers, the result still proved the other's absence on a quarter of nights.
+- Merge groups that are too small into larger ones for the fight, because group size is the real protection. In our simulation, each member of a pair always knew whether the other had shown up. With five members, the result proved that all the others stayed away on 2.4% of nights.
 - Show only the winner of a vote. In a small group, counts tell who voted.
 - Tune a group boss by simulating mixed groups, not one average group. Report the worst case beside the average.
 

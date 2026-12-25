@@ -19,6 +19,11 @@
  *
  * Run with Bun, with `playwright` and its Chromium installed.
  *
+ * It covers only what is inside the window. On a page that scrolls, scroll
+ * inside `screens` and call `shot` again under another name. Mark the main
+ * button with the `data-main-button` attribute, or pass `mainButton`; without
+ * either, that check does nothing.
+ *
  * The DOM checks cannot see inside a canvas. Expose the boxes of what the
  * canvas draws (on `window`, say) and check them in `extra`, a function that
  * runs in the page and returns a list of defect messages.
@@ -71,13 +76,16 @@ const inspect = ({ area, scrollable, maxLines, minFontPx, mainButton }) => {
   for (const img of document.images) {
     if (!visible(img) || !img.naturalWidth) continue;
     const file = img.src.split('/').pop().slice(-40);
+    // clientWidth includes padding, which is not part of the picture.
+    const style = getComputedStyle(img);
+    const width = img.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const height = img.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     const stretched =
-      getComputedStyle(img).objectFit === 'fill' &&
-      Math.abs(img.clientWidth / img.clientHeight - img.naturalWidth / img.naturalHeight) > 0.02;
+      style.objectFit === 'fill' && Math.abs(width / height - img.naturalWidth / img.naturalHeight) > 0.02;
     if (stretched) found.push(`stretched picture: ${file}`);
     const declaredSquare = img.hasAttribute('width') && img.getAttribute('width') === img.getAttribute('height');
-    if (declaredSquare && Math.abs(img.clientWidth - img.clientHeight) > 2) {
-      found.push(`picture declared square is ${img.clientWidth}x${img.clientHeight}: ${file}`);
+    if (declaredSquare && Math.abs(width - height) > 2) {
+      found.push(`picture declared square is ${Math.round(width)}x${Math.round(height)}: ${file}`);
     }
   }
 
@@ -185,7 +193,12 @@ export const checkScreens = async ({
     port,
     hostname: 'localhost',
     async fetch(request) {
-      let path = decodeURIComponent(new URL(request.url).pathname);
+      let path;
+      try {
+        path = decodeURIComponent(new URL(request.url).pathname);
+      } catch {
+        return new Response('', { status: 404 });
+      }
       if (path.includes('..')) return new Response('', { status: 404 });
       if (path.endsWith('/')) path += 'index.html';
       const file = Bun.file(`${dir}${path}`);
@@ -194,7 +207,7 @@ export const checkScreens = async ({
       return new Response('', { status: path === '/favicon.ico' ? 204 : 404 });
     },
   });
-  const browser = await chromium.launch({ channel: 'chromium' });
+  let browser;
   let defects = 0;
   let shots = 0;
   const queue = [...sizes];
@@ -203,12 +216,13 @@ export const checkScreens = async ({
     for (let size = queue.shift(); size; size = queue.shift()) {
       const [width, height] = size;
       const phone = width < 620 ? { deviceScaleFactor: 2, isMobile: true, hasTouch: true } : {};
-      const context = await browser.newContext({ viewport: { width, height }, ...phone });
-      const page = await context.newPage();
-      const errors = [];
-      page.on('pageerror', (error) => errors.push(`page error: ${error.message}`));
-      page.on('response', (r) => r.status() >= 400 && errors.push(`request failed: ${r.url().slice(-40)}`));
+      let context;
       try {
+        context = await browser.newContext({ viewport: { width, height }, ...phone });
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(`page error: ${error.message}`));
+        page.on('response', (r) => r.status() >= 400 && errors.push(`request failed: ${r.url().slice(-40)}`));
         await page.goto(`http://localhost:${server.port}/`);
         await page.waitForSelector(ready, { state: 'attached', timeout: 20_000 });
         await page.evaluate(() => document.fonts.ready.then(() => null));
@@ -221,7 +235,7 @@ export const checkScreens = async ({
             ...errors.splice(0),
           ];
           shots += 1;
-          await page.screenshot({ path: `${out}/${name}-${width}-${screen}.png` });
+          await page.screenshot({ path: `${out}/${name}-${width}x${height}-${screen}.png` });
           if (!found.length) return;
           defects += found.length;
           const more = found.length > 7 ? ` and ${found.length - 7} more` : '';
@@ -231,13 +245,17 @@ export const checkScreens = async ({
         defects += 1;
         console.log(`${width}x${height} STOPPED: ${error.message.slice(0, 160)}`);
       }
-      await context.close();
+      await context?.close();
     }
   };
 
-  await Promise.all([worker(), worker(), worker()]);
-  await browser.close();
-  server.stop(true);
-  console.log(`${name}: ${defects || 'no'} defects in ${shots} screenshots (${sizes.length} widths)`);
+  try {
+    browser = await chromium.launch({ channel: 'chromium' });
+    await Promise.all([worker(), worker(), worker()]);
+  } finally {
+    await browser?.close();
+    server.stop(true);
+  }
+  console.log(`${name}: ${defects || 'no'} defects in ${shots} screenshots (${sizes.length} sizes)`);
   return defects;
 };
