@@ -19,8 +19,9 @@
  *
  * Run with Bun, with `playwright` and its Chromium installed.
  *
- * It covers only what is inside the window. On a page that scrolls, scroll
- * inside `screens` and call `shot` again under another name. Mark the main
+ * The screenshot and the checks for cut boxes and overlaps cover only what is
+ * inside the window. On a page that scrolls, scroll inside `screens` and call
+ * `shot` again under another name. Mark the main
  * button with the `data-main-button` attribute, or pass `mainButton`; without
  * either, that check does nothing.
  *
