@@ -9,3 +9,9 @@
 - Game Accessibility Guidelines, "Full list" - https://gameaccessibilityguidelines.com/full-list/ - supports: every item in templates/accessibility-checklist.md that is not a WCAG item - checked 2026-11-14
 - Blake Crosley, "Design Philosophy: Fumito Ueda" (secondary source) - https://blakecrosley.com/blog/design-philosophy-fumito-ueda - supports: ICO has no health bars, score or map; the player holds R1 to grip the companion's hand - checked 2026-11-14
 - Shigeru Miyamoto interview, A.V. Club (secondary source) - https://www.avclub.com/shigeru-miyamoto-explains-the-making-of-super-mario-bro-1798284041 - supports: World 1-1's blocks, goombas and pipes were placed to guide players through learning - checked 2026-11-14
+
+## Our own measurements
+
+Measured 2026-12-24 on the screens of a browser idle RPG built with this pack. These are screen checks, not a study, and have no public page.
+
+Screens photographed at a phone and a desktop width shipped with stretched pictures at 774 px. The script behind `boilerplate/visual-check.mjs`, run on that shipped version, found 191 defects. A DOM-only run reported nothing while a panel covered the canvas characters at one width.

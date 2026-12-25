@@ -56,6 +56,21 @@ Apply these rules from Hodent's GDC 2016 talk. Each is a rule of thumb from one 
 
 Check each screen against Hodent's seven pillars (adapted from Nielsen's heuristics): signs and feedback, clarity, form follows function, consistency, minimum workload, error prevention and recovery, flexibility and accessibility.
 
+## Check screens at many widths
+
+Do this before you show a screen. A phone and a desktop width are not enough: screens checked at those two still shipped with stretched item pictures at 774 px, the width of a side pane.
+
+1. Use at least nine widths, with short heights among them: 360, 390, 620, 774, 900, 1024, 1280, 1440 and 1920.
+2. Let a script look for defects. `boilerplate/visual-check.mjs` reports the ones that have caught real bugs: a picture whose rendered ratio differs from its natural one, a box cut at the side by the window or a scrolling parent, text over text, a label touching its value, text squeezed into five lines, a button under 44 px, and the main button off screen.
+3. Prove each new check on a broken version first. A check that has never failed proves nothing.
+4. Do not read a clean result as a pass. A DOM check cannot see inside a canvas: it reported no defect while a panel covered every hero and the boss at one width. Expose the positions of what the canvas draws and check them too.
+5. Look at every screenshot yourself.
+
+Two causes to look for first:
+
+- A 1408x768 picture resized to a square is squeezed. Crop or pad it to a square first.
+- An `<img>` with `width` and `height` attributes keeps the attribute height unless CSS sets `height: auto`, even with `aspect-ratio`.
+
 ## Accessibility
 
 Read `templates/accessibility-checklist.md` when you design or test a settings or accessibility screen. Every item in it traces to the Game Accessibility Guidelines or to WCAG 2.2.
@@ -72,6 +87,7 @@ Read `templates/accessibility-checklist.md` when you design or test a settings o
 
 ## Files
 
+- `boilerplate/visual-check.mjs`: copy when you need to check screens at many widths. It serves a folder, takes a screenshot at each width and lists the defects. Needs Bun and `playwright`.
 - `references/sources.md`: read when you need the page behind a claim above.
 
 ## Related skills

@@ -66,6 +66,17 @@ Describe any group system on four axes (Bartle, ch. 5): formal or informal, temp
 - Koster's collected laws put ideal community size at no more than 250, past which you get subcommunities.
 - Give every power in a group a check. Bartle: strike out any mechanism that gives one player unfettered power to make others miserable.
 
+### Private habits in group results
+
+When a group result depends on members' private habits, every number computed from them leaks them.
+
+- Compute anything on screen from public state and a plain profile, the same for every member. A win chance shown to the group, simulated with each member's real progress, moved from 35% to 5% as one teammate's private count went from 0 to 4.
+- Do not shrink a boss when someone takes a break: that tells everyone. Put a stand-in in the empty place and change nothing on screen.
+- Seat small groups together, because group size is the real protection. In our simulation, each member of a pair always knew whether the other had shown up. With five members, the result proved that all the others stayed away on 2.4% of nights.
+- Do not count on server-run fillers to hide a pair. With three of them, the result still proved the other's absence on a quarter of nights.
+- Show only the winner of a vote. In a small group, counts tell who voted.
+- Tune a group boss by simulating mixed groups, not one average group. Report the worst case beside the average.
+
 ### Griefing and anti-social play
 
 1. **Expect it.** Koster: violence is inevitable, so the design question is its form. Killing players rewards more than killing a game's targets, so PvP attracts. Anonymity makes it easier, and Koster names empathy as the way to fight it.

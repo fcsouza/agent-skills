@@ -40,6 +40,8 @@ Read `references/design-procedures.md` when you need the long forms: prototype r
 - Punishment gives rewards their value. Use light, stacked costs (short setback, small loss). Permanent loss of long-earned powers feels unfair.
 - Players misjudge odds. They expect streaks to break, and six losses in a row at the start reads as unfair even when the odds are fair. Compute expected value, then ask what the player will perceive.
 - Never design a penalty for not playing, such as a forced daily streak.
+- Replace a streak that resets with active days in a rolling window, such as the full bonus for five active days in the last seven. With 2% for each day in a row up to seven, a player active Monday to Friday averaged 5.7 of 14 points in our simulation, because Sunday reset it. With the window that player keeps all 14, and each missing day costs one share.
+- Do not count today against the player until the day is over.
 
 ## Onboarding
 

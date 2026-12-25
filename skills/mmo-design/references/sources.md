@@ -20,3 +20,7 @@ All pages opened 2026-11-14. Book claims were checked against the free CC BY-NC-
 - Nick Yee, "Norrathian Scrolls: Guilds" - https://nickyee.com/eqt/guilds.html - supports: 81.8 percent of 1,703 EverQuest respondents were in a guild - checked 2026-11-14
 - Grinding Gear Games, "What Will Happen When the Keepers League Ends" (2026-02-15) - https://www.pathofexile.com/forum/view-thread/3912208 - supports: equipped Grafts, growing wombgifts and Implant currencies deleted, stored Graftblood lost; some mechanics move to core - checked 2026-11-14
 - MMORPG.com, on the delayed Path of Exile 3.26 league - https://www.mmorpg.com/news/path-of-exile-1s-next-league-delayed-after-grinding-gear-games-admits-it-overcommitted-on-path-of-exile-2s-development-2000134007 - supports: league delayed because staff were borrowed for Path of Exile 2; Rogers said he should have resisted - checked 2026-11-14
+
+## Our own measurements
+
+Measured 2026-12-24 by simulation in a browser idle RPG built with this pack. There is no public page. Simulated: nightly group boss fights in groups of two to five, with members who show up or stay away and whose private activity counts set their strength; the win chance shown to the group as one teammate's count changes; how often the result of a night proves that the others stayed away, with and without server-run fillers.
