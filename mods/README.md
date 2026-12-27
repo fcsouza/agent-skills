@@ -26,6 +26,8 @@ In a terminal session:
 
 Swap in any mod name from the table. In the desktop app, click + next to the prompt box, then Plugins, Add marketplace with `fcsouza/agent-skills`, then Add plugin.
 
+To keep only the subagent rows, turn on **Only show subagents** when you install usage-rings, or later in `/config`. The band then appears only while a subagent runs.
+
 usage-rings replaces the usage band of the [skins](https://github.com/hellosverre/claude-skins) mod. If you use skins, run `/skin band off`.
 
 ### typescript-native-lsp

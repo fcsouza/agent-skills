@@ -1,9 +1,17 @@
 {
   "name": "usage-rings",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Context, 5h and 7d usage above the prompt, each ring coloured by level: green, yellow, orange, red.",
   "author": {
     "name": "fcsouza"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "userConfig": {
+    "agents_only": {
+      "type": "boolean",
+      "title": "Only show subagents",
+      "description": "Hide the usage rings and the buttons. The band shows only while a subagent runs.",
+      "default": false
+    }
+  }
 }

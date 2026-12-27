@@ -86,4 +86,35 @@ describe('register', () => {
     expect(drawn).toContain('reading files');
     expect(drawn).toContain('0 tools');
   });
+
+  test('agents_only: empty until a subagent runs, then only its row', { options: { agents_only: true } }, async ($, on) => {
+    const clock = mock.clock(on);
+    let usageReads = 0;
+    on('session.start', ($, e) => ({ cwd: e.cwd }));
+    on('session.usage', () => {
+      usageReads += 1;
+      return { value: usage };
+    });
+    on('agent.spawn', () => ({ model: 'claude-haiku-4-5-20251001', agentId: 'sub-3' }));
+    on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
+      const { Text } = $.ui.resolve(e);
+      return <Text>below</Text>;
+    });
+    const draw = async () =>
+      JSON.stringify(await $.ui.render({ component: 'AbovePrompt', requestId: 'above-prompt', surface: 'terminal', props: {} as never }));
+    await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' });
+    await clock.settle();
+    const idle = await draw();
+    await $.agent.spawn({ tool_use_id: 't3', prompt: 'p', description: 'Lone subagent', subagentType: 'Explore', parentModel: 'claude-opus-5-5' } as never);
+    await clock.settle();
+    const busy = await draw();
+    expect(idle).toContain('below');
+    expect(idle).not.toContain('Compact');
+    expect(idle).not.toContain('%');
+    expect(busy).toContain('Lone subagent');
+    expect(busy).toContain('below');
+    expect(busy).not.toContain('Compact');
+    expect(busy).not.toContain('context');
+    expect(usageReads).toBe(0);
+  });
 });
