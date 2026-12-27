@@ -26,7 +26,7 @@ def body(record, zone):
 
 
 def current(zone):
-    run = subprocess.run(["cf", "dns", "records", "list", "-q", "-z", zone], capture_output=True, text=True)
+    run = subprocess.run(["cf", "dns", "records", "list", "-q", "-z", zone, "--per-page", "5000"], capture_output=True, text=True)
     if run.returncode:
         sys.exit(f"could not read the zone: {run.stderr.strip()[:300]}")
     rows = json.loads(run.stdout)

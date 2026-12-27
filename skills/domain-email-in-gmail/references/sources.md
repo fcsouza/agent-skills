@@ -9,6 +9,8 @@ Each line names the page read and the claim it supports. "Observed" claims in SK
 - Cloudflare, "Route emails" - https://developers.cloudflare.com/email-service/get-started/route-emails/ - supports: error 2008 when the domain has another provider's MX; Email Routing adds MX and an SPF TXT to the root - checked 2026-12-27
 - Cloudflare, "Destination addresses" - https://developers.cloudflare.com/email-service/configuration/destination-addresses/ - supports: verification by e-mail before a rule can point to the address; addresses belong to the account and serve all its domains - checked 2026-12-27
 - Cloudflare, "Email routing rules" - https://developers.cloudflare.com/email-service/configuration/email-routing-addresses/ - supports: 400 for an unverified destination; only the first of two rules with the same pattern runs - checked 2026-12-27
+- Cloudflare, "Troubleshooting" (Email Service) - https://developers.cloudflare.com/email-service/reference/troubleshooting/ - supports: multiple SPF records on one name invalidate SPF - checked 2026-12-27
+- Cloudflare API, "List DNS records" - https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/list/ - supports: 100 records a page by default, so ask for more - checked 2026-12-27
 
 ## Resend
 

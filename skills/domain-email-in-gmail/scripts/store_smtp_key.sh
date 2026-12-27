@@ -10,7 +10,7 @@ if command -v security >/dev/null; then
   load="security find-generic-password -s $service -w | tr -d '\\n' | pbcopy"
 elif command -v secret-tool >/dev/null; then
   store() { printf %s "$1" | secret-tool store --label="$service" service "$service"; }
-  if [[ -n ${WAYLAND_DISPLAY:-} ]]; then copy="wl-copy"; else copy="xclip -selection clipboard"; fi
+  if [[ -n ${WAYLAND_DISPLAY:-} ]]; then copy="wl-copy >/dev/null 2>&1"; else copy="xclip -selection clipboard >/dev/null 2>&1"; fi
   load="secret-tool lookup service $service | $copy"
 else
   echo "no keychain found: need macOS security or secret-tool" >&2; exit 1
@@ -25,5 +25,5 @@ if ! store "$token"; then
   echo "could not store the key. Delete it: resend api-keys delete $id --yes" >&2; exit 1
 fi
 echo "key $id stored as $service"
-bash -c "$load" && echo "copied"
+if bash -o pipefail -c "$load"; then echo "copied"; else echo "stored, but not copied: is the clipboard tool installed?" >&2; fi
 echo "to copy it again: $load"

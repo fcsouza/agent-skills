@@ -48,16 +48,23 @@ You need the domain's DNS on Cloudflare, the `cf` and `resend` CLIs signed in, a
 
 ```bash
 dig +short MX $Z; dig +short TXT $Z
-cf dns records list -q -z $Z > dns-before.json
+cf dns records list -q -z $Z --per-page 5000 > dns-before.json
 ```
 
 An MX that is not Cloudflare's means somebody receives mail there now. Stop and ask. Cloudflare refuses to onboard such a domain (error 2008), and removing the old MX to get past it cuts that mail off.
 
+A TXT on the root that starts with `v=spf1` means something already sends as this domain. Stop here too. Step 2 adds Cloudflare's SPF to the root, and two SPF records on one name invalidate both. Agree with the person on one merged record that keeps their entries and adds `include:_spf.mx.cloudflare.net`, and check with `dig` after step 2 that only one exists.
+
 ### 2. Receive
 
 ```bash
-cf email-routing addresses create -q -z $Z --email "$INBOX"   # skip if already verified
-cf email-routing addresses list -q
+cf email-routing addresses list -q                            # already verified? skip the next line
+cf email-routing addresses create -q -z $Z --email "$INBOX"
+```
+
+Wait until the person has clicked the link and the list shows the address as verified. Then:
+
+```bash
 cf email-routing enable -q -z $Z
 cf email-routing rules create -q -z $Z --name "$ADDR" \
   --matchers '[{"type":"literal","field":"to","value":"you@example.com"}]' \
@@ -68,7 +75,7 @@ cf email-routing rules create -q -z $Z --name "$ADDR" \
 - Observed: for the root domain, `enable` fails with `--name $Z` and works without it. `--name` is for a subdomain.
 - Two rules with the same address: only the first one runs.
 
-**Wait before the first test.** A new rule takes a while to reach the mail servers. A test sent too early bounces, and Resend then suppresses that address for the whole team. Ask the server first:
+**Wait before the first test.** Observed: a new rule took a few minutes to reach the mail servers. A test sent too early bounces, and Resend then suppresses that address for the whole team. Ask the server first:
 
 ```bash
 python3 scripts/rcpt_check.py you@example.com   # exit 0 when the address is accepted
@@ -84,14 +91,17 @@ python3 scripts/add_resend_dns.py $Z resend-domain.json --dry-run
 python3 scripts/add_resend_dns.py $Z resend-domain.json
 resend domains verify <domain-id> -q
 resend domains get <domain-id> -q        # repeat until "verified"
-cf dns records list -q -z $Z > dns-after.json
 ```
 
-Resend's records live on their own names (`resend._domainkey`, `send`), so they do not touch the MX and SPF that Email Routing put on the root. Compare the two DNS files: nothing may have disappeared. Leave Resend's own receiving off, because it wants the MX that Cloudflare now holds.
+Resend's records live on their own names (`resend._domainkey`, `send`), so they do not touch the MX and SPF that Email Routing put on the root. Leave Resend's own receiving off, because it wants the MX that Cloudflare now holds.
 
 Resend recommends a subdomain for bulk and product mail, to protect the root's reputation. This skill's rule: use the root only for mail a person writes, and keep the product's mail on something like `mail.example.com`.
 
-Add a DMARC record if there is none: `_dmarc` TXT `v=DMARC1; p=none;`.
+Add a DMARC record if there is none: `_dmarc` TXT `v=DMARC1; p=none;`. Then save the result and compare it with the first file. Nothing may have disappeared:
+
+```bash
+cf dns records list -q -z $Z --per-page 5000 > dns-after.json
+```
 
 ### 4. The key
 
@@ -117,14 +127,14 @@ On a computer: Settings → See all settings → Accounts and Import → Send ma
 | 2 | Username | `resend`, the word itself |
 | 2 | Password | the key, pasted by the person |
 
-Tell them to fill every other field first and paste the key last.
+Tell them to fill every other field first and paste the key last. When Gmail accepts it, clear the clipboard (`pbcopy </dev/null`), because clipboard history and syncing between devices can keep a copy.
 
-Gmail then mails a confirmation to `you@example.com`, which arrives in the same inbox through step 2. The first long link confirms; the one near the end cancels. Check the sender is Google before you click.
+Gmail then mails a confirmation to `you@example.com`, which arrives in the same inbox through step 2. Observed: the first long link confirms and the one near the end cancels. Check the sender is Google before you click.
 
-Settings that people miss:
+Settings that people miss (observed):
 
 - **Reply from the same address the message was sent to**, in the same section. Without it Gmail answers from the personal address.
-- Changing the display name later asks for the key again (observed).
+- Changing the display name later asks for the key again.
 
 ### 6. Signature
 
@@ -132,11 +142,11 @@ Settings → General → Signature. Start from `templates/signature.html`: a tab
 
 - Under "Signature defaults" pick `you@example.com` first, then choose the signature for new messages and for replies. The personal address stays without one.
 - Tick "Insert signature before quoted text in replies and remove the "--" line". Otherwise it hides below the quoted text.
-- Gmail's page refuses HTML inserted by script (Trusted Types). Copy it as rich text and paste:
+- Observed: Gmail's page refuses HTML inserted by script (Trusted Types). Copy it as rich text and paste:
 
 ```bash
 osascript -e "set the clipboard to «data HTML$(xxd -p templates/signature.html | tr -d '\n')»"   # macOS
-xclip -selection clipboard -t text/html -i templates/signature.html                                # Linux, X11
+xclip -selection clipboard -t text/html -i templates/signature.html >/dev/null 2>&1               # Linux, X11
 ```
 
 - The image needs a public HTTPS URL. Use a PNG or JPG, not SVG.
@@ -167,7 +177,12 @@ Observed: in the received copy the personal address appears only where it is the
 
 ## Undo
 
-Delete the address in Gmail, delete the key (`resend api-keys delete <id> --yes`), delete the routing rule, then remove only the records that are in `dns-after.json` and not in `dns-before.json`. To rotate the key, create the new one, edit the address in Gmail, test, and only then delete the old one.
+1. Delete the address in Gmail, then the key: `resend api-keys delete <id> --yes`.
+2. Delete the routing rule. Run `cf email-routing disable -z $Z` only if this setup turned routing on and no other rule uses it: it is what unlocks and removes Cloudflare's MX and SPF.
+3. Remove Resend's records and, if you added it, DMARC: only what is in `dns-after.json` and not in `dns-before.json`.
+4. `resend domains delete <domain-id> --yes`, which frees the slot on the plan. Not if the product also sends from this domain.
+
+To rotate the key, create the new one, edit the address in Gmail, test, and only then delete the old one.
 
 ## Pitfalls
 
@@ -175,7 +190,7 @@ Delete the address in Gmail, delete the key (`resend api-keys delete <id> --yes`
 - Do not send the first test right after creating the rule.
 - Do not create a full-access key for this. It can read and delete everything in the account.
 - Do not put the key in a file, a commit, a chat or a command's output.
-- Do not merge two SPF records on the root by hand: Resend's SPF belongs on `send`, not on the root.
+- Do not leave two SPF records on the root, and do not put Resend's there: it belongs on `send`.
 - Do not use this for newsletters or cold mail in bulk.
 
 ## Files
