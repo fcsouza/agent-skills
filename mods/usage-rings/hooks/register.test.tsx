@@ -1,5 +1,7 @@
 import { describe, expect, mock, test, tier } from 'claude-code/testing';
 
+import { LINGER_MS } from './agents';
+
 tier('user');
 
 const usage = { startedAt: 0, context: { window: 200_000, percent: 40 }, rateLimits: [] };
@@ -96,6 +98,7 @@ describe('register', () => {
       return { value: usage };
     });
     on('agent.spawn', () => ({ model: 'claude-haiku-4-5-20251001', agentId: 'sub-3' }));
+    on('turn.complete', () => ({ text: 'ok' }) as never);
     on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
       const { Text } = $.ui.resolve(e);
       return <Text>below</Text>;
@@ -108,6 +111,10 @@ describe('register', () => {
     await $.agent.spawn({ tool_use_id: 't3', prompt: 'p', description: 'Lone subagent', subagentType: 'Explore', parentModel: 'claude-opus-5-5' } as never);
     await clock.settle();
     const busy = await draw();
+    await $.turn.complete({ reason: 'answer', answer: 'ok', agentId: 'sub-3' } as never);
+    clock.advance(LINGER_MS + 100);
+    await clock.settle();
+    const after = await draw();
     expect(idle).toContain('below');
     expect(idle).not.toContain('Compact');
     expect(idle).not.toContain('%');
@@ -115,6 +122,8 @@ describe('register', () => {
     expect(busy).toContain('below');
     expect(busy).not.toContain('Compact');
     expect(busy).not.toContain('context');
+    expect(after).not.toContain('Lone subagent');
+    expect(after).toContain('below');
     expect(usageReads).toBe(0);
   });
 });

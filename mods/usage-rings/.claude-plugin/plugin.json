@@ -10,7 +10,7 @@
     "agents_only": {
       "type": "boolean",
       "title": "Only show subagents",
-      "description": "Hide the usage rings and the buttons. The band shows only while a subagent runs.",
+      "description": "Hide the usage rings and the buttons. The band shows only while a subagent runs, and a few seconds after.",
       "default": false
     }
   }
