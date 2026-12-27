@@ -100,7 +100,7 @@ test('refuses --no-verify and lets a plain commit through', async ($, on) => {
 
 ## Worked example
 
-The repository that ships this skill also ships `bun-only`, a mod that encodes a correction as a hook: https://github.com/fcsouza/agent-skills/tree/main/mods/bun-only. It rewrites `npm`, `npx`, `yarn` and `pnpm` calls to `bun` and `bunx`, and sends direct Biome calls to the project scripts. It rewrites rather than refuses, so the agent's step still runs.
+The repository that ships this skill also ships `bun-only`, a mod that encodes a correction as a hook: https://github.com/fcsouza/agent-skills/tree/main/mods/bun-only. It rewrites `npm`, `npx`, `yarn` and `pnpm` calls to `bun` and `bunx`, and sends `bunx biome` calls to the project scripts. It rewrites rather than refuses, so the agent's step still runs.
 
 ## Proving a hook
 
