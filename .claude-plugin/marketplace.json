@@ -119,7 +119,7 @@
       "name": "fstack",
       "source": "./skills",
       "description": "Four skills for trusting an agent's work: corrections encoded as checks, runtime verification with a feature map, formal verification with TLA+ or generated inputs, and Bombadil UI fuzzing.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "keywords": [
         "verification",
         "lint",
@@ -135,28 +135,6 @@
         "./formal-verification",
         "./runtime-verification"
       ]
-    },
-    {
-      "name": "commit-guard",
-      "source": "./mods/commit-guard",
-      "description": "Blocks commits that carry absolute paths from this machine, git add -A / git add ., and pushes straight to main or master.",
-      "version": "0.2.0",
-      "keywords": [
-        "claude-code-mod",
-        "mod"
-      ],
-      "category": "productivity"
-    },
-    {
-      "name": "prod-guard",
-      "source": "./mods/prod-guard",
-      "description": "Holds every write call to the Dokploy MCP server (deploy, save, update, delete, stop...) until you press Proceed. Reads pass through.",
-      "version": "0.1.0",
-      "keywords": [
-        "claude-code-mod",
-        "mod"
-      ],
-      "category": "productivity"
     },
     {
       "name": "bun-only",
@@ -206,17 +184,6 @@
       "name": "pino-guard",
       "source": "./mods/pino-guard",
       "description": "Blocks edits that add a pino transport (pino.transport() or a transport target) without a development-only guard: under bun build its worker thread cannot load inlined modules and every log stream dies silently.",
-      "version": "0.1.0",
-      "keywords": [
-        "claude-code-mod",
-        "mod"
-      ],
-      "category": "productivity"
-    },
-    {
-      "name": "sql-guard",
-      "source": "./mods/sql-guard",
-      "description": "Holds psql commands that write (INSERT, UPDATE, DELETE, DROP, TRUNCATE, ALTER...) or run a SQL file, and drizzle-kit push/migrate, until you press Proceed, unless the database is local.",
       "version": "0.1.0",
       "keywords": [
         "claude-code-mod",

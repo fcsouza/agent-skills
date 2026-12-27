@@ -103,7 +103,6 @@ test('refuses --no-verify and lets a plain commit through', async ($, on) => {
 The repository that ships this skill also ships mods that encode corrections as hooks, at https://github.com/fcsouza/agent-skills/tree/main/mods. Read them as worked examples:
 
 - `bun-only` rewrites `npm`, `npx`, `yarn` and `pnpm` calls to `bun` and `bunx`, and sends direct Biome calls to the project scripts. It rewrites rather than refuses, so the agent's step still runs.
-- `commit-guard` blocks a commit whose staged diff holds a home-folder path or stages a `.env` file, blocks `git add -A`, and blocks pushes to `main`.
 - `pino-guard` blocks an edit that adds a pino transport without a development-only guard. This one guards a code pattern, so by the rule above a lint would also fit; the hook answers during the edit.
 
 ## Proving a hook
