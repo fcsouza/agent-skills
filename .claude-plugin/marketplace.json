@@ -76,8 +76,8 @@
     {
       "name": "standalone-skills",
       "source": "./skills",
-      "description": "Standalone skills: Asaas payments, Claude Agent SDK, database tuning, Foundry VTT, the Judge PR review, Meta Ads through the MCP, Nano Banana 3 images, Nuvemshop apps, OpenClaw and Motion for React.",
-      "version": "1.4.1",
+      "description": "Standalone skills: Asaas payments, Claude Agent SDK, database tuning, a domain e-mail inside Gmail, Foundry VTT, the Judge PR review, Meta Ads through the MCP, Nano Banana 3 images, Nuvemshop apps, OpenClaw and Motion for React.",
+      "version": "1.5.0",
       "keywords": [
         "asaas",
         "pix",
@@ -94,13 +94,18 @@
         "react",
         "animations",
         "meta-ads",
-        "facebook-ads"
+        "facebook-ads",
+        "email",
+        "gmail",
+        "resend",
+        "cloudflare"
       ],
       "category": "development",
       "skills": [
         "./asaas",
         "./claude-agent-sdk",
         "./database-performance-tuning",
+        "./domain-email-in-gmail",
         "./foundry-vtt-dev",
         "./judge",
         "./meta-ads",
