@@ -84,7 +84,10 @@ async function refresh($: EngineInterface): Promise<void> {
   $.ui.invalidate('ui.render');
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  // Subagent rows only: no usage is read, and the band is empty while no subagent runs.
+  const agentsOnly = options.agents_only === true;
+
   on('session.start', async ($, e, next) => {
     const started = await next(e);
     await $.tool
@@ -107,6 +110,7 @@ export const register: Register = on => {
         isDeferred: false,
       })
       .catch(() => undefined);
+    if (agentsOnly) return started;
     await refresh($).catch(() => undefined);
     timer?.cancel();
     timer = $.clock.every(REFRESH_MS, () => {
@@ -124,7 +128,7 @@ export const register: Register = on => {
       // Redraw once the row's linger time is over, so it leaves the band.
       $.clock.after(LINGER_MS + 50, () => $.ui.invalidate('ui.render'));
     }
-    await refresh($).catch(() => undefined);
+    if (!agentsOnly) await refresh($).catch(() => undefined);
     return done;
   });
 
@@ -173,9 +177,12 @@ export const register: Register = on => {
       return below;
     }
     const { Box, Button, Text } = $.ui.resolve(e);
-    const canAct = !e.props.isWorking && running === null;
+    const canAct = !agentsOnly && !e.props.isWorking && running === null;
     const now = await $.clock.now();
     const shown = visible(agents, now);
+    if (agentsOnly && shown.length === 0) {
+      return below;
+    }
     // Narrow: no reset countdowns, buttons on their own line, shorter agent rows.
     const narrow = isNarrow(e.viewport?.columns);
     const buttons = canAct ? (
@@ -186,21 +193,23 @@ export const register: Register = on => {
     ) : null;
     return (
       <Box flexDirection="column">
-        <Box gap={narrow ? 2 : 3} justifyContent="center" flexWrap="wrap">
-          {meters.map(meter => (
-            <Box gap={1}>
-              <Text color={colorOf(meter.percent)}>{ringOf(meter.percent)}</Text>
-              <Text bold color={colorOf(meter.percent)}>
-                {meter.percent}%
-              </Text>
-              <Text dimColor>
-                {meter.label}
-                {meter.resets === undefined || narrow ? '' : ` · ${meter.resets}`}
-              </Text>
-            </Box>
-          ))}
-          {narrow ? null : buttons}
-        </Box>
+        {agentsOnly ? null : (
+          <Box gap={narrow ? 2 : 3} justifyContent="center" flexWrap="wrap">
+            {meters.map(meter => (
+              <Box gap={1}>
+                <Text color={colorOf(meter.percent)}>{ringOf(meter.percent)}</Text>
+                <Text bold color={colorOf(meter.percent)}>
+                  {meter.percent}%
+                </Text>
+                <Text dimColor>
+                  {meter.label}
+                  {meter.resets === undefined || narrow ? '' : ` · ${meter.resets}`}
+                </Text>
+              </Box>
+            ))}
+            {narrow ? null : buttons}
+          </Box>
+        )}
         {narrow && buttons !== null ? <Box justifyContent="center">{buttons}</Box> : null}
         {shown.slice(-MAX_ROWS).map(run => (
           <Box gap={1}>
