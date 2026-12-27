@@ -98,12 +98,9 @@ test('refuses --no-verify and lets a plain commit through', async ($, on) => {
 });
 ```
 
-## Worked examples
+## Worked example
 
-The repository that ships this skill also ships mods that encode corrections as hooks, at https://github.com/fcsouza/agent-skills/tree/main/mods. Read them as worked examples:
-
-- `bun-only` rewrites `npm`, `npx`, `yarn` and `pnpm` calls to `bun` and `bunx`, and sends direct Biome calls to the project scripts. It rewrites rather than refuses, so the agent's step still runs.
-- `pino-guard` blocks an edit that adds a pino transport without a development-only guard. This one guards a code pattern, so by the rule above a lint would also fit; the hook answers during the edit.
+The repository that ships this skill also ships `bun-only`, a mod that encodes a correction as a hook: https://github.com/fcsouza/agent-skills/tree/main/mods/bun-only. It rewrites `npm`, `npx`, `yarn` and `pnpm` calls to `bun` and `bunx`, and sends `bunx biome` calls to the project scripts. It rewrites rather than refuses, so the agent's step still runs.
 
 ## Proving a hook
 

@@ -119,7 +119,7 @@
       "name": "fstack",
       "source": "./skills",
       "description": "Four skills for trusting an agent's work: corrections encoded as checks, runtime verification with a feature map, formal verification with TLA+ or generated inputs, and Bombadil UI fuzzing.",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "keywords": [
         "verification",
         "lint",
@@ -174,17 +174,6 @@
       "source": "./mods/usage-rings",
       "description": "Context, 5h and 7d usage above the prompt, each ring coloured by level: green, yellow, orange, red.",
       "version": "0.6.0",
-      "keywords": [
-        "claude-code-mod",
-        "mod"
-      ],
-      "category": "productivity"
-    },
-    {
-      "name": "pino-guard",
-      "source": "./mods/pino-guard",
-      "description": "Blocks edits that add a pino transport (pino.transport() or a transport target) without a development-only guard: under bun build its worker thread cannot load inlined modules and every log stream dies silently.",
-      "version": "0.1.0",
       "keywords": [
         "claude-code-mod",
         "mod"
