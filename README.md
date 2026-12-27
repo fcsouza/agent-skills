@@ -25,7 +25,6 @@ Mods are plugins built on function hooks: they run inside Claude Code, guard too
 | [worktrees](mods/worktrees/) | Shows git worktrees, their changes, and the count |
 | [usage-rings](mods/usage-rings/) | Context and plan usage, coloured by level |
 | [pr-status](mods/pr-status/) | The current branch's PR: CI checks and review |
-| [pino-guard](mods/pino-guard/) | Blocks pino transports that break bundled logging |
 | [typescript-native-lsp](mods/typescript-native-lsp/) | TypeScript code navigation through the native server of TypeScript 7 |
 
 ## Available Skills
