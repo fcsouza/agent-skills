@@ -178,7 +178,7 @@ Observed: in the received copy the personal address appears only where it is the
 ## Undo
 
 1. Delete the address in Gmail, then the key: `resend api-keys delete <id> --yes`.
-2. Delete the routing rule. Run `cf email-routing disable -z $Z` only if this setup turned routing on and no other rule uses it: it is what unlocks and removes Cloudflare's MX and SPF.
+2. Delete the routing rule. Run `cf email-routing disable -z $Z` only if this setup turned routing on and no other rule uses it: it is what unlocks and removes Cloudflare's MX and SPF. If you merged SPF in step 1, run `dig +short TXT $Z` afterwards and put the old record back from `dns-before.json` if it is gone.
 3. Remove Resend's records and, if you added it, DMARC: only what is in `dns-after.json` and not in `dns-before.json`.
 4. `resend domains delete <domain-id> --yes`, which frees the slot on the plan. Not if the product also sends from this domain.
 
