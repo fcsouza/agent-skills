@@ -54,8 +54,18 @@ export interface PlayerInput {
 // `id` is unique per connection, so a reconnect gets a new one.
 export interface PlayerSocket {
 	readonly id: string;
-	send(data: string): unknown;
+	send(data: string): number;
+	close(code?: number, reason?: string): void;
 }
+
+// Bun drops a message once a socket is past `backpressureLimit`, and `send`
+// returns 0. The next delta would build on a state the client never got, so
+// close: the client rejoins and `room_joined` carries the full state. -1 means
+// queued behind a backlog, and it still arrives. 0 also comes from a socket
+// that is already closed, where closing again does nothing.
+export const sendOrClose = (socket: PlayerSocket, data: string) => {
+	if (socket.send(data) === 0) socket.close(1013, "resync");
+};
 
 export interface Room {
 	id: string;
@@ -291,7 +301,7 @@ export class RoomManager {
 
 		const serialized = JSON.stringify(message);
 		for (const ws of room.players.values()) {
-			ws.send(serialized);
+			sendOrClose(ws, serialized);
 		}
 	}
 
@@ -301,7 +311,7 @@ export class RoomManager {
 
 		const ws = room.players.get(playerId);
 		if (ws) {
-			ws.send(JSON.stringify(message));
+			sendOrClose(ws, JSON.stringify(message));
 		}
 	}
 

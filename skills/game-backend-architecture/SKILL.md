@@ -58,7 +58,7 @@ Send the reason with a rejection; the client needs it to show the player why.
 
 - The elapsed time fed into one pass is capped at 250 ms. Without a cap, a slow tick makes the next pass run more steps, which makes it slower still: the spiral of death. With the cap, a long stall slows the game down instead of freezing it.
 - `setSpeed()` scales elapsed time, for fast-forward or slow motion. `dt` stays fixed.
-- After each tick the room diffs its state against the previous tick and broadcasts only the changed top-level keys as `state_update`. Removed keys arrive as `null`. Diffing against the previous tick is safe because WebSocket runs on TCP and delivers every message in order; over an unreliable transport, encode against the client's acknowledged snapshot instead (`game-state-sync`, step 3). Send the full state again when a client reconnects (`room_joined` carries it).
+- After each tick the room diffs its state against the previous tick and broadcasts only the changed top-level keys as `state_update`. Removed keys arrive as `null`. Diffing against the previous tick works because TCP delivers in order what it is given, but Bun does not give it everything: past `backpressureLimit` it drops the message and `send()` returns `0`, and the connection stays open unless `closeOnBackpressureLimit` is set. So check every result. On `0` the client has lost its baseline: the boilerplate closes the socket, the client rejoins and `room_joined` carries the full state. `-1` means queued behind a backlog; it still arrives. Over an unreliable transport, encode against the client's acknowledged snapshot instead (`game-state-sync`, step 3).
 - A throw in a room's tick or in `processAction` stops that room's loop, is logged, and closes that room. Other rooms keep running.
 
 ## Player input
@@ -110,6 +110,7 @@ The client sends `ping`; the server answers `pong` with its time. For clock sync
 - One global game state instead of rooms.
 - Awaiting a database write inside a tick. Persist on room close or every N ticks, outside the tick callback.
 - Running every queued action in one tick. A client that sends faster then acts faster.
+- Ignoring what `send()` returns. A dropped delta leaves that client wrong until something resends the state.
 - Broadcasting full state every tick. Send deltas; filter by what each player can see when the state is large.
 - No cap on elapsed time per pass (spiral of death).
 - Game systems that import WebSocket types and send messages. Systems change state and emit events; the room turns them into messages.

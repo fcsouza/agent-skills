@@ -66,7 +66,7 @@ Send each client the new state as a delta (step 3), with the sequence number of 
 
 Over an unreliable transport such as UDP, encode each client's delta against the last snapshot that client acknowledged, not against the previous tick. A client that lost the previous packet cannot apply a delta built on it. Keep a per-client acknowledged tick and a history of sent snapshots (`RollbackBuffer`). Send a full snapshot on join and after sustained packet loss.
 
-Over WebSocket, deltas against the previous tick are safe: WebSocket runs on TCP, which delivers every message in order, so the client always holds the previous state. This is what `game-backend-architecture` does. Resend a full snapshot when a client reconnects.
+Over WebSocket, deltas against the previous tick are safe as long as every send is accepted: TCP delivers in order what it is given. A server can still drop a message before TCP sees it. Bun does past `backpressureLimit`, and `send()` returns `0`. Check the result: on `0`, send a full snapshot once the socket drains, or close it so the client rejoins. `game-backend-architecture` closes it. Resend a full snapshot when a client reconnects.
 
 ```typescript
 import { encodeDelta, decodeDelta } from './delta-encoder';
