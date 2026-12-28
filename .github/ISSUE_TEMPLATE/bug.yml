@@ -1,0 +1,39 @@
+name: A skill or mod went wrong
+description: The agent read the wrong skill, got a fact wrong, or a script or mod failed.
+labels: [bug]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Which skill or mod?
+      placeholder: game-feel
+    validations:
+      required: true
+  - type: textarea
+    id: asked
+    attributes:
+      label: What did you ask, or run?
+      description: The words you gave the agent, or the command. Leave out keys and private data.
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What happened?
+      description: Paste the wrong answer or the error.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+      description: If a fact is wrong, a link to the page that says so helps most.
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Which agent and version?
+      placeholder: Claude Code 2.1, OpenClaw, Codex
+    validations:
+      required: true

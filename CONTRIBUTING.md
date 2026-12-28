@@ -1,6 +1,6 @@
 # Contributing
 
-Open an issue before you change the tools or add a skill, so we can agree on the need. Send small fixes straight as a pull request.
+[Open an issue](https://github.com/fcsouza/agent-skills/issues/new/choose) before you change the tools or add a skill, so we can agree on the need. Send small fixes straight as a pull request.
 
 ## How a skill is laid out
 

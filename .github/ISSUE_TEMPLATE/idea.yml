@@ -1,0 +1,32 @@
+name: An idea for a skill, a mod or the tools
+description: Ask here before you write it, so we can agree on the need.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong without it?
+      description: A real case, from your own work. "It would be nice" is not enough to add something we must keep up to date.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you add or change?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: Which existing skill comes closest, and where does it fall short?
+    validations:
+      required: true
+  - type: dropdown
+    id: write
+    attributes:
+      label: Do you want to write it?
+      options:
+        - 'Yes, once we agree'
+        - 'No, only the idea'
+    validations:
+      required: true
