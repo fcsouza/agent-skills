@@ -11,7 +11,8 @@
  *   layer so a tap shorter than a tick is not lost.
  * - `collide` owns the level. It receives the proposed state and returns the
  *   resolved one, with `grounded` set. It must not report ground while the
- *   body moves up.
+ *   body moves up. A spring sets `vy` and `rising: false`, or a released
+ *   button cuts its push.
  *
  * The defaults in `EXAMPLE_CONFIG` are starting values to tune by playtest.
  */
@@ -67,6 +68,8 @@ export interface MotionState {
 	bufferLeft: number;
 	/** True from take-off until landing. A walk off a ledge does not set it. */
 	jumping: boolean;
+	/** True from take-off until the body stops rising. Only then can a release cut the jump. */
+	rising: boolean;
 }
 
 export interface MotionInput {
@@ -132,7 +135,7 @@ export function createTuning(config: MotionConfig): MotionTuning {
 }
 
 export function initialMotionState(x = 0, y = 0): MotionState {
-	return { x, y, vx: 0, vy: 0, grounded: true, coyoteLeft: 0, bufferLeft: 0, jumping: false };
+	return { x, y, vx: 0, vy: 0, grounded: true, coyoteLeft: 0, bufferLeft: 0, jumping: false, rising: false };
 }
 
 function approach(value: number, target: number, maxDelta: number): number {
@@ -168,12 +171,14 @@ export function stepMotion(
 	let coyoteLeft = grounded ? t.coyoteTicks : state.coyoteLeft;
 	let bufferLeft = input.jumpPressed ? t.bufferTicks + 1 : state.bufferLeft;
 	let jumping = !grounded && state.jumping;
+	let rising = !grounded && state.rising;
 	let vy = grounded ? Math.max(0, state.vy) : state.vy;
 	let onGround = grounded;
 
 	if (bufferLeft > 0 && (grounded || coyoteLeft > 0)) {
 		vy = t.jumpVelocity;
 		jumping = true;
+		rising = true;
 		onGround = false;
 		coyoteLeft = 0;
 		bufferLeft = 0;
@@ -183,7 +188,7 @@ export function stepMotion(
 	}
 
 	// Jump cut: letting go while rising lowers the launch to the tap height.
-	if (jumping && !input.jumpHeld) vy = Math.min(vy, t.cutVelocity);
+	if (rising && !input.jumpHeld) vy = Math.min(vy, t.cutVelocity);
 
 	const vyBefore = vy;
 	if (!onGround) {
@@ -198,6 +203,9 @@ export function stepMotion(
 		else vy = vy < -limit ? Math.min(vy + t.gravity * t.dt, -limit) : -limit;
 	}
 
+	// A spring that pushes the body up later is not part of this jump.
+	if (vy <= 0) rising = false;
+
 	const vx = runSpeed(state.vx, input.moveX, onGround, t);
 	return collide(state, {
 		x: state.x + vx * t.dt,
@@ -209,5 +217,6 @@ export function stepMotion(
 		coyoteLeft,
 		bufferLeft,
 		jumping,
+		rising,
 	});
 }

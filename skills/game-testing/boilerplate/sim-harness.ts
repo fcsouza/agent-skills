@@ -118,8 +118,9 @@ export function runSim<S, I>(options: SimOptions<S, I>): SimResult<I> {
 	for (let tick = 1; tick <= ticks && !failure; tick++) {
 		const input =
 			typeof inputs === 'function' ? inputs(inputRng, tick, state) : (inputs[tick - 1] as I);
-		// The step gets the copy: if it mutates its input, neither log changes.
-		inputLog.push(input);
+		// Two copies: the input may point into the state or be reused by the
+		// generator, and the step may mutate what it gets.
+		inputLog.push(structuredClone(input));
 		const stepInput = structuredClone(input);
 		const prev = structuredClone(state);
 		let current = 'step';

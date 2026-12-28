@@ -255,10 +255,10 @@ Check: the border follows the stones' shapes, not a soft gradient.
 ```glsl
 // a, b: rgb color, a = height 0..1. m: mask 0..1, more b as it rises. depth: border softness, 0.1 to 0.3.
 vec3 heightBlend(vec4 a, vec4 b, float m, float depth) {
-  float ha = a.a + (1.0 - m), hb = b.a + m;
+  // The extra depth keeps the ends pure: m = 0 is only a, m = 1 is only b.
+  float ha = a.a + (1.0 - m) * (1.0 + depth), hb = b.a + m * (1.0 + depth);
   float cut = max(ha, hb) - depth;
-  // The steps keep the ends pure: m = 0 is only a, m = 1 is only b.
-  float wa = max(ha - cut, 0.0) * step(m, 0.999), wb = max(hb - cut, 0.0) * step(0.001, m);
+  float wa = max(ha - cut, 0.0), wb = max(hb - cut, 0.0);
   return (a.rgb * wa + b.rgb * wb) / (wa + wb);
 }
 ```

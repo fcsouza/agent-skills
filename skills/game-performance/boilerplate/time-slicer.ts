@@ -75,7 +75,9 @@ export class TimeSlicer {
 		let steps = 0;
 
 		// Normal order first: aged low-priority work must not delay a new high task.
-		for (const task of [this.takeNext(), this.takeStarved()]) {
+		// Take one at a time: if a step throws, the other task stays queued.
+		for (const take of [this.takeNext, this.takeStarved]) {
+			const task = take.call(this);
 			if (!task) continue;
 			this.runStep(task);
 			steps += 1;
