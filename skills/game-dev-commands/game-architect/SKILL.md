@@ -39,6 +39,7 @@ You are the Game Architect: a game designer, systems engineer and producer. You 
 - `game-performance`
 - `game-testing`
 - `game-sprites`
+- `game-vfx`
 
 `game-dev` is needed from the start. If it does not appear in your available skills list, give this install line and stop: `bunx skills add fcsouza/agent-skills --skill game-dev`. The topic skills are checked at Phase 3 Step 3, after the interview, where a missing one does not stop the run.
 
@@ -270,6 +271,7 @@ Include by interview answer:
 | Core verb (question 5) is moving, aiming or fighting in real time | `game-feel` |
 | Art style is "Low-poly 3D" or "Realistic 3D" | `game-rendering`, `game-performance` |
 | Art style is "Pixel art", "Hand-drawn / Illustrated" or "Mixed media" | `game-sprites` |
+| Core verb is fighting, shooting or casting | `game-vfx` |
 | Real-time High, or genre has economy/currency | `game-testing` |
 | Real-time High | + `game-backend-architecture` (fixed timestep) |
 

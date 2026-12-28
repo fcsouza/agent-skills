@@ -666,12 +666,18 @@ check_v1() {
 
 # K1: a skill must run when it is installed alone, so a few files exist twice.
 # Each line is `<original> <copy>`, from the repo root.
-COPIES="skills/nano-banana-3/scripts/image.ts skills/game-sprites/scripts/image.ts"
+COPIES="skills/nano-banana-3/scripts/image.ts skills/game-sprites/scripts/image.ts
+skills/nano-banana-3/scripts/image.ts skills/game-vfx/scripts/image.ts
+skills/game-sprites/boilerplate/anim-types.ts skills/game-vfx/boilerplate/anim-types.ts"
 
 check_k1() {
   local original copy
   while read -r original copy; do
-    [[ -f $ROOT/$original && -f $ROOT/$copy ]] || continue
+    [[ -f $ROOT/$copy ]] || continue
+    if [[ ! -f $ROOT/$original ]]; then
+      fail K1 "$copy" "is a copy of '$original', which is gone"
+      continue
+    fi
     cmp -s "$ROOT/$original" "$ROOT/$copy" ||
       fail K1 "$copy" "differs from '$original'; edit the original, then copy it"
   done <<<"$COPIES"
