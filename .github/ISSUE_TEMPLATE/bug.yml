@@ -20,7 +20,7 @@ body:
     id: got
     attributes:
       label: What happened?
-      description: Paste the wrong answer or the error.
+      description: Paste the wrong answer or the error. Leave out keys and private data.
     validations:
       required: true
   - type: textarea

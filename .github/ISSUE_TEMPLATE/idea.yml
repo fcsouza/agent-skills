@@ -18,7 +18,7 @@ body:
   - type: textarea
     id: tried
     attributes:
-      label: Which existing skill comes closest, and where does it fall short?
+      label: Which existing skill, mod or tool comes closest, and where does it fall short?
     validations:
       required: true
   - type: dropdown
