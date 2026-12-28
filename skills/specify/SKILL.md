@@ -1,18 +1,18 @@
 ---
 name: specify
-description: Use when the user wants a new feature or screen specified, planned, designed or scaffolded before code. Interviews the user, writes the spec to a file, draws the screens, waits for one approval, then plans, builds and ships by the rules of the repository. Triggers on "specify X", "spec out X", "write a spec", "design this feature", "scaffold feature X", "especifica essa feature", "faz a spec", "planeja essa feature".
+description: Use when the user wants a new feature or screen specified, planned, designed or scaffolded before code. Interviews the user, writes the spec to a file, draws the screens, waits for one approval, then plans, builds and ships by the rules of the repository. Not for bugs, renames or changes that need no decision. Triggers on "specify X", "spec out X", "write a spec", "design this feature", "scaffold feature X", "especifica essa feature", "faz a spec", "planeja essa feature".
 ---
 
 # Specify
 
 Take a feature from an idea to production: interview, spec, design, approval, plan, code, ship. The order is fixed. What goes in the spec and how code is built come from the repository.
 
-Skip it for a bug, a rename or a change that needs no decision. A visual change to an existing screen needs only steps 3 and 4.
+Skip it for a bug, a rename or a change that needs no decision. A visual change to an existing screen skips the interview, the spec and the plan: read the rules, draw it, get the approval, then code and ship.
 
 ## Step 0: Read the rules of the repository
 
 1. The "Specify" section of its `CLAUDE.md` or `AGENTS.md`. It may set: where specs go, extra sections of the spec, the order of the layers, the check to run at the end, and what to update when the feature ships.
-2. A `.claude/skills/specify/SKILL.md` in the repository is an older local copy of this skill. Take from it the sections of the spec, the constraints and the check command. The steps are the ones here.
+2. A `.claude/skills/specify/SKILL.md` in the repository is an older local copy of this skill. Take from it everything that is specific to the repository: the sections of the spec, the order of the layers, the constraints, the check, and what to update on ship. The steps are the ones here, so a spec still goes in a file and still waits for approval.
 3. Where the project keeps its index of features and its design canvas, if it has them.
 
 What the repository says wins over the defaults below.
@@ -65,7 +65,7 @@ Design: <link, when there is UI>
 <who may do it, and what the others see>
 
 ## Data
-<tables and columns, personal data, migration>
+<tables and columns, foreign keys, indexes, personal data, migration>
 
 ## API
 <routes: method, path, input, the fields it returns>
@@ -87,7 +87,7 @@ Only with UI. Draw it where the project keeps its designs, as a new page of the 
 
 Present the spec and the design together, once: a short summary, the links, and what is still open. Mark the feature in the index as waiting for the user.
 
-**Write no code before the user approves.** An answer to a question is not an approval. After it, set `Status: approved on <date>` in the spec and update the index.
+**Write no code before the user approves.** An answer to a question is not an approval. After it, set `Status: approved on <date>` in the spec, if there is one, and update the index.
 
 ## Step 5: Plan
 
