@@ -35,9 +35,11 @@ In Claude Code:
 ```bash
 /plugin marketplace add fcsouza/agent-skills
 /plugin install game-dev@fcsouza-agent-skills
+/plugin install fstack@fcsouza-agent-skills
+/plugin install standalone-skills@fcsouza-agent-skills
 ```
 
-In OpenClaw or another agent, or to take only what you need:
+Each plugin works alone, so install the ones you want. In OpenClaw or another agent, or to pick single skills:
 
 ```bash
 bunx skills add fcsouza/agent-skills --skill game-feel --skill game-sprites
@@ -174,11 +176,7 @@ Each workflow is a skill. In Claude Code you can also run it as a slash command.
 
 ### fstack
 
-Makes an agent's work checkable. A correction becomes a check that fails next time, the agent runs the real app and keeps the evidence, and a fuzzer looks for what you did not think of.
-
-```bash
-/plugin install fstack@fcsouza-agent-skills
-```
+Makes an agent's work checkable. A correction becomes a check that fails next time, the agent runs the real app and keeps the evidence, a fuzzer looks for what you did not think of, and a formal check covers the race that tests miss.
 
 <details>
 <summary><b>Every fstack skill, and how they fit together</b></summary>
@@ -225,10 +223,6 @@ A first session in a project can look like this:
 ### standalone-skills
 
 One skill per job: payments in Brazil, Meta ads, images with Nano Banana 3, slow queries, pull request review and more.
-
-```bash
-/plugin install standalone-skills@fcsouza-agent-skills
-```
 
 <details>
 <summary><b>Every standalone skill</b></summary>
