@@ -1,41 +1,187 @@
-# Agent Skills
+<h1 align="center">
+  <a href="examples/"><img src="examples/media/banner.gif" width="920" alt="Agent Skills. Below the title, a pixel-art hero fights a giant straw man at dusk"></a>
+</h1>
 
-Production-grade skills for AI coding agents (OpenClaw, Claude Code, and others).
+<p align="center">
+  Folders of instructions and scripts that a coding agent reads when the task calls for it.<br>
+  A coding agent made the game above with the skills in this repository.
+</p>
 
-Built by [Fabricio Cavalcante](https://github.com/fcsouza) — Software Engineer & AI Specialist.
+<p align="center">
+  <a href="examples/"><b>See how the game was made</b></a> &nbsp;&nbsp;
+  <a href="#install"><b>Install</b></a> &nbsp;&nbsp;
+  <a href="#the-skills"><b>The skills</b></a> &nbsp;&nbsp;
+  <a href="#mods"><b>Mods</b></a>
+</p>
 
-[![A pixel-art hero fights a giant straw man at dusk](examples/media/play.gif)](examples/)
+## Ask in plain words
 
-A coding agent made this game with the [game-dev](#game-dev) skills: the hero, the effects, the sound and the rules. [Play it and see how](examples/).
+You do not have to call a skill by name. Say what you need, and the agent reads the one that fits.
 
-## Available Plugins
+| You say | The agent reads |
+|---|---|
+| My sword hits feel weak and presses get lost | [game-feel](skills/game-feel/) |
+| Make a pixel-art hero for my game | [game-sprites](skills/game-sprites/) |
+| Other players jump around the screen | [game-state-sync](skills/game-state-sync/) |
+| I keep correcting the same mistake | [encode-corrections](skills/encode-corrections/) |
+| Can I merge this pull request? | [judge](skills/judge/) |
+| This query takes four seconds | [database-performance-tuning](skills/database-performance-tuning/) |
+| Charge my customers with Pix | [asaas](skills/asaas/) |
 
-A plugin bundles skills you install in one step.
+## Install
 
-| Plugin | Description | Platform |
-|--------|-------------|----------|
-| [game-dev](skills/game-dev/) | Game development skills for design, art and assets, engineering, narrative and infrastructure, eight workflow commands, and an index skill that routes a task to the right one | Game Dev |
-| fstack | Four skills for trusting an agent's work: corrections encoded as checks, runtime verification, formal verification and UI fuzzing. See [fstack](#fstack) below | Claude Code |
-| standalone-skills | The skills under [Standalone](#standalone) below | Various |
+In Claude Code:
 
-## Claude Code Mods
+```bash
+/plugin marketplace add fcsouza/agent-skills
+/plugin install game-dev@fcsouza-agent-skills
+```
 
-Mods are plugins built on function hooks: they run inside Claude Code, guard tool calls and draw above the prompt. typescript-native-lsp is the exception: it names a language server. See [mods/](mods/) for install steps.
+In OpenClaw or another agent, or to take only what you need:
 
-| Mod | Description |
-|-----|-------------|
-| [bun-only](mods/bun-only/) | Rewrites npm, npx, yarn and pnpm to bun |
-| [done-gate](mods/done-gate/) | Shows edited files and the checks still owed |
-| [worktrees](mods/worktrees/) | Shows git worktrees, their changes, and the count |
-| [usage-rings](mods/usage-rings/) | Context and plan usage, coloured by level |
-| [pr-status](mods/pr-status/) | The current branch's PR: CI checks and review |
-| [typescript-native-lsp](mods/typescript-native-lsp/) | TypeScript code navigation through the native server of TypeScript 7 |
+```bash
+bunx skills add fcsouza/agent-skills --skill game-feel --skill game-sprites
+```
 
-## Available Skills
+`bunx skills add fcsouza/agent-skills --list` shows them all.
 
-Skills are individual, cherry-pickable modules. Install only what you need.
+<details>
+<summary><b>Update, or install by hand</b></summary>
+
+```bash
+# Skills installed with the skills CLI: -p for this project, -g for your home directory
+bunx skills update -p -y
+bunx skills update -g -y
+
+# Plugins (in your shell)
+claude plugin marketplace update fcsouza-agent-skills
+claude plugin update game-dev@fcsouza-agent-skills
+claude plugin update fstack@fcsouza-agent-skills
+claude plugin update standalone-skills@fcsouza-agent-skills
+```
+
+Restart Claude Code after `claude plugin update` to load the new version.
+
+By hand:
+
+```bash
+# Individual skill
+cp -r skills/<skill-name>/ .claude/skills/<skill-name>/
+
+# For OpenClaw
+cp -r skills/<skill-name>/ ~/.openclaw/workspace/skills/<skill-name>/
+```
+
+</details>
+
+Coming from version 1.x? The names changed: see [UPGRADING.md](UPGRADING.md).
+
+## The skills
+
+### game-dev
+
+From the first idea to the live server: design, art, effects, sound, netcode, matchmaking, payments. For canvas, Phaser, PixiJS, three.js, Godot and Unity.
+
+<p align="center"><img src="examples/media/before-after.png" alt="Left, a painting by an image model. Middle, the clean pixel-art sprite that game-sprites made from it. Right, both faces up close"></p>
+
+<details>
+<summary><b>Every game-dev skill</b></summary>
+
+Start with `game-dev`. It routes a game task to the right skill below, states the project conventions and holds a [vocabulary](skills/game-dev/references/vocabulary.md): each game-dev term, what it means and the file that says how and where to apply it.
+
+| Skill | Description |
+|-------|-------------|
+| [game-dev](skills/game-dev/) | Entry point: routes a game task to the right skill and states the project conventions |
+
+**Design**
+
+| Skill | Description |
+|-------|-------------|
+| [game-design-fundamentals](skills/game-design-fundamentals/) | Design loop, core loops, difficulty, rewards |
+| [game-economy-design](skills/game-economy-design/) | Currencies, faucets and sinks, loot tables, exploit review |
+| [game-feel](skills/game-feel/) | Controls that respond and hit hard: coyote time, buffering, hitstop, camera shake, easing, aim assist, haptics |
+| [game-localization](skills/game-localization/) | Localize a game: string tables with stable IDs, plurals and formatting through Intl, text expansion, pseudo-localization |
+| [level-design](skills/level-design/) | Levels, environments, difficulty curves |
+| [mmo-design](skills/mmo-design/) | Persistent worlds: shards, economy at scale, alts, roles, guilds, endgame, live ops |
+| [procedural-gen](skills/procedural-gen/) | Seeded dungeons, terrain and worlds, generator validation |
+| [quest-mission-design](skills/quest-mission-design/) | Quests, objectives, quest trees |
+| [ui-ux-game](skills/ui-ux-game/) | HUD, menus, onboarding, accessibility |
+
+**Art and assets**
+
+| Skill | Description |
+|-------|-------------|
+| [elevenlabs-sound-music](skills/elevenlabs-sound-music/) | SFX generation, adaptive music, voice acting |
+| [game-blender](skills/game-blender/) | Blender in a game asset pipeline: headless export, glTF and FBX, LODs, collision, baking |
+| [game-rendering](skills/game-rendering/) | Light, shadow, materials, reflections, sky, water, post effects, anti-aliasing and foliage, with what each renderer supports |
+| [game-sprites](skills/game-sprites/) | 2D characters, animation, tilesets and lit 2.5D sprites: painted with Nano Banana 3, cleaned, checked and packed for Phaser, PixiJS, Godot and Unity |
+| [game-vfx](skills/game-vfx/) | Visual effects: a TypeScript core with ready pixel-art effects, engine recipes for HD, a server event contract, a flash check and a live gallery |
+
+**Engineering**
+
+| Skill | Description |
+|-------|-------------|
+| [betterauth-integration](skills/betterauth-integration/) | Player login, staff roles, session checks on WebSocket |
+| [bullmq-game-queues](skills/bullmq-game-queues/) | Job queues, async events, scheduled tasks |
+| [game-anti-cheat](skills/game-anti-cheat/) | Defend an online game against cheating: server-side validation, hidden-state filtering, detection, enforcement |
+| [game-backend-architecture](skills/game-backend-architecture/) | Game servers, WebSocket, rooms, tick loops |
+| [game-client](skills/game-client/) | Browser game client: choose plain web, Phaser, PixiJS or Three.js/R3F; loop, input, assets, canvas sizing, cleanup |
+| [game-godot](skills/game-godot/) | Godot 4 for this stack: GDScript and C#, headless runs and export, Godot 3 traps, WebSocket client to the Bun server |
+| [game-performance](skills/game-performance/) | Client frame time: measure, find the CPU or GPU bound, fix it, prove it |
+| [game-save-load](skills/game-save-load/) | Save and load: browser and server saves, versioned format with migrations, atomic writes, cross-device conflicts |
+| [game-state-sync](skills/game-state-sync/) | Client-server sync: prediction, reconciliation, interpolation, delta compression |
+| [game-testing](skills/game-testing/) | Prove a game works: invariants, property tests, fuzzing, replays, visual regression, blind A/B review, bisecting |
+| [game-unity](skills/game-unity/) | Unity 6 for this stack: Unity CLI and batch mode, API changes, WebSocket client to the Bun server, licensing facts |
+| [gameplay-analytics](skills/gameplay-analytics/) | Retention analytics, funnels, D1/D7/D30 |
+| [matchmaking-system](skills/matchmaking-system/) | Matchmaking, lobbies, rating systems, skill-based queues |
+| [postgres-game-schema](skills/postgres-game-schema/) | Game DB schemas, Drizzle ORM, inventory |
+| [redis-game-patterns](skills/redis-game-patterns/) | Leaderboards, presence, rate limits, cache-aside |
+| [skill-progression-trees](skills/skill-progression-trees/) | Skill trees, talent trees, unlock graphs |
+| [stripe-game-payments](skills/stripe-game-payments/) | In-app purchases, subscriptions, webhooks |
+
+**Infrastructure**
+
+| Skill | Description |
+|-------|-------------|
+| [ci-cd-game](skills/ci-cd-game/) | CI/CD pipelines, GitHub Actions, deployment |
+| [monitoring-game-ops](skills/monitoring-game-ops/) | Logging, alerts, server health |
+
+**Narrative**
+
+| Skill | Description |
+|-------|-------------|
+| [character-design-narrative](skills/character-design-narrative/) | Characters, NPCs, character bibles, dialogue |
+| [quest-narrative-coherence](skills/quest-narrative-coherence/) | Narrative coherence check, lore validation |
+| [story-structure-game](skills/story-structure-game/) | Branching narratives, player agency, story arcs |
+| [worldbuilding](skills/worldbuilding/) | Lore, factions, geography, world bibles |
+
+**Workflows**
+
+Each workflow is a skill. In Claude Code you can also run it as a slash command. Installed as the Claude Code plugin, the commands are `/game-dev:<name>`, for example `/game-dev:game-build`.
+
+| Command | Description |
+|---------|-------------|
+| [game-architect](skills/game-dev-commands/game-architect/) | Interview you, then write an MVP plan with starter project files |
+| [game-build](skills/game-dev-commands/game-build/) | Build one component from the MVP plan, with tests and mocks |
+| [game-expand](skills/game-dev-commands/game-expand/) | Add a feature to an existing MVP plan |
+| [game-balance](skills/game-dev-commands/game-balance/) | Check economy, difficulty, progression and rewards for imbalances |
+| [game-review](skills/game-dev-commands/game-review/) | Audit game code for server authority, auth, payments and scope drift |
+| [game-lore](skills/game-dev-commands/game-lore/) | Add or update one lore entry and keep it consistent |
+| [game-playtest](skills/game-dev-commands/game-playtest/) | Run a paper playtest: a critic and simulated players read a proposal before you build |
+| [game-quest](skills/game-dev-commands/game-quest/) | Design one quest from objective tree to registry entry |
+
+</details>
 
 ### fstack
+
+Makes an agent's work checkable. A correction becomes a check that fails next time, the agent runs the real app and keeps the evidence, and a fuzzer looks for what you did not think of.
+
+```bash
+/plugin install fstack@fcsouza-agent-skills
+```
+
+<details>
+<summary><b>Every fstack skill, and how they fit together</b></summary>
 
 Four skills that make an agent's work checkable. They come from Lauren Tan's talk [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g): every correction becomes a check, and verification is how you trust the result. Installed as the Claude Code plugin, the commands are `/fstack:<name>`.
 
@@ -46,7 +192,7 @@ Four skills that make an agent's work checkable. They come from Lauren Tan's tal
 | [formal-verification](skills/formal-verification/) | Verify one property where tests do not reach: a TLA+ model checked with TLC or generated inputs on the real code, a broken variant that fails, a Mermaid statechart, and a project skill that rechecks it | TLA+ / fast-check |
 | [bombadil](skills/bombadil/) | Find UI bugs with property-based testing: write a Bombadil spec for a web or terminal app, run a bounded test, read the trace, reproduce and shrink a violation | [Bombadil](https://github.com/antithesishq/bombadil) |
 
-#### How they fit together
+**How they fit together**
 
 Each skill works on its own, so you can adopt one at a time. Together they follow the order the talk gives [at 2:03](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=123s): the codebase and deterministic checks first, then verification, with prose rules last.
 
@@ -74,7 +220,18 @@ A first session in a project can look like this:
 /fstack:formal-verification can two workers commit the same job?
 ```
 
-### Standalone
+</details>
+
+### standalone-skills
+
+One skill per job: payments in Brazil, Meta ads, images with Nano Banana 3, slow queries, pull request review and more.
+
+```bash
+/plugin install standalone-skills@fcsouza-agent-skills
+```
+
+<details>
+<summary><b>Every standalone skill</b></summary>
 
 Each skill stands on its own. Install one, or all of them with the `standalone-skills` plugin.
 
@@ -92,238 +249,23 @@ Each skill stands on its own. Install one, or all of them with the `standalone-s
 | [openclaw-genie](skills/openclaw-genie/) | Install, configure and deploy the OpenClaw gateway safely: points to the official docs and sets rules for secrets, channels and network exposure | [OpenClaw](https://openclaw.ai) |
 | [react-animations](skills/react-animations/) | Motion for React: CSS or Motion, exit animations, reduced motion, bundle size, and game HUD effects such as health bars, card flips and screen shake | React |
 
-Upgrading: `foundry-vtt-module-dev` and `foundry-vtt-system-dev` are now one skill, `foundry-vtt-dev`. Remove the two old skills and install `foundry-vtt-dev`.
+</details>
 
-### Game Dev
+## Mods
 
-Start with `game-dev`. It routes a game task to the right skill below, states the project conventions and holds a [vocabulary](skills/game-dev/references/vocabulary.md): each game-dev term, what it means and the file that says how and where to apply it.
+Mods are plugins built on function hooks: they run inside Claude Code, guard tool calls and draw above the prompt. typescript-native-lsp is the exception: it names a language server. See [mods/](mods/) for install steps.
 
-| Skill | Description |
-|-------|-------------|
-| [game-dev](skills/game-dev/) | Entry point: routes a game task to the right skill and states the project conventions |
+| Mod | Description |
+|-----|-------------|
+| [bun-only](mods/bun-only/) | Rewrites npm, npx, yarn and pnpm to bun |
+| [done-gate](mods/done-gate/) | Shows edited files and the checks still owed |
+| [worktrees](mods/worktrees/) | Shows git worktrees, their changes, and the count |
+| [usage-rings](mods/usage-rings/) | Context and plan usage, coloured by level |
+| [pr-status](mods/pr-status/) | The current branch's PR: CI checks and review |
+| [typescript-native-lsp](mods/typescript-native-lsp/) | TypeScript code navigation through the native server of TypeScript 7 |
 
-#### Design
+## More
 
-| Skill | Description |
-|-------|-------------|
-| [game-design-fundamentals](skills/game-design-fundamentals/) | Design loop, core loops, difficulty, rewards |
-| [game-economy-design](skills/game-economy-design/) | Currencies, faucets and sinks, loot tables, exploit review |
-| [game-feel](skills/game-feel/) | Controls that respond and hit hard: coyote time, buffering, hitstop, camera shake, easing, aim assist, haptics |
-| [game-localization](skills/game-localization/) | Localize a game: string tables with stable IDs, plurals and formatting through Intl, text expansion, pseudo-localization |
-| [level-design](skills/level-design/) | Levels, environments, difficulty curves |
-| [mmo-design](skills/mmo-design/) | Persistent worlds: shards, economy at scale, alts, roles, guilds, endgame, live ops |
-| [procedural-gen](skills/procedural-gen/) | Seeded dungeons, terrain and worlds, generator validation |
-| [quest-mission-design](skills/quest-mission-design/) | Quests, objectives, quest trees |
-| [ui-ux-game](skills/ui-ux-game/) | HUD, menus, onboarding, accessibility |
+[CONTRIBUTING.md](CONTRIBUTING.md) says how a skill is laid out and which checks a change must pass.
 
-#### Art and assets
-
-| Skill | Description |
-|-------|-------------|
-| [elevenlabs-sound-music](skills/elevenlabs-sound-music/) | SFX generation, adaptive music, voice acting |
-| [game-blender](skills/game-blender/) | Blender in a game asset pipeline: headless export, glTF and FBX, LODs, collision, baking |
-| [game-rendering](skills/game-rendering/) | Light, shadow, materials, reflections, sky, water, post effects, anti-aliasing and foliage, with what each renderer supports |
-| [game-sprites](skills/game-sprites/) | 2D characters, animation, tilesets and lit 2.5D sprites: painted with Nano Banana 3, cleaned, checked and packed for Phaser, PixiJS, Godot and Unity |
-| [game-vfx](skills/game-vfx/) | Visual effects: a TypeScript core with ready pixel-art effects, engine recipes for HD, a server event contract, a flash check and a live gallery |
-
-#### Engineering
-
-| Skill | Description |
-|-------|-------------|
-| [betterauth-integration](skills/betterauth-integration/) | Player login, staff roles, session checks on WebSocket |
-| [bullmq-game-queues](skills/bullmq-game-queues/) | Job queues, async events, scheduled tasks |
-| [game-anti-cheat](skills/game-anti-cheat/) | Defend an online game against cheating: server-side validation, hidden-state filtering, detection, enforcement |
-| [game-backend-architecture](skills/game-backend-architecture/) | Game servers, WebSocket, rooms, tick loops |
-| [game-client](skills/game-client/) | Browser game client: choose plain web, Phaser, PixiJS or Three.js/R3F; loop, input, assets, canvas sizing, cleanup |
-| [game-godot](skills/game-godot/) | Godot 4 for this stack: GDScript and C#, headless runs and export, Godot 3 traps, WebSocket client to the Bun server |
-| [game-performance](skills/game-performance/) | Client frame time: measure, find the CPU or GPU bound, fix it, prove it |
-| [game-save-load](skills/game-save-load/) | Save and load: browser and server saves, versioned format with migrations, atomic writes, cross-device conflicts |
-| [game-state-sync](skills/game-state-sync/) | Client-server sync: prediction, reconciliation, interpolation, delta compression |
-| [game-testing](skills/game-testing/) | Prove a game works: invariants, property tests, fuzzing, replays, visual regression, blind A/B review, bisecting |
-| [game-unity](skills/game-unity/) | Unity 6 for this stack: Unity CLI and batch mode, API changes, WebSocket client to the Bun server, licensing facts |
-| [gameplay-analytics](skills/gameplay-analytics/) | Retention analytics, funnels, D1/D7/D30 |
-| [matchmaking-system](skills/matchmaking-system/) | Matchmaking, lobbies, rating systems, skill-based queues |
-| [postgres-game-schema](skills/postgres-game-schema/) | Game DB schemas, Drizzle ORM, inventory |
-| [redis-game-patterns](skills/redis-game-patterns/) | Leaderboards, presence, rate limits, cache-aside |
-| [skill-progression-trees](skills/skill-progression-trees/) | Skill trees, talent trees, unlock graphs |
-| [stripe-game-payments](skills/stripe-game-payments/) | In-app purchases, subscriptions, webhooks |
-
-#### Infrastructure
-
-| Skill | Description |
-|-------|-------------|
-| [ci-cd-game](skills/ci-cd-game/) | CI/CD pipelines, GitHub Actions, deployment |
-| [monitoring-game-ops](skills/monitoring-game-ops/) | Logging, alerts, server health |
-
-#### Narrative
-
-| Skill | Description |
-|-------|-------------|
-| [character-design-narrative](skills/character-design-narrative/) | Characters, NPCs, character bibles, dialogue |
-| [quest-narrative-coherence](skills/quest-narrative-coherence/) | Narrative coherence check, lore validation |
-| [story-structure-game](skills/story-structure-game/) | Branching narratives, player agency, story arcs |
-| [worldbuilding](skills/worldbuilding/) | Lore, factions, geography, world bibles |
-
-#### Workflows
-
-Each workflow is a skill. In Claude Code you can also run it as a slash command. Installed as the Claude Code plugin, the commands are `/game-dev:<name>`, for example `/game-dev:game-build`.
-
-| Command | Description |
-|---------|-------------|
-| [game-architect](skills/game-dev-commands/game-architect/) | Interview you, then write an MVP plan with starter project files |
-| [game-build](skills/game-dev-commands/game-build/) | Build one component from the MVP plan, with tests and mocks |
-| [game-expand](skills/game-dev-commands/game-expand/) | Add a feature to an existing MVP plan |
-| [game-balance](skills/game-dev-commands/game-balance/) | Check economy, difficulty, progression and rewards for imbalances |
-| [game-review](skills/game-dev-commands/game-review/) | Audit game code for server authority, auth, payments and scope drift |
-| [game-lore](skills/game-dev-commands/game-lore/) | Add or update one lore entry and keep it consistent |
-| [game-playtest](skills/game-dev-commands/game-playtest/) | Run a paper playtest: a critic and simulated players read a proposal before you build |
-| [game-quest](skills/game-dev-commands/game-quest/) | Design one quest from objective tree to registry entry |
-
-## Structure
-
-All skills follow a flat layout:
-
-```
-skills/<skill-name>/
-├── SKILL.md            # Main skill file (YAML frontmatter + body)
-├── references/         # Deep-dive reference files (optional)
-├── templates/          # Document and config templates (optional)
-├── boilerplate/        # Starter code to copy and customize (optional)
-└── ARCHITECTURE.md     # System design decisions (optional)
-```
-
-The eight workflow commands sit under `skills/game-dev-commands/<name>/`.
-
-- `SKILL.md` is always the entry point — read this first
-- `references/` holds deep-dive files that `SKILL.md` links to
-- `templates/` are document/config templates to fill in
-- `boilerplate/` files are starter code, copy and customize
-- `ARCHITECTURE.md` explains system design decisions
-
-## Installation
-
-### Plugins (Claude Code)
-
-```bash
-/plugin marketplace add fcsouza/agent-skills
-/plugin install game-dev@fcsouza-agent-skills
-/plugin install fstack@fcsouza-agent-skills
-/plugin install standalone-skills@fcsouza-agent-skills
-```
-
-### Individual skills (cherry-pick)
-
-```bash
-# Install a specific skill
-bunx skills add fcsouza/agent-skills --skill game-design-fundamentals
-
-# Install the index skill and a few topic skills
-bunx skills add fcsouza/agent-skills --skill game-dev --skill betterauth-integration --skill postgres-game-schema
-
-# List all available skills
-bunx skills add fcsouza/agent-skills --list
-```
-
-### Updating
-
-```bash
-# Skills installed with the skills CLI: -p for this project, -g for your home directory
-bunx skills update -p -y
-bunx skills update -g -y
-
-# Plugins (in your shell)
-claude plugin marketplace update fcsouza-agent-skills
-claude plugin update game-dev@fcsouza-agent-skills
-claude plugin update fstack@fcsouza-agent-skills
-claude plugin update standalone-skills@fcsouza-agent-skills
-```
-
-Restart Claude Code after `claude plugin update` to load the new version.
-
-### Manual
-
-```bash
-# Individual skill
-cp -r skills/<skill-name>/ .claude/skills/<skill-name>/
-
-# For OpenClaw
-cp -r skills/<skill-name>/ ~/.openclaw/workspace/skills/<skill-name>/
-```
-
-## Upgrading from 1.x
-
-Version 2.0.0 changes names and removes parts of the plugin.
-
-- Skill names no longer carry a category prefix. `design-level-design` is now `level-design`. The prefixes `design-`, `engineering-`, `narrative-` and `infrastructure-` are gone.
-- Two skills were removed: `claude-code-game-workflow` and `cursor-codex-integration`.
-- The five plugin entries `game-dev-design`, `game-dev-engineering`, `game-dev-narrative`, `game-dev-infrastructure` and `game-dev-commands` are now one entry, `game-dev`.
-- The hooks, agents and MCP config that shipped with the plugin are gone.
-
-To upgrade, remove the old prefixed skills, then install again. Use `-g` for skills installed in your home directory, and leave it off for the current project.
-
-```bash
-bunx skills remove -g -y \
-  design-game-design-fundamentals design-game-economy-design design-level-design \
-  design-procedural-gen design-quest-mission-design design-skill-progression-trees \
-  design-ui-ux-game \
-  engineering-betterauth-integration engineering-bullmq-game-queues \
-  engineering-elevenlabs-sound-music engineering-game-backend-architecture \
-  engineering-game-state-sync engineering-gameplay-analytics \
-  engineering-matchmaking-system engineering-postgres-game-schema \
-  engineering-redis-game-patterns engineering-stripe-game-payments \
-  infrastructure-ci-cd-game infrastructure-claude-code-game-workflow \
-  infrastructure-cursor-codex-integration infrastructure-monitoring-game-ops \
-  narrative-character-design-narrative narrative-quest-narrative-coherence \
-  narrative-story-structure-game narrative-worldbuilding
-```
-
-Run the same command without `-g` in each project that has them. The command skips names that are not installed. If you use the Claude Code plugin, run `/plugin marketplace update fcsouza-agent-skills` and then `/plugin install game-dev@fcsouza-agent-skills`. Otherwise install the skills you want with `bunx skills add`, as shown above.
-
-The marketplace maps the five old entry names to `game-dev`, so Claude Code should move an enabled old entry to `game-dev`. If `claude plugin list` still shows an old entry, uninstall it in your shell:
-
-```bash
-claude plugin uninstall game-dev-design@fcsouza-agent-skills
-claude plugin uninstall game-dev-engineering@fcsouza-agent-skills
-claude plugin uninstall game-dev-narrative@fcsouza-agent-skills
-claude plugin uninstall game-dev-infrastructure@fcsouza-agent-skills
-claude plugin uninstall game-dev-commands@fcsouza-agent-skills
-```
-
-These act on user scope. Add `--scope project` or `--scope local` for an entry installed there.
-
-## Maintaining
-
-The game-dev skills have a lint, a typecheck and CI.
-
-```bash
-bash tools/check-skills.test.sh
-```
-
-```bash
-tools/check-skills.sh --final
-```
-
-```bash
-bun install --frozen-lockfile && bun run typecheck
-```
-
-```bash
-bun test --parallel tests
-```
-
-- `tools/check-skills.sh` checks names, that each frontmatter is valid YAML, links, the marketplace list, the index and this README against each other, that each vocabulary row points at a file with an entry for the term, banned strings, and that each skill keeps its citations in `references/sources.md`. `.github/workflows/skills.yml` runs all four commands on every pull request and on `main`.
-- `tests/` holds the tests of the scripts in `game-sprites` and `game-vfx`, and of the example game. No test calls a paid API. The clip tests need `ffmpeg`.
-- `examples/` holds a small game made with the skills. It imports the skills' own files, so the typecheck fails when a skill's API changes under it. `tests/examples/` covers its rules, not its drawing.
-- A few files exist in two skills, because each skill must run when it is installed alone. Lint check K1 fails when a copy drifts from its original.
-- The skill plugins in `.claude-plugin/marketplace.json` use `"source": "./skills"`, and their skill paths are relative to that folder. Keep it that way. Claude Code installs dependencies into each cached plugin version when the plugin root has a `package.json` and a lockfile, so a `./` source would copy the typecheck's `node_modules` into every install.
-- The typecheck compiles every `boilerplate/` and `templates/` file against the versions pinned in `package.json`. Each file that imports a package starts with a `// Verified against: <pkg> <version> (<date>)` line. When you bump a version, rerun the typecheck and update that line.
-- To re-verify a source, open the URL in its `references/sources.md` line and check that the page still supports the claim after `supports:`. If it does not, fix or remove the claim and the line, and update the `checked` date.
-- `tools/eval-game-dev.sh` runs the eval suite in `evals/game-dev/` against a temporary copy of the game-dev skills, because the repo root is a marketplace and `claude plugin eval .` finds no plugin there. Pass `claude plugin eval` options through, for example `--case 'trigger-*' --concurrency 4`. Only the last `--case` counts, so pass one glob per run. Each case is a real Claude run on your account, so the full suite costs money. Reports land in `evals/results/`, which git ignores.
-- A new game-dev skill needs a trigger case in `evals/game-dev/trigger-<name>/` and its name in every `trigger-negative-*` grader. Lint check E1 fails until both exist.
-- `tools/eval-nano-banana-3.sh` runs the trigger evals in `evals/nano-banana-3/` against a temporary plugin that holds only that skill. It takes the same options. The plugin holds one skill, so these evals do not test the skill against others that cover nearby ground.
-- Both scripts call `tools/eval-suite.sh <suite>`, which builds the temporary plugin for any folder in `evals/`.
-- When a skill never fires, run `/skill-doctor` in Claude Code and tighten that skill's `description`.
-
-## License
-
-MIT
+Built by [Fabricio Cavalcante](https://github.com/fcsouza), software engineer and AI specialist. [MIT licence](LICENSE).
