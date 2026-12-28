@@ -212,6 +212,10 @@ check_l1() {
     unfenced "$ROOT/$dir/SKILL.md" >"$TMP/l1-body"
     grep -oE '\]\([^)[:space:]]+\)' "$TMP/l1-body" | sed -E 's/^\]\(//; s/\)$//'
     grep -oE '`(templates|boilerplate|references)/[^`]+`' "$TMP/l1-body" | tr -d '`'
+    # Reference-style definitions: [label]: path, optionally <path> and a title.
+    # Same targets as inline links, so the same resolution rule applies.
+    grep -E '^[[:space:]]{0,3}\[[^]]+\]:' "$TMP/l1-body" \
+      | sed -E 's/^[[:space:]]{0,3}\[[^]]+\]:[[:space:]]*//; s/^<([^>]*)>.*/\1/; s/[[:space:]].*$//'
   )
 }
 

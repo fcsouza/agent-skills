@@ -329,6 +329,26 @@ write_skill demo "d" "See [guide](guide.md/)."
 printf 'x\n' >"$FX/skills/demo/guide.md"
 expect_fail L1 "trailing slash on a regular file"
 
+new_fixture
+write_skill demo "d" "$(printf 'See [the guide][ref].\n\n[ref]: templates/missing.md\n')"
+expect_fail L1 "reference-style link definition target missing"
+
+new_fixture
+mkdir -p "$FX/skills/demo/references"
+printf 'x\n' >"$FX/skills/demo/references/guide.md"
+write_skill demo "d" "$(printf 'See [the guide][ref].\n\n[ref]: references/guide.md\n')"
+expect_pass "reference-style link definition target exists"
+
+new_fixture
+mkdir -p "$FX/skills/demo/references"
+printf 'x\n' >"$FX/skills/demo/references/guide.md"
+write_skill demo "d" "$(printf 'See [the guide][ref].\n\n[ref]: <references/guide.md> "the guide"\n')"
+expect_pass "reference definition with angle brackets and title"
+
+new_fixture
+write_skill demo "d" "$(printf 'Example:\n\n```md\n[ref]: templates/missing.md\n```\n')"
+expect_pass "L1 skips reference definitions inside a fenced code block"
+
 # ---------------------------------------------------------------- L2
 new_fixture
 mkdir -p "$FX/skills/demo/templates"
