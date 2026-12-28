@@ -10,7 +10,9 @@
 <p align="center">
   <a href="examples/"><b>See how the game was made</b></a> &nbsp;&nbsp;
   <a href="#install"><b>Install</b></a> &nbsp;&nbsp;
-  <a href="#the-skills"><b>The skills</b></a> &nbsp;&nbsp;
+  <a href="#game-dev"><b>Game Dev</b></a> &nbsp;&nbsp;
+  <a href="#fstack"><b>fstack</b></a> &nbsp;&nbsp;
+  <a href="#standalone"><b>Standalone</b></a> &nbsp;&nbsp;
   <a href="#mods"><b>Mods</b></a>
 </p>
 
@@ -78,16 +80,23 @@ cp -r skills/<skill-name>/ ~/.openclaw/workspace/skills/<skill-name>/
 
 Coming from version 1.x? The names changed: see [UPGRADING.md](UPGRADING.md).
 
-## The skills
+<a name="game-dev"></a>
+<h2><img src="examples/media/title-game-dev.png" width="920" alt="Game Dev"></h2>
 
-### game-dev
+**The main plugin.** From the first idea to the live server, for canvas, Phaser, PixiJS, three.js, Godot and Unity.
 
-From the first idea to the live server: design, art, effects, sound, netcode, matchmaking, payments. For canvas, Phaser, PixiJS, three.js, Godot and Unity.
-
-<p align="center"><img src="examples/media/before-after.png" alt="Left, a painting by an image model. Middle, the clean pixel-art sprite that game-sprites made from it. Right, both faces up close"></p>
+| Area | Skills |
+|---|---|
+| **Start here** | [game-dev](skills/game-dev/) sends a task to the right skill |
+| **Design** | [game-design-fundamentals](skills/game-design-fundamentals/), [game-economy-design](skills/game-economy-design/), [game-feel](skills/game-feel/), [game-localization](skills/game-localization/), [level-design](skills/level-design/), [mmo-design](skills/mmo-design/), [procedural-gen](skills/procedural-gen/), [quest-mission-design](skills/quest-mission-design/), [ui-ux-game](skills/ui-ux-game/) |
+| **Art and assets** | [elevenlabs-sound-music](skills/elevenlabs-sound-music/), [game-blender](skills/game-blender/), [game-rendering](skills/game-rendering/), [game-sprites](skills/game-sprites/), [game-vfx](skills/game-vfx/) |
+| **Engineering** | [betterauth-integration](skills/betterauth-integration/), [bullmq-game-queues](skills/bullmq-game-queues/), [game-anti-cheat](skills/game-anti-cheat/), [game-backend-architecture](skills/game-backend-architecture/), [game-client](skills/game-client/), [game-godot](skills/game-godot/), [game-performance](skills/game-performance/), [game-save-load](skills/game-save-load/), [game-state-sync](skills/game-state-sync/), [game-testing](skills/game-testing/), [game-unity](skills/game-unity/), [gameplay-analytics](skills/gameplay-analytics/), [matchmaking-system](skills/matchmaking-system/), [postgres-game-schema](skills/postgres-game-schema/), [redis-game-patterns](skills/redis-game-patterns/), [skill-progression-trees](skills/skill-progression-trees/), [stripe-game-payments](skills/stripe-game-payments/) |
+| **Infrastructure** | [ci-cd-game](skills/ci-cd-game/), [monitoring-game-ops](skills/monitoring-game-ops/) |
+| **Narrative** | [character-design-narrative](skills/character-design-narrative/), [quest-narrative-coherence](skills/quest-narrative-coherence/), [story-structure-game](skills/story-structure-game/), [worldbuilding](skills/worldbuilding/) |
+| **Workflows** | [game-architect](skills/game-dev-commands/game-architect/), [game-build](skills/game-dev-commands/game-build/), [game-expand](skills/game-dev-commands/game-expand/), [game-balance](skills/game-dev-commands/game-balance/), [game-review](skills/game-dev-commands/game-review/), [game-lore](skills/game-dev-commands/game-lore/), [game-playtest](skills/game-dev-commands/game-playtest/), [game-quest](skills/game-dev-commands/game-quest/) |
 
 <details>
-<summary><b>Every game-dev skill</b></summary>
+<summary><b>What each game-dev skill does</b></summary>
 
 Start with `game-dev`. It routes a game task to the right skill below, states the project conventions and holds a [vocabulary](skills/game-dev/references/vocabulary.md): each game-dev term, what it means and the file that says how and where to apply it.
 
@@ -174,14 +183,26 @@ Each workflow is a skill. In Claude Code you can also run it as a slash command.
 
 </details>
 
-### fstack
+<p align="center"><img src="examples/media/before-after.png" width="640" alt="Left, a painting by an image model. Middle, the clean pixel-art sprite that game-sprites made from it. Right, both faces up close"></p>
 
-Makes an agent's work checkable. A correction becomes a check that fails next time, the agent runs the real app and keeps the evidence, a fuzzer looks for what you did not think of, and a formal check covers the race that tests miss.
+## Not about games
+
+Two smaller plugins and a few Claude Code mods live here too.
+
+<a name="fstack"></a>
+<h2><img src="examples/media/title-fstack.png" width="920" alt="fstack"></h2>
+
+**Make an agent's work checkable.** The four skills come from Lauren Tan's talk [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g): every correction becomes a check, and verification is how you trust the result. Installed as the Claude Code plugin, the commands are `/fstack:<name>`.
+
+| Skill | What it does |
+|---|---|
+| [encode-corrections](skills/encode-corrections/) | A correction you give becomes a check that fails next time |
+| [runtime-verification](skills/runtime-verification/) | The agent runs the real app and keeps the evidence |
+| [bombadil](skills/bombadil/) | A fuzzer looks for the UI bugs you did not think of |
+| [formal-verification](skills/formal-verification/) | A model checks the race that tests miss |
 
 <details>
-<summary><b>Every fstack skill, and how they fit together</b></summary>
-
-Four skills that make an agent's work checkable. They come from Lauren Tan's talk [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g): every correction becomes a check, and verification is how you trust the result. Installed as the Claude Code plugin, the commands are `/fstack:<name>`.
+<summary><b>What each fstack skill does, and how they fit together</b></summary>
 
 | Skill | Description | Platform |
 |-------|-------------|----------|
@@ -220,14 +241,22 @@ A first session in a project can look like this:
 
 </details>
 
-### standalone-skills
+<a name="standalone"></a>
+<h2><img src="examples/media/title-standalone.png" width="920" alt="Standalone"></h2>
 
-One skill per job: payments in Brazil, Meta ads, images with Nano Banana 3, slow queries, pull request review and more.
+**One skill per job.** Each stands on its own. Install one, or all of them with the `standalone-skills` plugin.
+
+| Area | Skills |
+|---|---|
+| **Payments and shops** | [asaas](skills/asaas/), [nuvemshop-sdk](skills/nuvemshop-sdk/) |
+| **Ads and e-mail** | [meta-ads](skills/meta-ads/), [domain-email-in-gmail](skills/domain-email-in-gmail/) |
+| **Pictures and motion** | [nano-banana-3](skills/nano-banana-3/), [react-animations](skills/react-animations/) |
+| **Code and data** | [judge](skills/judge/), [database-performance-tuning](skills/database-performance-tuning/) |
+| **Agents** | [claude-agent-sdk](skills/claude-agent-sdk/), [openclaw-genie](skills/openclaw-genie/) |
+| **Tabletop** | [foundry-vtt-dev](skills/foundry-vtt-dev/) |
 
 <details>
-<summary><b>Every standalone skill</b></summary>
-
-Each skill stands on its own. Install one, or all of them with the `standalone-skills` plugin.
+<summary><b>What each standalone skill does</b></summary>
 
 | Skill | Description | Platform |
 |-------|-------------|----------|
@@ -245,7 +274,8 @@ Each skill stands on its own. Install one, or all of them with the `standalone-s
 
 </details>
 
-## Mods
+<a name="mods"></a>
+<h2><img src="examples/media/title-mods.png" width="920" alt="Mods"></h2>
 
 Mods are plugins built on function hooks: they run inside Claude Code, guard tool calls and draw above the prompt. typescript-native-lsp is the exception: it names a language server. See [mods/](mods/) for install steps.
 
