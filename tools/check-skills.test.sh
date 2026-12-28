@@ -123,19 +123,8 @@ printf '%s\n' '{"plugins":[{"name":"game-dev","source":"./skills","skills":["./d
 expect_fail M1 "repo-root path under a ./skills source"
 
 new_fixture
-cat >"$FX/README.md" <<'EOF'
-# Readme
-
-## Upgrading from 1.x
-
-Old layout: skills/game-dev/design and plugins/game-dev. Use bun.lockb no more.
-
-## Usage
-
-Fine.
-EOF
-link_readme skills/demo
-expect_pass "R1 exempts the Upgrading section"
+printf '# Upgrading\n\nOld layout: skills/game-dev/design and plugins/game-dev.\n' >"$FX/UPGRADING.md"
+expect_pass "R1 leaves UPGRADING.md alone"
 
 # ---------------------------------------------------------------- N1
 new_fixture
@@ -228,11 +217,6 @@ new_fixture
 printf '# Readme\n\nSee plugins/game-dev for more.\n' >"$FX/README.md"
 link_readme skills/demo
 expect_fail R1 "banned path in README"
-
-new_fixture
-printf '# Readme\n\n## Upgrading from 1.x\n\nOld: skills/game-dev/design.\n\n## Usage\n\nStill uses CLAUDE_HOOK_INPUT.\n' >"$FX/README.md"
-link_readme skills/demo
-expect_fail R1 "README violation after the exempt section"
 
 new_fixture
 write_skill demo "d" "Install with \`npx skills add fcsouza/agent-skills --skill demo\`."
@@ -561,6 +545,10 @@ new_fixture
 mkdir -p "$FX/tools"
 printf 'cd %s\n' "$HOME_LNX" >"$FX/tools/run.sh"
 expect_fail P1 "Linux home path under tools/"
+
+new_fixture
+printf 'cd %s\n' "$HOME_LNX" >"$FX/CONTRIBUTING.md"
+expect_fail P1 "Linux home path in CONTRIBUTING.md"
 
 new_fixture
 printf '{"dependencies":{"x":"%s"}}\n' "$DEP_LINK" >"$FX/bun.lock"

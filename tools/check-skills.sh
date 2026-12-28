@@ -115,10 +115,10 @@ fm_field() {
 
 # p1_files: NUL-separated files P1 scans: every file under the listed game-dev
 # skill directories, plus tools/, evals/, docs/superpowers/, bun.lock,
-# README.md, LICENSE and the marketplace manifest. Tracked files when ROOT is
+# README.md, CONTRIBUTING.md, UPGRADING.md, LICENSE and the marketplace manifest. Tracked files when ROOT is
 # its own git repo, every file in those places otherwise.
 p1_files() {
-  local prefix paths=(tools evals docs/superpowers bun.lock README.md LICENSE "$MARKETPLACE") dir
+  local prefix paths=(tools evals docs/superpowers bun.lock README.md CONTRIBUTING.md UPGRADING.md LICENSE "$MARKETPLACE") dir
   for dir in "${SKILLS[@]}"; do
     paths+=("$dir")
   done
@@ -417,24 +417,12 @@ check_skill() {
 
 # ---------------------------------------------------------------- R1
 
-# r1_scan <label> <file> <pattern-file> [filter-readme]: report banned
-# patterns in a file.
+# r1_scan <label> <file> <pattern-file>: report banned patterns in a file.
 r1_scan() {
-  local label=$1 file=$2 patterns=$3 readme=${4:-0} n hit
+  local label=$1 file=$2 patterns=$3 n hit
   while IFS=: read -r n hit; do
     fail R1 "$label" "line $n contains '$hit'"
-  done < <(
-    if [[ $readme == 1 ]]; then
-      # Drop the "Upgrading from 1.x" section: it must name the old paths.
-      awk '
-        /^## Upgrading from 1\.x/ { skip = 1; next }
-        /^## / { skip = 0 }
-        { print (skip ? "" : $0) }
-      ' "$file"
-    else
-      cat "$file"
-    fi | grep -noE -f "$patterns"
-  )
+  done < <(grep -noE -f "$patterns" "$file")
 }
 
 check_r1() { # repo-level flag: 1 when README and marketplace are in scope
@@ -453,6 +441,7 @@ check_r1() { # repo-level flag: 1 when README and marketplace are in scope
     done
   } >"$patterns"
   # Skills must say `bunx skills`. This check scans skill dirs only, not the README.
+  # UPGRADING.md is out of scope for R1: it must name the old paths.
   { cat "$patterns"; printf '%s\n' 'npx skills'; } >"$skill_patterns"
 
   for dir in "${SKILLS[@]}"; do
@@ -463,7 +452,7 @@ check_r1() { # repo-level flag: 1 when README and marketplace are in scope
     done < <(find "$ROOT/$dir" -type f | sort)
   done
   if [[ $1 == 1 ]]; then
-    [[ -f $ROOT/README.md ]] && r1_scan README.md "$ROOT/README.md" "$patterns" 1
+    [[ -f $ROOT/README.md ]] && r1_scan README.md "$ROOT/README.md" "$patterns"
     # Only the game-dev entry: the manifest also lists unrelated plugins.
     if [[ -n $ENTRY ]]; then
       printf '%s' "$ENTRY" | jq . >"$TMP/game-dev-entry.json"
