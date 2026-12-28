@@ -1174,6 +1174,48 @@ else
 $OUT"
 fi
 
+# ---------------------------------------------------------------- V1
+# v1_fixture <row>: a clean repo with an index skill, a demo reference that
+# names "Coyote time", and one vocabulary row.
+v1_fixture() {
+  new_fixture
+  printf '%s\n' '{"plugins":[{"name":"game-dev","description":"Game dev plugin","keywords":["game"],"skills":["./skills/game-dev","./skills/demo"]}]}' \
+    >"$FX/.claude-plugin/marketplace.json"
+  link_readme skills/game-dev
+  write_skill demo "A demo skill." "Read \`references/feel.md\`."
+  mkdir -p "$FX/skills/demo/references" "$FX/skills/game-dev/references"
+  printf '# Feel\n\n### Coyote time\n' >"$FX/skills/demo/references/feel.md"
+  write_skill game-dev "The index." "Read \`references/vocabulary.md\`.
+
+## Route
+
+| Need | Skill |
+|---|---|
+| Demo | \`demo\` |"
+  printf '# Vocabulary\n\n| Term | Meaning | Where |\n|---|---|---|\n%s\n' "$1" \
+    >"$FX/skills/game-dev/references/vocabulary.md"
+}
+V1_OK='| Coyote time / grace | A jump just after the ledge | `demo/references/feel.md` |'
+
+v1_fixture "$V1_OK"
+expect_pass "V1 clean vocabulary"
+
+v1_fixture '| Coyote time | A jump | `demo/references/gone.md` |'
+expect_fail V1 "vocabulary row names a missing file"
+
+v1_fixture '| Hitstop | A short freeze | `demo/references/feel.md` |'
+expect_fail V1 "the named file does not name the term"
+
+v1_fixture '| Coyote time | A jump | `other/references/feel.md` |'
+expect_fail V1 "vocabulary row names an unlisted skill"
+
+v1_fixture '| Coyote time | A jump | see the demo skill |'
+expect_fail V1 "vocabulary row without a file"
+
+v1_fixture "$V1_OK
+$V1_OK"
+expect_fail V1 "a term listed twice"
+
 # ---------------------------------------------------------------- summary
 printf '\n%s passed, %s failed\n' "$PASSED" "$FAILED"
 if [[ $FAILED -gt 0 ]]; then

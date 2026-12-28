@@ -1,0 +1,44 @@
+# Sources
+
+- Steve Swink, Game Feel (Morgan Kaufmann/Elsevier, 1st ed., 2009), ch. 1-2, 4-5, 7, 9, 11, 17 - https://shop.elsevier.com/books/game-feel/swink/978-0-12-374328-2 - supports: the numbers and tuning rules in feel-tests.md - checked 2026-11-14
+- Maddy Thorson, Celeste & Forgiveness - https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html - supports: coyote time, jump buffering with button held, halved gravity at the peak, corner correction - checked 2026-12-28
+- Maddy Thorson and Noel Berry, Celeste Player.cs - https://github.com/NoelFB/Celeste/blob/master/Source/Player/Player.cs - supports: coyote 0.1 s, variable jump 0.2 s, apex threshold 40, gravity 900, fall 160 and 240, run 90, accel 1000, reduce 400, air 0.65, corner 4 px, wall speed retention 0.06 s - checked 2026-12-28
+- Kyle Pittman, Building A Better Jump (GDC 2016 slides) - http://www.mathforgameprogrammers.com/gdc2016/GDC2016_Pittman_Kyle_BuildingABetterJump.pdf - supports: jump equations and exact constant-acceleration integration; the https page of the talk is https://gdcvault.com/play/1023148/ - checked 2026-12-28
+- Squirrel Eiserloh, Juicing Your Cameras With Math (GDC 2016 slides) - http://www.mathforgameprogrammers.com/gdc2016/GDC2016_Eiserloh_Squirrel_JuicingYourCameras.pdf - supports: trauma, linear decay, trauma squared or cubed, noise, 2D and 3D shake; session page https://gdcvault.com/play/1023146/Math-for-Game-Programmers-Juicing - checked 2026-12-28
+- Itay Keren, Scroll Back: The Theory and Practice of Cameras in Side-Scrollers - https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers - supports: names of 2D camera techniques - checked 2026-12-28
+- Rory Driscoll, Frame Rate Independent Damping using Lerp - https://www.rorydriscoll.com/2016/03/07/frame-rate-independent-damping-using-lerp/ - supports: the exponential smoothing formula - checked 2026-12-28
+- Martin Jonasson and Petri Purho, Juice It or Lose It (GDC Europe 2012) - https://gdcvault.com/play/1016487/ - supports: the term juice for added responses - checked 2026-12-28
+- SmashWiki, Hitlag - https://www.ssbwiki.com/Hitlag - supports: hitstop freezes attacker and target; damage-scaled formula - checked 2026-12-28
+- W3C, Understanding SC 2.3.1 Three Flashes or Below Threshold - https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html - supports: flash limit - checked 2026-12-28
+- W3C, Understanding SC 2.3.3 Animation from Interactions - https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html - supports: motion can be disabled - checked 2026-12-28
+- Game Accessibility Guidelines, haptics, sensitivity and remapping - https://gameaccessibilityguidelines.com/include-toggle-slider-for-any-haptics/ - supports: haptics toggle - checked 2026-12-28
+- Game Accessibility Guidelines, adjust sensitivity of controls - https://gameaccessibilityguidelines.com/include-an-option-to-adjust-the-sensitivity-of-controls/ - supports: sensitivity setting - checked 2026-12-28
+- Wikipedia, Twelve basic principles of animation - https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation - supports: squash and stretch with volume, anticipation, follow-through - checked 2026-12-28
+- Simon Clavet, Motion Matching and The Road to Next-Gen Animation (GDC 2016) - https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road - supports: what motion matching is - checked 2026-12-28
+- Unity, Kinematica package registry entry - https://packages.unity.com/com.unity.kinematica - supports: latest version 0.8.0-preview, 2020 - checked 2026-12-28
+- Vicencio-Moreira, Mandryk, Gutwin and Bateman, The effectiveness (or lack thereof) of aim-assist techniques in first-person shooter games (CHI 2014) - https://scottbateman.github.io/publication/2014-01-01-The-effectiveness-or-lack-thereof-of-aim-assist-techniques-in-first-person-shooter-games - supports: magnetism and area cursor held up best - checked 2026-12-28
+- Phaser 4.2.1, Camera.js and Shake.js - https://github.com/phaserjs/phaser/tree/v4.2.1/src/cameras/2d - supports: shake signature and Math.random offsets; follow lerp applied per frame - checked 2026-12-28
+- Phaser, Arcade Physics guide - https://docs.phaser.io/phaser/concepts/physics/arcade - supports: bodies are rectangles or circles - checked 2026-12-28
+- three.js 0.187.0, animation and MathUtils sources - https://github.com/mrdoob/three.js/tree/r187/src - supports: crossFadeTo, makeClipAdditive, MathUtils.damp - checked 2026-12-28
+- three.js, CCDIKSolver addon - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/animation/CCDIKSolver.js - supports: CCD IK for SkinnedMesh - checked 2026-12-28
+- Rapier, JavaScript character controller - https://rapier.rs/docs/user_guides/javascript/character_controller - supports: autostep, slope angles, snap to ground - checked 2026-12-28
+- Godot, Inverse Kinematics Returns to Godot 4.6 - https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/ - supports: IKModifier3D family - checked 2026-12-28
+- Godot 4.8-stable, class reference XML - https://github.com/godotengine/godot/tree/4.8-stable/doc/classes - supports: SkeletonIK3D deprecated, PhysicalBoneSimulator3D, root motion, CharacterBody3D floor settings, Input vibration and get_vector, Camera2D, Tween - checked 2026-12-28
+- Godot 4.8-stable, input.cpp - https://github.com/godotengine/godot/blob/4.8-stable/core/input/input.cpp - supports: get_vector dead zone is circular and rescaled - checked 2026-12-28
+- Unity 6.3, CharacterController.stepOffset - https://docs.unity3d.com/6000.3/Documentation/ScriptReference/CharacterController-stepOffset.html - supports: step height in metres - checked 2026-12-28
+- Unity 6.3, CharacterController.slopeLimit - https://docs.unity3d.com/6000.3/Documentation/ScriptReference/CharacterController-slopeLimit.html - supports: slope limit - checked 2026-12-28
+- Unity 6.3, Animator.applyRootMotion - https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Animator-applyRootMotion.html - supports: root motion - checked 2026-12-28
+- Unity 6.3, Inverse Kinematics - https://docs.unity3d.com/6000.3/Documentation/Manual/InverseKinematics.html - supports: SetIKPosition on humanoids - checked 2026-12-28
+- Unity 6.3, Create a ragdoll - https://docs.unity3d.com/6000.3/Documentation/Manual/wizard-RagdollWizard.html - supports: Ragdoll Wizard - checked 2026-12-28
+- Unity, Animation Rigging 1.4 Two Bone IK - https://docs.unity3d.com/Packages/com.unity.animation.rigging@1.4/manual/constraints/TwoBoneIKConstraint.html - supports: constraint with target and hint - checked 2026-12-28
+- Unity, Cinemachine 3.1 Position Composer - https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/CinemachinePositionComposer.html - supports: lookahead and damping - checked 2026-12-28
+- Unity, Cinemachine 3.1 Impulse - https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/CinemachineImpulse.html - supports: impulse source and listener - checked 2026-12-28
+- Unity, Input System 1.20 built-in processors - https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/manual/built-in-processors.html - supports: StickDeadzone and AxisDeadzone - checked 2026-12-28
+- Unity, Input System 1.20 DualSenseGamepadHID - https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/api/UnityEngine.InputSystem.DualShock.DualSenseGamepadHID.html - supports: motors and light bar methods, no trigger effect listed - checked 2026-12-28
+- Valve, ISteamInput - https://partner.steamgames.com/doc/api/isteaminput - supports: SetDualSenseTriggerEffect - checked 2026-12-28
+- MDN, Element.requestPointerLock - https://developer.mozilla.org/en-US/docs/Web/API/Element/requestPointerLock - supports: unadjustedMovement - checked 2026-12-28
+- MDN, Gamepad.vibrationActuator - https://developer.mozilla.org/en-US/docs/Web/API/Gamepad/vibrationActuator - supports: limited availability - checked 2026-12-28
+- MDN, Navigator.vibrate - https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate - supports: sticky user activation - checked 2026-12-28
+- MDN, browser-compat-data Navigator - https://github.com/mdn/browser-compat-data/blob/main/api/Navigator.json - supports: vibrate absent in Safari, removed in Firefox 129 - checked 2026-12-28
+- MDN, browser-compat-data GamepadHapticActuator - https://github.com/mdn/browser-compat-data/blob/main/api/GamepadHapticActuator.json - supports: playEffect in Chrome 68 and Safari 16.4, not Firefox - checked 2026-12-28
+- MDN, GamepadHapticActuator.effects - https://developer.mozilla.org/en-US/docs/Web/API/GamepadHapticActuator/effects - supports: dual-rumble and trigger-rumble - checked 2026-12-28

@@ -92,7 +92,7 @@ Upgrading: `foundry-vtt-module-dev` and `foundry-vtt-system-dev` are now one ski
 
 ### Game Dev
 
-Start with `game-dev`. It routes a game task to the right skill below and states the project conventions.
+Start with `game-dev`. It routes a game task to the right skill below, states the project conventions and holds a [vocabulary](skills/game-dev/references/vocabulary.md): each game-dev term, what it means and the file that says how and where to apply it.
 
 | Skill | Description |
 |-------|-------------|
@@ -104,6 +104,7 @@ Start with `game-dev`. It routes a game task to the right skill below and states
 |-------|-------------|
 | [game-design-fundamentals](skills/game-design-fundamentals/) | Design loop, core loops, difficulty, rewards |
 | [game-economy-design](skills/game-economy-design/) | Currencies, faucets and sinks, loot tables, exploit review |
+| [game-feel](skills/game-feel/) | Controls that respond and hit hard: coyote time, buffering, hitstop, camera shake, easing, aim assist, haptics |
 | [game-localization](skills/game-localization/) | Localize a game: string tables with stable IDs, plurals and formatting through Intl, text expansion, pseudo-localization |
 | [level-design](skills/level-design/) | Levels, environments, difficulty curves |
 | [mmo-design](skills/mmo-design/) | Persistent worlds: shards, economy at scale, alts, roles, guilds, endgame, live ops |
@@ -117,6 +118,7 @@ Start with `game-dev`. It routes a game task to the right skill below and states
 |-------|-------------|
 | [elevenlabs-sound-music](skills/elevenlabs-sound-music/) | SFX generation, adaptive music, voice acting |
 | [game-blender](skills/game-blender/) | Blender in a game asset pipeline: headless export, glTF and FBX, LODs, collision, baking |
+| [game-rendering](skills/game-rendering/) | Light, shadow, materials, reflections, sky, water, post effects, anti-aliasing and foliage, with what each renderer supports |
 
 #### Engineering
 
@@ -128,8 +130,10 @@ Start with `game-dev`. It routes a game task to the right skill below and states
 | [game-backend-architecture](skills/game-backend-architecture/) | Game servers, WebSocket, rooms, tick loops |
 | [game-client](skills/game-client/) | Browser game client: choose plain web, Phaser, PixiJS or Three.js/R3F; loop, input, assets, canvas sizing, cleanup |
 | [game-godot](skills/game-godot/) | Godot 4 for this stack: GDScript and C#, headless runs and export, Godot 3 traps, WebSocket client to the Bun server |
+| [game-performance](skills/game-performance/) | Client frame time: measure, find the CPU or GPU bound, fix it, prove it |
 | [game-save-load](skills/game-save-load/) | Save and load: browser and server saves, versioned format with migrations, atomic writes, cross-device conflicts |
 | [game-state-sync](skills/game-state-sync/) | Client-server sync: prediction, reconciliation, interpolation, delta compression |
+| [game-testing](skills/game-testing/) | Prove a game works: invariants, property tests, fuzzing, replays, visual regression, blind A/B review, bisecting |
 | [game-unity](skills/game-unity/) | Unity 6 for this stack: Unity CLI and batch mode, API changes, WebSocket client to the Bun server, licensing facts |
 | [gameplay-analytics](skills/gameplay-analytics/) | Retention analytics, funnels, D1/D7/D30 |
 | [matchmaking-system](skills/matchmaking-system/) | Matchmaking, lobbies, rating systems, skill-based queues |
@@ -297,7 +301,7 @@ tools/check-skills.sh --final
 bun install --frozen-lockfile && bun run typecheck
 ```
 
-- `tools/check-skills.sh` checks names, that each frontmatter is valid YAML, links, the marketplace list, the index and this README against each other, banned strings, and that each skill keeps its citations in `references/sources.md`. `.github/workflows/skills.yml` runs all three commands on every pull request and on `main`.
+- `tools/check-skills.sh` checks names, that each frontmatter is valid YAML, links, the marketplace list, the index and this README against each other, that each vocabulary row points at a file that names the term, banned strings, and that each skill keeps its citations in `references/sources.md`. `.github/workflows/skills.yml` runs all three commands on every pull request and on `main`.
 - The skill plugins in `.claude-plugin/marketplace.json` use `"source": "./skills"`, and their skill paths are relative to that folder. Keep it that way. Claude Code installs dependencies into each cached plugin version when the plugin root has a `package.json` and a lockfile, so a `./` source would copy the typecheck's `node_modules` into every install.
 - The typecheck compiles every `boilerplate/` and `templates/` file against the versions pinned in `package.json`. Each file that imports a package starts with a `// Verified against: <pkg> <version> (<date>)` line. When you bump a version, rerun the typecheck and update that line.
 - To re-verify a source, open the URL in its `references/sources.md` line and check that the page still supports the claim after `supports:`. If it does not, fix or remove the claim and the line, and update the `checked` date.

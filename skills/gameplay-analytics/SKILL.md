@@ -58,6 +58,10 @@ Events go from the game server into a Redis list, a single worker drains the lis
 
 When the client is a phone game that syncs with the server (not a server-side `track()`), the client keeps a capped queue and sends it after its save; the server checks names, schema, batch size, clock window and rate. The rules, and why an in-memory limiter must neither evict nor refuse at capacity, are in `references/client-queue-and-intake.md`.
 
+## Heatmaps
+
+Put positions on death, fail, stuck and sampled events from the server, then count them per map cell in SQL. Read `references/heatmaps.md` for the events, queries, reading rules and privacy.
+
 ## Retention targets
 
 This skill gives no D1, D7 or D30 target numbers. A benchmark only compares if its source states the same definition of "day N" as rule 6, the same platform and the same genre. Set targets from your own baseline:
@@ -84,6 +88,7 @@ This skill gives no D1, D7 or D30 target numbers. A benchmark only compares if i
 - `templates/retention-dashboard.md`: read when writing retention, funnel, session-length or DAU/MAU queries. Every query in it was run on PostgreSQL 16.
 - `templates/event-catalog.md`: copy when starting the list of events the team agrees to track.
 - `references/client-queue-and-intake.md`: read when a game client queues events on the device and sends them through a server route, or when you write a per-key rate limiter.
+- `references/heatmaps.md`: read when mapping where players die, quit or get stuck.
 - `references/sources.md`: read when you need the doc pages behind the Redis and PostgreSQL behaviour this skill relies on.
 
 ## Related skills

@@ -21,9 +21,11 @@ Read `references/design-procedures.md` when you need the long forms: prototype r
 ## Core loop
 
 - Draw the loop as action, feedback, decision, action. Every pass must contain a decision with more than one live option. A choice with one clearly best option, or options that play the same, is not a choice.
-- Prototype the moment-to-moment action first and judge how it feels before adding systems. For real-time controls, read `references/game-feel.md`.
+- Prototype the moment-to-moment action first and judge how it feels before adding systems. For real-time controls, use the `game-feel` skill.
 - Repetition of one fun action does not carry a game. Bungie's Jaime Griesemer says the point of Halo's loop was varied context (environments, weapons, enemies), not one action repeated. Vary the context of the loop.
 - Nest loops: the core loop feeds a session goal, the session goal feeds long-term progress. Write the session loop with a target session length and check progress fits it.
+
+When the loop, motivation or a second playthrough is the problem, read `references/motivation.md`: it starts with a symptom-to-term table (meta loop, flow, emergence, variable reward, photo mode and more).
 
 ## Difficulty
 
@@ -62,7 +64,7 @@ Bartle's four types (achievers, explorers, socializers, killers) describe player
 ## Files
 
 - Read `references/design-procedures.md` for prototype rules, the balance checklist, the interest curve and the playtest plan.
-- Read `references/game-feel.md` when the game has real-time controls and the input feels laggy, floaty or stiff.
+- Read `references/motivation.md` when players quit early, only do the optimal thing, find the second run the same, or you need a term such as emergence, rubber-banding, social presence or photo mode.
 - Read `references/sources.md` when you need the source behind a claim.
 - Copy `templates/gdd-template.md` when you need a short design document.
 - Copy `boilerplate/core-loop.ts` when you need a fixed-timestep system manager for a prototype.
@@ -70,6 +72,7 @@ Bartle's four types (achievers, explorers, socializers, killers) describe player
 
 ## Related skills
 
+- `game-feel` for controls, camera and input that feel laggy, floaty or stiff.
 - `game-economy-design` for currencies, sinks and balance of spending.
 - `level-design` for spaces, pacing per level and puzzles.
 - `quest-mission-design` for mission structure.

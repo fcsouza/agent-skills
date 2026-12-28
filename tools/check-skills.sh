@@ -5,7 +5,7 @@
 #
 # With no skill directory it checks every skill listed in the marketplace
 # `game-dev` entry, plus the repo-level checks (R1 on README and marketplace,
-# R2, M1, M2, P1, Z1). With directories it runs only the per-skill checks on
+# R2, M1, M2, P1, V1, Z1). With directories it runs only the per-skill checks on
 # them. Each failure prints `FAIL <ID> <path>: <message>`. Exit 1 on any
 # failure, 0 otherwise.
 #
@@ -38,8 +38,10 @@
 #   E1 with evals/game-dev present: every marketplace skill but the index has a
 #      trigger-<name>/ case, and every trigger-negative-*/graders/no-game-skill.md
 #      names every marketplace skill, game-dev included, in its input_match
+#   V1 every row of skills/game-dev/references/vocabulary.md points at a file
+#      that exists and names the term; no term is listed twice
 #   Z1 with --final, no .content-pending file remains
-ALL_IDS="N1 N2 N3 S1 R1 R2 L1 L2 M1 M2 X1 P1 C1 C2 C3 C4 C5 O1 E1 Z1"
+ALL_IDS="N1 N2 N3 S1 R1 R2 L1 L2 M1 M2 X1 P1 C1 C2 C3 C4 C5 O1 E1 V1 Z1"
 MARKETPLACE=".claude-plugin/marketplace.json"
 # Directories under skills/ that the game-dev set leaves out.
 EXCLUDED="asaas bombadil claude-agent-sdk database-performance-tuning domain-email-in-gmail encode-corrections formal-verification foundry-vtt-dev judge meta-ads nano-banana-3 nuvemshop-sdk openclaw-genie react-animations runtime-verification"
@@ -615,6 +617,46 @@ check_e1() {
   done < <(find "$evals" -maxdepth 1 -type d -name 'trigger-negative-*' -print0)
 }
 
+# V1: the vocabulary index. A row is `| Term | Meaning | `<skill>/<path>` |`.
+# The file must sit in a listed skill and name the term. A term is matched by
+# the words before " / " or " (", any case, so "Clear coat / x" needs
+# "clear coat". The header and separator rows have no backticked path.
+check_v1() {
+  local rel="skills/game-dev/references/vocabulary.md" n term path key dir listed seen="|"
+  [[ -f $ROOT/$rel ]] || return 0
+  while IFS=$'\t' read -r n term path; do
+    if [[ -z $path ]]; then
+      fail V1 "$rel" "line $n: '$term' has no backticked file in its last column"
+      continue
+    fi
+    key="${term%% / *}"
+    key="${key%% (*}"
+    key="$(printf '%s' "$key" | tr '[:upper:]' '[:lower:]')"
+    [[ $seen == *"|$term|"* ]] && fail V1 "$rel" "line $n: '$term' is listed twice"
+    seen+="$term|"
+    listed=0
+    for dir in "${SKILLS[@]}"; do
+      [[ $path == "${dir#skills/}"/* ]] && listed=1
+    done
+    if ((!listed)); then
+      fail V1 "$rel" "line $n: '$path' is not in a skill the marketplace lists"
+    elif [[ ! -f $ROOT/skills/$path ]]; then
+      fail V1 "$rel" "line $n: '$path' does not exist"
+    elif ! grep -qiF -- "$key" "$ROOT/skills/$path"; then
+      fail V1 "$rel" "line $n: '$path' does not name '$key'"
+    fi
+  done < <(awk -F'|' '
+    /^\|/ {
+      sub(/\r$/, "")
+      term = $2; path = $4
+      gsub(/^[ \t]+|[ \t]+$/, "", term); gsub(/^[ \t]+|[ \t]+$/, "", path)
+      if (term == "Term" || term ~ /^:?-+:?$/) next
+      if (path !~ /^`[^`]+`$/) path = ""
+      gsub(/`/, "", path)
+      print NR "\t" term "\t" path
+    }' "$ROOT/$rel")
+}
+
 check_z1() {
   local file
   ((FINAL)) || return 0
@@ -690,6 +732,7 @@ if ((REPO_LEVEL)); then
   ((${#SKILLS[@]})) && check_m2
   check_p1
   check_e1
+  check_v1
   check_z1
 fi
 

@@ -151,3 +151,5 @@ LODs, collision meshes and the names each engine reads are in `references/lod-co
 - `ci-cd-game`: the pipeline where a headless export or asset check can run.
 - `level-design`: the levels these assets fill.
 - `elevenlabs-sound-music`: the audio side of the same asset pipeline.
+- `game-rendering`: what the exported materials, normal maps and occlusion look like in each renderer, and which glTF material extensions survive the import.
+- `game-performance`: when LODs, impostors and compressed textures pay off.

@@ -87,6 +87,8 @@ An `AudioContext` created before a user gesture starts `suspended`; call `resume
 
 ## Performance budgets
 
+These are the limits to design against. When a game misses them, use `game-performance` to find the bound before changing anything.
+
 - Frame budget: one display refresh, 16.7 ms at 60 Hz and 8.3 ms at 120 Hz. Measure on the weakest target device.
 - Draw calls: a few hundred at most (Phaser rendering guide; R3F says 1000 is the very maximum). Instance or batch repeated objects.
 - Batches: PixiJS batches up to 16 textures, depending on hardware; alternating blend modes split batches, so group children by blend mode (PixiJS skill).
@@ -138,6 +140,9 @@ Use the `threejs-fundamentals` skill if it is installed, otherwise https://three
 
 - `game-state-sync`: the fixed-step `ClientGameLoop`, prediction, reconciliation and snapshot interpolation this client plugs into.
 - `game-backend-architecture`: the authoritative server, WebSocket rooms and tick loop the client talks to.
+- `game-feel`: movement curves, input forgiveness, camera follow, hitstop and haptics on top of this input and loop.
+- `game-rendering`: light, shadow, materials, post effects and anti-aliasing, and which three.js renderer has them.
+- `game-performance`: finding what limits the frame time, then LOD, culling, streaming and dynamic resolution.
 - `ui-ux-game`: HUD, menus, onboarding and accessibility drawn on top of the canvas.
 - `elevenlabs-sound-music`: producing the sound effects and music the client plays.
 - `level-design`: the levels the client loads and renders.

@@ -41,6 +41,16 @@ These fields are attached automatically by the `AnalyticsClient` and must be pre
 | `level_completed` | Player finishes a level/stage | `levelId`, `score` | `timeSeconds`, `stars`, `deaths`, `itemsCollected` | |
 | `level_failed` | Player fails a level/stage | `levelId` | `failReason`, `timeSeconds`, `progress` | Track `failReason` to identify difficulty spikes |
 
+### Position Events
+
+Sent by the server, for heatmaps (`references/heatmaps.md`). Add `x` and `y` to `level_failed` too when the level has space.
+
+| Event Name | Trigger | Required Properties | Optional Properties | Notes |
+|---|---|---|---|---|
+| `player_died` | A player dies | `mapId`, `x`, `y`, `cause` | `levelId` | Keep every one |
+| `player_stuck` | No progress for a set time | `mapId`, `x`, `y` | `levelId` | Set the time by playtest |
+| `position_sampled` | On an interval, never per tick | `mapId`, `x`, `y` | `levelId` | Sample whole players, not points |
+
 ### Economy Events
 
 | Event Name | Trigger | Required Properties | Optional Properties | Notes |

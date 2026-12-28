@@ -105,3 +105,6 @@ Use the `unity-cli` skill if it is installed, otherwise https://docs.unity.com/e
 - `game-anti-cheat`: server validation that treats every client as untrusted.
 - `game-blender`: making the models, textures and animations the project imports.
 - `ci-cd-game`: the pipeline that runs the build and test commands.
+- `game-feel`: movement, camera, hitstop and haptics, with the engine's node or class for each.
+- `game-rendering`: which light, shadow, post and anti-aliasing features each renderer has.
+- `game-performance`: finding the CPU or GPU bound with the engine's profilers.

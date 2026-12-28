@@ -4,11 +4,13 @@ description: >-
   Covers generating game audio with ElevenLabs (voice lines, sound effects,
   music) and Google Lyria 2 (instrumental music clips), and playing it in the
   browser through an audio state machine with crossfades, per-layer volume and
-  an unlock on the first user input. Use when a game needs sound effects, NPC
-  voice lines or a soundtrack, when music must follow game state (menu,
-  exploration, combat, boss) without hard cuts, when audio stays silent on a
-  phone until the player taps, or when choosing between ElevenLabs and Lyria
-  for music.
+  an unlock on the first user input; also positional audio, occlusion, reverb
+  and voice limits. Use when a game needs sound effects, NPC voice lines or a
+  soundtrack, when music must follow game state (menu, exploration, combat,
+  boss) without hard cuts, when audio stays silent on a phone until the player
+  taps, when players cannot tell where a sound comes from, walls and rooms do
+  not change it, too many sounds at once turn to noise, or when choosing
+  between ElevenLabs and Lyria for music.
 ---
 
 # Game Audio with ElevenLabs and Lyria
@@ -45,6 +47,17 @@ From https://elevenlabs.io/docs/overview/models#deprecated-models:
 4. Save one manifest entry per accepted file: provider, model id, prompt, length, plan or seed. Without it you cannot regenerate a track.
 5. Lyria returns WAV. Convert it to a compressed format before shipping.
 6. In the client, create the `AudioManager`, call `unlockMobile()` at startup, call `transition()` on every game-state change, and `preload()` the tracks the next state is likely to need.
+
+## Place and mix sounds
+
+`AudioManager` plays flat music, ambience, voice and effects. It does not place a sound in the world. For that, use `boilerplate/spatial-sfx.ts`, a Web Audio layer with buses, panning, occlusion, a shared reverb and a voice cap.
+
+- Keep `AudioManager` for music, ambience and voice. Play effects through `SfxLayer.play()` instead of `playSfx()`.
+- Resume the layer's `AudioContext` with `game-client/boilerplate/audio-unlock.ts`. `unlockMobile()` only covers the media elements.
+- The two keep separate volumes. Drive both from the same settings screen: `setSfxVolume()` becomes `setBusGain('sfx', value)`.
+- three.js, Godot and Unity have their own positional players. Use those there and take only the rules from the reference.
+
+Read `references/spatial-and-mix.md` when you pick how to place, muffle, vary or limit sounds, or when you layer adaptive music.
 
 ## Code examples
 
@@ -141,6 +154,8 @@ audio.playVoice('/audio/voice/merchant/greeting.mp3'); // ducks the music
 - Copy when generating voice, sound effects or music with ElevenLabs: `boilerplate/elevenlabs-audio.ts`.
 - Copy when generating instrumental clips with Lyria 2: `boilerplate/lyria-client.ts`. It needs `@google-cloud/aiplatform` and Application Default Credentials.
 - Copy when wiring playback in the browser: `boilerplate/audio-manager.ts`.
+- Copy when effects need position, occlusion, reverb, variation or a voice cap: `boilerplate/spatial-sfx.ts`.
+- Read when placing and mixing sound (HRTF, occlusion, reverb, Doppler, ambience, variation, audio LOD, adaptive music, voice limits, buses): `references/spatial-and-mix.md`.
 - Copy when defining the game's audio states: `templates/sound-config.ts`.
 - Read when writing prompts or a regeneration manifest: `templates/prompt-catalog.md`.
 - Read when checking a model id, limit or date: `references/sources.md`.
@@ -157,3 +172,6 @@ The three ElevenLabs skills come from https://github.com/elevenlabs/skills.
 ## Related skills
 
 - `game-design-fundamentals` (audio as player feedback)
+- `game-client` (audio unlock, hidden-tab pause)
+- `game-feel` (layering sound with visuals and haptics)
+- `game-performance` (measuring what audio costs)

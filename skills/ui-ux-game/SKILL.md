@@ -1,7 +1,7 @@
 ---
 name: ui-ux-game
 description: >-
-  Covers in-game interface design: HUD, menus, tutorials and onboarding, input feedback, and accessibility options. Use when building or reviewing a game's HUD, menu, tutorial, settings screen or accessibility options. Not for web or app UI outside games.
+  Covers in-game interface design: HUD, menus, tutorials and onboarding, input feedback, controller navigation, loading and waiting states, optimistic actions and accessibility options. Use when building or reviewing a game's HUD, menu, shop, inventory, tutorial or settings screen, when menus do not work with a gamepad, text is unreadable on a phone, handheld or TV, or the game feels slow while it waits for the server. Not for web or app UI outside games.
 ---
 
 # Game UI and UX
@@ -32,6 +32,23 @@ Minimal interfaces work. ICO has no health bars, no score and no map; the player
 | Item management | Grid with drag-drop, sort, filter and search |
 
 Copy `boilerplate/hud-components.ts` when you need typed HUD element shapes (health bar, resource display, notification queue, minimap, tooltip, crosshair, action bar). It has no dependencies.
+
+## Which principle answers which problem
+
+| Problem | Reach for | Read |
+|---|---|---|
+| Screen overwhelms new players | Progressive disclosure | `references/interface-principles.md` |
+| Players open the wrong tab | Information scent | same |
+| Key value gets lost | Visual hierarchy, Gestalt grouping | same |
+| Mis-taps, slow choices | Fitts's law, Hick's law, recognition over recall | same |
+| Players predict the wrong result | Mental model, consistency | same |
+| Players are lost | Wayfinding, minimap or compass, waypoints | same |
+| Wrong button hint, menus dead on a pad | Contextual prompts, focus and controller navigation | same |
+| Unreadable or cut off on handheld, phone, TV | Legibility at distance, safe area | same |
+| Press feels slow | Instant feedback, perceived latency | `references/responsiveness.md` |
+| Waiting on the server | Optimistic UI (never for currency, trade or loot), graceful degradation | same |
+| Loading is visible | Skeletons, prefetching, loading masking | same |
+| Too many requests | Debounce, throttle | same |
 
 ## Phone screens
 
@@ -68,16 +85,28 @@ Read `templates/accessibility-checklist.md` when you design or test a settings o
 - Inconsistent controls: one button, different actions on different screens.
 - Slow feedback: nothing visible within about 100 ms of input.
 - A wait over about 10 seconds with no progress display. This limit comes from Nielsen's general interface research, not from games.
+- Showing currency, trade or loot results before the server confirms them.
+- Screens with no initial focus: a pad player is stuck.
 - Accessibility bolted on at the end.
 
 ## Files
 
-- `references/sources.md`: read when you need the page behind a claim above.
+- `references/interface-principles.md`: read when you lay out or review a HUD, menu, shop, inventory, skill tree or map, add controller navigation or prompts, or check text size and safe area.
+- `references/responsiveness.md`: read when a screen waits on the server or on loading, or an action feels slow.
+- `boilerplate/optimistic-action.ts`: copy when equip, item moves or chat should show before the server answers, with rollback on refusal and timeout.
+- `boilerplate/hud-components.ts`: copy when you need typed HUD element shapes.
+- `templates/accessibility-checklist.md`: read when you design or test accessibility options.
+- `references/sources.md`: read when you need the page behind a claim.
 
 ## Related skills
 
 - `game-design-fundamentals` (feedback loops and rewards)
-- `level-design` (tutorial levels)
+- `level-design` (tutorial levels, landmarks and paths in the world)
+- `game-feel` (input, camera and animation response, haptics)
+- `game-performance` (the real delay: frame time and loading cost)
+- `game-state-sync` (prediction and reconciliation of world state)
+- `stripe-game-payments` (real-money purchases)
+- `redis-game-patterns` (server rate limits)
 - `elevenlabs-sound-music` (audio feedback)
 - `game-godot` (stretch, safe area, splash and icon settings)
 - `game-localization` (text expansion, right-to-left layout, string IDs for HUD text)

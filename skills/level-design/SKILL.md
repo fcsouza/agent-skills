@@ -28,6 +28,8 @@ Treat the mission (what the player does, in what order, and why) and the space (
 9. Tie distances to the avatar. Set platform gaps, corridor width and cover spacing from the avatar's speed and jump, and retune both together when either changes. A long, empty run at a speed that serves no gameplay makes players zone out: add objects or decisions along it.
 10. Write the three beats for the main path: introduce the mechanic in a safe place, test it with more complexity, then twist it.
 
+When players get lost, skip content or call the world dead, read `references/world-guidance.md`: landmarks, golden path, breadcrumbs, point-of-interest spacing from avatar speed, and testing with markers off.
+
 ### 4. Pacing
 
 11. Draw the interest curve for the level: intensity against progress. Draw it for each major encounter too, since the same shape repeats at every scale.
@@ -81,11 +83,13 @@ Treat the mission (what the player does, in what order, and why) and the space (
 - Copy `templates/encounter-template.md` when you design one encounter: win, fail and recovery.
 - Read `templates/difficulty-curve.md` when you plan difficulty across the game or one level, or pick difficulty modes.
 - Copy `boilerplate/difficulty-curve.ts` when code must compute a difficulty value from a level number or from the gap between player and area level. Treat the curve shapes as starting points to tune, not as tested values.
+- Read `references/world-guidance.md` when players get lost, nobody explores, or the world feels dead.
 - Read `references/sources.md` when you need the source behind a claim here.
 
 ## Related skills
 
-- `game-design-fundamentals`: the design loop, core loop and difficulty.
+- `game-design-fundamentals`: the design loop, core loop, difficulty and motivation.
+- `game-feel`: avatar movement and camera, which set the distances used here.
 - `quest-mission-design`: mission structure that overlays a level.
 - `worldbuilding`: lore and world rules behind an environment.
 - `ui-ux-game`: HUD, minimap, waypoints and the accessibility checklist.

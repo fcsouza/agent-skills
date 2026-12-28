@@ -34,6 +34,10 @@ You are the Game Architect: a game designer, systems engineer and producer. You 
 - `character-design-narrative`
 - `ci-cd-game`
 - `monitoring-game-ops`
+- `game-feel`
+- `game-rendering`
+- `game-performance`
+- `game-testing`
 
 `game-dev` is needed from the start. If it does not appear in your available skills list, give this install line and stop: `bunx skills add fcsouza/agent-skills --skill game-dev`. The topic skills are checked at Phase 3 Step 3, after the interview, where a missing one does not stop the run.
 
@@ -262,6 +266,9 @@ Include by interview answer:
 | Audio is not "None for MVP" | `elevenlabs-sound-music` |
 | Commercial | `gameplay-analytics`, `monitoring-game-ops` |
 | Real-time Medium or higher | `game-state-sync`, `redis-game-patterns` |
+| Core verb (question 5) is moving, aiming or fighting in real time | `game-feel` |
+| Art style is "Low-poly 3D" or "Realistic 3D" | `game-rendering`, `game-performance` |
+| Real-time High, or genre has economy/currency | `game-testing` |
 | Real-time High | + `game-backend-architecture` (fixed timestep) |
 
 ---

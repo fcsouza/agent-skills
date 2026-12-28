@@ -19,7 +19,7 @@
     {
       "name": "game-dev",
       "source": "./skills",
-      "description": "Game development skills: design, engineering, narrative, infrastructure and eight workflow commands, with an index skill that routes to them.",
+      "description": "Game development skills: design, game feel, rendering, engineering, testing, narrative, infrastructure and eight workflow commands, with an index skill that routes to them and a vocabulary of game terms.",
       "keywords": [
         "game-dev",
         "game-design",
@@ -43,10 +43,14 @@
         "./game-client",
         "./game-design-fundamentals",
         "./game-economy-design",
+        "./game-feel",
         "./game-godot",
         "./game-localization",
+        "./game-performance",
+        "./game-rendering",
         "./game-save-load",
         "./game-state-sync",
+        "./game-testing",
         "./game-unity",
         "./gameplay-analytics",
         "./level-design",
