@@ -9,7 +9,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { inside } from './paths';
 
@@ -69,29 +69,34 @@ export function readLog(out: string): PaintLog {
 	return log;
 }
 
-/** A lock older than this was left by a killed run: a change takes milliseconds. */
-const STALE_LOCK_MS = 10_000;
+/** A change takes milliseconds, so a lock held for this long was left by a killed run. */
+const LOCK_WAIT_MS = 10_000;
 
-/** Reads the log, changes it and writes it back, one process at a time. */
-export function updateLog<T>(out: string, change: (log: PaintLog) => T): T {
+/**
+ * Reads the log, changes it and writes it back, one process at a time. A lock
+ * left behind is never removed here: two waiting runs could both take it over.
+ */
+export function updateLog<T>(out: string, change: (log: PaintLog) => T, waitMs = LOCK_WAIT_MS): T {
 	mkdirSync(out, { recursive: true });
 	const lock = `${logPath(out)}.lock`;
+	const limit = Date.now() + waitMs;
 	for (;;) {
 		try {
 			closeSync(openSync(lock, 'wx'));
 			break;
 		} catch (error) {
 			if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-			const held = statSync(lock, { throwIfNoEntry: false });
-			if (held && Date.now() - held.mtimeMs > STALE_LOCK_MS) rmSync(lock, { force: true });
-			else Bun.sleepSync(20);
+			if (Date.now() > limit) throw new Error(`the log is locked. If no other run is using this folder, delete ${lock}`);
+			Bun.sleepSync(20);
 		}
 	}
 	try {
 		const log = readLog(out);
 		const result = change(log);
 		const tmp = `${logPath(out)}.tmp`;
-		writeFileSync(tmp, `${JSON.stringify(log, null, '\t')}\n`);
+		// A new file, so a planted link is not written through.
+		rmSync(tmp, { force: true });
+		writeFileSync(tmp, `${JSON.stringify(log, null, '\t')}\n`, { flag: 'wx' });
 		renameSync(tmp, logPath(out));
 		return result;
 	} finally {

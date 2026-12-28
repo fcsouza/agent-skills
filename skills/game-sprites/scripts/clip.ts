@@ -186,10 +186,10 @@ export function checkSeconds(seconds: number, pinned: boolean) {
 	}
 }
 
-/** Waits for an uploaded result to be ready, then saves it. The key only goes to the API's own host. */
 /** The API no longer has this file, or never finished it. */
 class GoneError extends Error {}
 
+/** Waits for an uploaded result to be ready, then saves it. The key only goes to the API's own host. */
 export async function download(fileId: string, to: string, api: Api, pollMs = 5000): Promise<void> {
 	const base = api.baseUrl ?? BASE_URL;
 	const headers = { 'x-goog-api-key': apiKey(api) };
@@ -227,8 +227,8 @@ export async function generate(c: ClipRequest, padded: string, aspect: Aspect, o
 		const file = join(o.out, done.files[0] ?? '');
 		return { video: file, status: done.accepted ? 'accepted' : done.requestSha256 === requestSha256 ? 'kept' : 'stale', costUsd: 0 };
 	}
-	// Paid for earlier, never downloaded.
-	let entry = log.pictures.findLast((e) => e.id === id && e.status === 'failed' && e.remoteFile && e.requestSha256 === requestSha256);
+	// Paid for earlier, never downloaded. `--redo` gives it up and pays for a new one.
+	let entry = o.redo ? undefined : log.pictures.findLast((e) => e.id === id && e.status === 'failed' && e.remoteFile && e.requestSha256 === requestSha256);
 	let inline: string | undefined;
 	let costUsd = 0;
 	if (!entry) {

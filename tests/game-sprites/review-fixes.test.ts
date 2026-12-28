@@ -4,7 +4,11 @@ import { describe, expect, test } from 'bun:test';
 import { type AnimFile, type Clip, validateAnim } from '../../skills/game-sprites/boilerplate/anim-types';
 import { type PhaserSprite, showAt } from '../../skills/game-sprites/boilerplate/phaser-anims';
 import { type PixiClipSprite, playClip } from '../../skills/game-sprites/boilerplate/pixi-anims';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { buildFrames } from '../../skills/game-sprites/scripts/frames';
+import { readLog, updateLog } from '../../skills/game-sprites/scripts/gemini';
 import { lint } from '../../skills/game-sprites/scripts/paint';
 import { combat, fromAseprite } from '../../skills/game-sprites/scripts/pack';
 import { snapPicture } from '../../skills/game-sprites/scripts/pixelgrid';
@@ -26,6 +30,9 @@ test('a rebuild keeps flags, loop and mirrors, and stops before it drops hand wo
 	expect(() => build('idle', 3, previous)).toThrow('--discard');
 	expect(() => build('run', 2, previous)).toThrow("the clip 'idle'");
 	expect(build('run', 2, previous, true).warnings.join()).toContain('dropped');
+	const drawn = structuredClone(previous);
+	drawn.clips.idle_w = structuredClone(previous.clips.idle!);
+	expect(() => buildFrames({ name: 'hero', style: 'pixel', clips: [{ name: 'idle', pictures: [hero(), hero()] }], mirrors: { idle_w: 'idle' }, previous: drawn })).toThrow('now a mirror');
 });
 
 test('a hit on a short last frame lands on a tick the server reaches', () => {
@@ -79,4 +86,46 @@ describe('adapters', () => {
 		for (let i = 0; i < 3; i++) playClip(sprite, one, { 'a/0': {} }, 'hit', (name) => heard.push(name));
 		expect(heard).toEqual(['boom']);
 	});
+});
+
+describe('the log', () => {
+	const inFolder = (run: (dir: string) => void) => {
+		const dir = mkdtempSync(join(tmpdir(), 'log-'));
+		try {
+			run(dir);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	};
+	const entry = { key: 'k', id: 'a', files: [], costUsd: 1 } as never;
+
+	test('a lock left behind, or a planted one, stops the run and stays', () =>
+		inFolder((dir) => {
+			const lock = join(dir, 'paint-log.json.lock');
+			writeFileSync(lock, '');
+			expect(() => updateLog(dir, () => 0, 50)).toThrow(`delete ${lock}`);
+			expect(existsSync(lock)).toBeTrue();
+			rmSync(lock);
+			symlinkSync(join(dir, 'nowhere'), lock);
+			expect(() => updateLog(dir, () => 0, 50)).toThrow('locked');
+		}));
+
+	test('a planted link in place of the temporary file is not written through', () =>
+		inFolder((dir) => {
+			const outside = join(dir, 'outside.txt');
+			writeFileSync(outside, 'keep');
+			const out = join(dir, 'out');
+			updateLog(out, () => 0);
+			symlinkSync(outside, join(out, 'paint-log.json.tmp'));
+			updateLog(out, (log) => log.pictures.push(entry));
+			expect(readFileSync(outside, 'utf8')).toBe('keep');
+			expect(readLog(out).pictures).toHaveLength(1);
+		}));
+
+	test('a change that throws releases the lock and leaves the log', () =>
+		inFolder((dir) => {
+			updateLog(dir, (log) => log.pictures.push(entry));
+			expect(() => updateLog(dir, () => { throw new Error('no'); })).toThrow('no');
+			expect(updateLog(dir, (log) => log.pictures.length, 50)).toBe(1);
+		}));
 });

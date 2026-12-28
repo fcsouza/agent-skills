@@ -555,13 +555,15 @@ export async function run(pictures: Picture[], o: RunOptions): Promise<Result[]>
 			status: 'failed',
 			at: new Date().toISOString(),
 		};
+		// Before the money is reserved: a reference it cannot send stops here.
+		const body = imageBody(p, thinking);
 		const refused = reserve(o.out, entry, o.budgetUsd);
 		if (refused) {
 			results.push({ id: p.id, status: 'budget', estimatedUsd, note: refused });
 			break;
 		}
 		try {
-			const interaction = await interact(imageBody(p, thinking), o);
+			const interaction = await interact(body, o);
 			const usage = tokenUsage(interaction);
 			entry.interactionId = interaction.id ?? null;
 			entry.usage = usage;

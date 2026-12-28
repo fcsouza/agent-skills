@@ -444,7 +444,11 @@ export const buildFrames = (options: BuildOptions): Built => {
 		}
 		file.clips[clip.name] = built;
 	}
-	for (const [mirror, mirrorOf] of Object.entries(mirrors)) file.clips[mirror] = { mirrorOf };
+	for (const [mirror, mirrorOf] of Object.entries(mirrors)) {
+		const old = previous?.clips[mirror];
+		if (old && !isMirror(old)) lost.push(`the drawn clip '${mirror}' (now a mirror)`);
+		file.clips[mirror] = { mirrorOf };
+	}
 	const left = Object.entries(previous?.clips ?? {}).filter(([old]) => !Object.hasOwn(file.clips, old));
 	for (const [old, clip] of left) {
 		// A mirror needs no pictures, so it stays while its source does.
