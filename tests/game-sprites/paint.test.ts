@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { encodePng } from '../../skills/game-sprites/scripts/image';
@@ -284,5 +284,40 @@ describe('printed commands', () => {
 			writeFileSync(file, JSON.stringify({ name: 'hero', style: 'hd', identity: 'a hero', proportions: 'five heads tall', ...plan }));
 			expect(() => readPlan(file)).toThrow('not a safe');
 		}
+	});
+});
+
+describe('files stay in their folder', () => {
+	const box = mkdtempSync(join(tmpdir(), 'paint-box-'));
+	afterAll(() => rmSync(box, { recursive: true, force: true }));
+	const elsewhere = join(box, 'elsewhere');
+	mkdirSync(elsewhere);
+	writeFileSync(join(elsewhere, 'private.png'), square());
+
+	test('a log that names a file outside is refused', () => {
+		const out = join(box, 'out');
+		mkdirSync(out);
+		symlinkSync(join(elsewhere, 'private.png'), join(out, 'link.png'));
+		for (const file of ['../elsewhere/private.png', join(elsewhere, 'private.png'), 'link.png']) {
+			const entry = { id: 'master-1', step: 'master', status: 'done', accepted: true, files: [file], costUsd: 0 };
+			writeFileSync(join(out, 'paint-log.json'), JSON.stringify({ version: 1, pictures: [entry] }));
+			expect(() => masterFile(out)).toThrow('refused');
+			expect(() => pictureFile(out, 'master-1')).toThrow('refused');
+		}
+	});
+
+	test('poses are not read from or written outside the plan folder', () => {
+		const dir = join(box, 'plan');
+		const frames = join(box, 'frames');
+		for (const d of [dir, frames]) mkdirSync(d);
+		writeFileSync(join(frames, '00.png'), square());
+		const plan = join(dir, 'plan.json');
+		const base = { name: 'hero', style: 'hd', identity: 'a hero', proportions: 'five heads tall' };
+		writeFileSync(plan, JSON.stringify({ ...base, moves: { run: { drawings: [{ id: '01', pose: '../elsewhere/private.png' }] } } }));
+		expect(() => readPlan(plan)).toThrow('refused');
+		writeFileSync(plan, JSON.stringify(base));
+		symlinkSync(elsewhere, join(dir, 'poses'));
+		expect(() => addPoses(plan, 'run', frames, [0])).toThrow('refused');
+		expect(readdirSync(elsewhere)).toEqual(['private.png']);
 	});
 });

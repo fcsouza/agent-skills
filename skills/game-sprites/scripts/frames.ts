@@ -33,11 +33,12 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve, sep } from 'node:path';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { type AnimFile, type Clip, isMirror, isSafeFrameName, isSafeName, validateAnim } from '../boilerplate/anim-types';
 import { components, fail, growMask, load, type Raster, save, writeRgba } from './image';
 import { parseHex, type RGB } from './matte';
+import { inside } from './motion';
 import { lockPalette } from './pixelgrid';
 
 export type Anchor = 'stance' | 'hip';
@@ -439,13 +440,6 @@ export const buildFrames = (options: BuildOptions): Built => {
 	return { file, images, scale, warnings };
 };
 
-/** A path under `root`, refused when a name would leave it. */
-const inside = (root: string, name: string) => {
-	const path = resolve(root, name);
-	if (!path.startsWith(resolve(root) + sep)) throw new Error(`'${name}' leaves the output folder`);
-	return path;
-};
-
 /** Writes the PNGs and `<name>.anim.json` under `root`; returns the json's path. */
 export const writeFrames = ({ file, images }: Built, root: string): string => {
 	if (!isSafeName(file.name)) throw new Error(`'${file.name}' is not a safe name`);
@@ -453,8 +447,8 @@ export const writeFrames = ({ file, images }: Built, root: string): string => {
 		if (!isSafeFrameName(id)) throw new Error(`'${id}' is not a safe frame name`);
 		return [inside(root, `${id}.png`), image] as const;
 	});
-	for (const [path, image] of targets) writeRgba(image.data, image, path);
 	const json = inside(root, `${file.name}.anim.json`);
+	for (const [path, image] of targets) writeRgba(image.data, image, path);
 	save(json, Buffer.from(`${JSON.stringify(file, null, '\t')}\n`));
 	return json;
 };

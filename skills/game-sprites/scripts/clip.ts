@@ -33,6 +33,7 @@ import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fail, load, type Raster, type Size, writeRgba } from './image';
 import { softMatte } from './matte';
+import { inside } from './motion';
 import {
 	type Api,
 	ApiError,
@@ -208,7 +209,7 @@ export interface GenerateOptions extends Api {
 /** Returns the clip's path, paying only when there is no finished or pending one. */
 export async function generate(c: ClipRequest, padded: string, aspect: Aspect, o: GenerateOptions) {
 	const id = `clip-${c.name}`;
-	const dir = join(o.out, 'clips', c.name);
+	const dir = inside(o.out, `clips/${c.name}`);
 	const body = videoBody(c, padded, aspect);
 	const requestSha256 = sha256(JSON.stringify(body));
 	const log = readLog(o.out);
@@ -386,7 +387,7 @@ async function main(argv: string[]) {
 		fixes: opt.fix ?? [],
 	};
 	clipPrompt(request);
-	const dir = join(out, 'clips', name);
+	const dir = inside(out, `clips/${name}`);
 	mkdirSync(dir, { recursive: true });
 	const padded = join(dir, 'first.png');
 	const pad = await padStill(need('still'), padded, request.key, request.resolution);
@@ -406,7 +407,7 @@ async function main(argv: string[]) {
 			});
 	if (made.status === 'stale') warnings.push('the request changed since this clip was made: add --redo to pay for a new take');
 	const raw = await extractFrames(made.video, join(dir, 'raw'), pad, Number(opt.fps), request.loop);
-	const frames = join(out, 'frames', name);
+	const frames = inside(out, `frames/${name}`);
 	const matte = await matteFrames(raw, frames, request.key);
 	return {
 		...made,

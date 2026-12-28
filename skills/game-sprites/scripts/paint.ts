@@ -39,6 +39,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFil
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { alphaStats, fail, load, writeRgba } from './image';
+import { inside } from './motion';
 
 export const MODEL = 'gemini-nano-banana-3';
 export const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
@@ -141,11 +142,13 @@ const NAME = /^[a-z0-9][a-z0-9_-]*$/i;
 
 const logPath = (out: string) => join(out, 'paint-log.json');
 
+/** Every file the log names must lie in `out`: a log can come from someone else. */
 export function readLog(out: string): PaintLog {
 	const file = logPath(out);
 	if (!existsSync(file)) return { version: 1, pictures: [] };
 	const log = JSON.parse(readFileSync(file, 'utf8')) as PaintLog;
 	if (log.version !== 1 || !Array.isArray(log.pictures)) throw new Error(`${file} is not a paint log of version 1`);
+	for (const entry of log.pictures) for (const name of entry.files ?? []) inside(out, name);
 	return log;
 }
 
@@ -258,7 +261,7 @@ export function checkPlan(plan: Plan, root = '.'): Plan {
 	}
 	const moves = Object.entries(plan.moves ?? {}).map(([name, { drawings }]) => [
 		name,
-		{ drawings: drawings.map((d) => (d.pose ? { ...d, pose: resolve(root, d.pose) } : d)) },
+		{ drawings: drawings.map((d) => (d.pose ? { ...d, pose: inside(root, d.pose) } : d)) },
 	]);
 	return {
 		...plan,
@@ -607,6 +610,7 @@ const hashed = (out: string, refs: Ref[]) =>
 export function freeName(out: string, id: string, ext: string): string {
 	let name = `${id}${ext}`;
 	for (let n = 2; existsSync(join(out, name)); n += 1) name = `${id}.${n}${ext}`;
+	inside(out, name);
 	return name;
 }
 
@@ -625,8 +629,7 @@ async function inspect(file: string): Promise<string[]> {
 /** The command for a provider this skill cannot call. Prompt and input go to files beside the log. */
 function handOff(p: Picture, o: RunOptions): Result {
 	const provider = o.provider as 'codex' | 'agy';
-	const dir = join(o.out, 'prompts');
-	mkdirSync(dir, { recursive: true });
+	mkdirSync(inside(o.out, 'prompts'), { recursive: true });
 	const list = p.refs.map((r, i) => `${i + 1}. ${relative(o.out, r.file)}`).join('\n');
 	const art = `Aspect ratio ${p.aspect}.\n<art_direction>\n${p.prompt}\n</art_direction>`;
 	let file: string;
@@ -634,7 +637,7 @@ function handOff(p: Picture, o: RunOptions): Result {
 	if (provider === 'codex') {
 		file = `prompts/${p.id}.codex.txt`;
 		writeFileSync(
-			join(o.out, file),
+			inside(o.out, file),
 			`Generate a new image using tools.image_gen__imagegen exactly once, called via functions.exec. Use no other tool.${p.refs.length ? ' The attached images are the reference images, in the order the art direction names them; pass them to the image tool as references.' : ''}\n${art}\nAfter success return only the generated image path.\n`,
 		);
 		const images = p.refs.map((r) => ` --image=${shq(relative(o.out, r.file))}`).join('');
@@ -642,7 +645,7 @@ function handOff(p: Picture, o: RunOptions): Result {
 	} else {
 		file = `prompts/${p.id}.agy.jsonl`;
 		const content = `Generate exactly one image with your image generator, giving it the art direction below verbatim.${p.refs.length ? ` Give it these reference images in this order:\n${list}\n` : ''} Use no other tool.\n${art}\nSave the image and reply with only its file path.`;
-		writeFileSync(join(o.out, file), `${JSON.stringify({ event: 'user', message: { role: 'user', content } })}\n`);
+		writeFileSync(inside(o.out, file), `${JSON.stringify({ event: 'user', message: { role: 'user', content } })}\n`);
 		command = `cd -- ${shq(o.out)} && agy --input-format stream-json --output-format stream-json --mode accept-edits < ${shq(file)}`;
 	}
 	return {
@@ -826,13 +829,13 @@ export function addPoses(planFile: string, name: string, frames: string, picks: 
 		return file;
 	});
 	const root = dirname(resolve(planFile));
-	mkdirSync(join(root, 'poses', name), { recursive: true });
-	const drawings = sources.map((source, i) => {
+	const drawings = sources.map((_, i) => {
 		const id = String(i + 1).padStart(2, '0');
-		const pose = `poses/${name}/${id}.png`;
-		copyFileSync(source, join(root, pose));
-		return { id, pose };
+		return { id, pose: `poses/${name}/${id}.png` };
 	});
+	const targets = drawings.map((d) => inside(root, d.pose));
+	mkdirSync(join(root, 'poses', name), { recursive: true });
+	sources.forEach((source, i) => copyFileSync(source, targets[i]!));
 	const next = { ...plan, moves: { ...plan.moves, [name]: { drawings } } };
 	checkPlan(next, root);
 	writeFileSync(planFile, `${JSON.stringify(next, null, '\t')}\n`);

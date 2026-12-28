@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type Clip, validateAnim } from '../../skills/game-sprites/boilerplate/anim-types';
@@ -109,6 +109,19 @@ describe('buildFrames', () => {
 		const built = build('hero', 'idle', run());
 		built.images.set('../escape', coin());
 		expect(() => writeFrames(built, dir)).toThrow('safe frame name');
+	});
+
+	test('a symlink on the way out is refused before anything is written', () => {
+		const box = mkdtempSync(join(tmpdir(), 'frames-link-'));
+		const elsewhere = join(box, 'elsewhere');
+		const out = join(box, 'out');
+		for (const d of [elsewhere, out]) mkdirSync(d);
+		const built = buildFrames({ name: 'hero', style: 'pixel', clips: [{ name: 'idle', pictures: run() }] });
+		symlinkSync(join(elsewhere, 'new.json'), join(out, 'hero.anim.json'));
+		expect(() => writeFrames(built, out)).toThrow('refused');
+		expect(readdirSync(out)).toEqual(['hero.anim.json']);
+		expect(readdirSync(elsewhere)).toEqual([]);
+		rmSync(box, { recursive: true, force: true });
 	});
 });
 
