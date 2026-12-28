@@ -1,10 +1,14 @@
 <h1 align="center">
-  <a href="examples/"><img src="examples/media/banner.gif" width="920" alt="Agent Skills. Below the title, a pixel-art hero fights a giant straw man at dusk"></a>
+  <a href="https://claude.ai/artifact/Pm5kBghHe6gFsXWC3j3Y1V"><img src="examples/media/banner.gif" width="920" alt="Agent Skills. Below the title, a pixel-art hero fights a giant straw man at dusk"></a>
 </h1>
 
 <p align="center">
   Folders of instructions and scripts that a coding agent reads when the task calls for it.<br>
   A coding agent made the game above with the skills in this repository.
+</p>
+
+<p align="center">
+  <a href="https://claude.ai/artifact/Pm5kBghHe6gFsXWC3j3Y1V"><img src="examples/media/play-button.png" width="260" alt="Play it now, in your browser"></a>
 </p>
 
 <p align="center">
