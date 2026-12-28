@@ -1,6 +1,6 @@
 # Three.js and React Three Fiber client
 
-Checked against `three` 0.187.0 (r187), `@types/three` 0.187.0 and `@react-three/fiber` 9.8.2. Each rule names its source; full citations are in `sources.md`. "This skill's rule" marks a choice no source states.
+Checked against `three` 0.188.0 (r188), `@types/three` 0.188.0 and `@react-three/fiber` 9.8.2 on 2026-12-28. Each rule names its source; full citations are in `sources.md`. "This skill's rule" marks a choice no source states.
 
 ## Vendor skills first
 
@@ -17,14 +17,15 @@ No official page compares them. This skill's rule:
 
 - Install `three` from npm and use a build tool; the manual calls this the recommended approach. Addons import from `three/addons/...` inside the same package. Import every three.js file from one version: mixed sources can duplicate code or break the app (three.js manual, Installation).
 - `llms.txt` tells agents to load three.js through an import map, never the old script tag. That is the no-bundler path; with Bun or Vite, use the npm package.
-- Types: `bun add -d @types/three@0.187.0`, matching `three`.
+- Types: `bun add -d @types/three@0.188.0`, matching `three`.
+- pmndrs `postprocessing` 6.39.6, the newest release, declares `three` `>= 0.168.0 < 0.188.0`. Bun 1.5.0 installs it beside 0.188.0 without a warning. A chain of bloom, depth of field, vignette, SMAA, tone mapping and god rays rendered on r188 with no shader error (run 2026-12-28), but the author does not support that pair yet. This skill's rule: pin `three` 0.187.0 while a shipped game depends on `postprocessing`, or use three's own passes on 0.188.0.
 - This skill's rule: for plain three.js, Bun's HTML dev server (`bun ./index.html`, see `references/web.md`) is the lighter path; no three.js page covers Bun, so confirm with one `bun build` before you rely on it. For R3F, a React app, keep the Vite setup the React app already uses.
 
 ## Loop and timing
 
 - Drive frames with `renderer.setAnimationLoop(callback)`; the docs advise it over a hand-written `requestAnimationFrame` (WebGLRenderer docs). With `WebGPURenderer` it also makes sure the asynchronous init has finished before the first frame; with your own loop, `await renderer.init()` first (manual, WebGPURenderer).
 - Use `THREE.Timer`, not `Clock`: `Clock` is deprecated since r183, and `Timer` moved into core in r179 (Migration Guide). Call `timer.update(timestamp)` once per frame, then `getDelta()` returns the same value however often you call it. `timer.connect(document)` uses the Page Visibility API to avoid a huge delta after a hidden tab (Timer docs).
-- Under R3F 9 with three r183 or later, the console shows "Clock: This module has been deprecated" once: R3F 9.8.2's store creates `new THREE.Clock()` (`packages/fiber/src/core/store.ts`), and three's `Clock` constructor logs that warning (`src/core/Clock.js` at r187). It is expected and needs no action in your code.
+- Under R3F 9 with three r183 or later, the console shows "Clock: This module has been deprecated" once: R3F 9.8.2's store creates `new THREE.Clock()` (`packages/fiber/src/core/store.ts`), and three's `Clock` constructor logs that warning (`src/core/Clock.js` at r188). It is expected and needs no action in your code.
 - R3F: `useFrame((state, delta) => ...)` runs before each rendered frame; delta is in seconds (R3F hooks). Move by `delta`, not fixed amounts, or speed depends on the refresh rate (R3F pitfalls).
 - R3F 9 computes delta with `state.clock.getDelta()` (`packages/fiber/src/core/loop.ts` at v9.8.2), and that file has no visibility handling. This skill's rule: clamp delta after a hidden tab.
 
@@ -68,5 +69,9 @@ This skill's rule:
 - `THREE.Clock` (deprecated r183) and an addon import of `Timer` (core since r179).
 - `RGBELoader` is `HDRLoader` since r180.
 - `renderAsync()` on `WebGPURenderer` (deprecated r181).
+- WebGL add-ons that r188 removed: `SSRPass`, `GTAOPass`, `SAOPass`, `SSAOPass`, `TAARenderPass`, `SavePass`, `Refractor`, `Water2`, `ProgressiveLightMap` and shaders such as `GammaCorrectionShader`. The import fails at build time. Replacements: `game-rendering`.
+- `LightProbe` (r188): still constructs, warns, and lights nothing. Use `scene.environment` or a probe grid.
+- `new WebGPURenderer({ trackTimestamp: true })` and `resolveTimestampsAsync()` (r188): both only warn now, and the call returns `null`. Use `GPUTimer` (`game-performance`). The Migration Guide does not list this one.
+- `Object3D.DEFAULT_MATRIX_AUTO_UPDATE` and `DEFAULT_MATRIX_WORLD_AUTO_UPDATE` (deprecated r188): set the property on each object.
 - R3F 9: the Canvas `Props` type is `CanvasProps`, and hardcoded JSX types such as `MeshProps` are gone; use `ThreeElements['mesh']` (R3F v9 migration guide).
 - Fiber 8 pairs with React 18; fiber 9 with React 19 (R3F introduction).

@@ -13,7 +13,7 @@ Read when a character looks stiff or sliding, or animation delays control. In a 
 
 ## Stacks
 
-| Need | three.js 0.187 / R3F | Godot 4 | Unity 6 |
+| Need | three.js 0.188 / R3F | Godot 4 | Unity 6 |
 |---|---|---|---|
 | Play and blend | `AnimationMixer`, `AnimationAction.crossFadeTo` | `AnimationTree` | `Animator` |
 | Additive layers | `AnimationUtils.makeClipAdditive` | blend tree nodes | layers and Avatar Masks |

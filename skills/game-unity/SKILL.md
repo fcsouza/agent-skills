@@ -16,16 +16,19 @@ Unity is a C# engine with an editor, its own asset pipeline and its own licence.
 
 ## Version
 
-Target **Unity 6.3 LTS** (editor version 6000.3; the newest patch on 2026-11-14 is 6000.3.28f1, released Nov 3, 2026). Unity supports 6.3 LTS until December 2027.
+Checked on 2026-12-28. Read `ProjectSettings/ProjectVersion.txt` first: an existing project's version wins over any target.
 
-- Unity 6.6 (6000.6.9f1, Nov 12, 2026) is the newest Update release. Unity calls Update releases production-ready, but each is supported only until the next one ships. Code written for 6.3 can warn or break on 6.6: `references/api-traps.md` lists the changes from 6.4 to 6.6.
-- Unity 6.7 is in beta and Unity 7.0 in alpha (the manual's own labels). Unity announced CoreCLR, .NET 10 and C# 14 for Unity 7, with a preview in December 2026 and a full release targeted for Q1 2027. Do not write Unity 7 code for a 6.x project.
-- The language is C# 9.0 on Roslyn, in both 6.3 and 6.6, with gaps: no init-only setters, covariant returns or module initializers. Records need a hand-declared `System.Runtime.CompilerServices.IsExternalInit`. An agent trained on modern .NET writes C# 10 to 14 by default; it will not compile.
-- Read docs pinned to your version: `https://docs.unity.com/en-us/engine/6000.3/...`. Pages without a version, and package docs at `@latest`, describe newer editors. Every manual page also serves Markdown when you add `.md` to its path, and `https://docs.unity.com/llms.txt` indexes each product.
+- **New project: Unity 6.7 LTS** (editor version 6000.7). It shipped on December 9, 2026; the newest patch is 6000.7.1f1 (December 17). Unity promises two years of support, plus one for Enterprise and Industry, and states no end date. This skill's rule: take the newest patch, and stay on 6.3 if a package you need has no 6.7 version yet.
+- **Existing 6.3 LTS project: stay** (newest patch 6000.3.31f1). Unity supports 6.3 until December 2027. Upgrade as a task of its own, because it crosses every change from 6.4 to 6.7 in `references/api-traps.md`.
+- Unity's support page still names 6.3 as the latest LTS. Its Unity 6 releases page and the release list name 6.7.
+- Unity calls Update releases (6.4, 6.5, 6.6) production-ready, but supports each only until the next release ships. Do not start on one.
+- Unity 7.0 is in beta. Unity announced CoreCLR, .NET 10 and C# 14 for it, with a full release targeted for Q1 2027. In 6.7 CoreCLR is experimental, for desktop Players only, and "not suitable for production use". Do not write Unity 7 code for a 6.x project.
+- The language is C# 9.0 on Roslyn, in 6.3, 6.6 and 6.7, with gaps: no init-only setters, covariant returns or module initializers. Records need a hand-declared `System.Runtime.CompilerServices.IsExternalInit`. An agent trained on modern .NET writes C# 10 to 14 by default; it will not compile.
+- Read docs pinned to your version: `https://docs.unity.com/en-us/engine/6000.7/...`. Pages without a version describe 7.0, and package docs at `@latest` can be newer than your editor. Every manual page also serves Markdown when you add `.md` to its path, and `https://docs.unity.com/llms.txt` indexes each product.
 
 ## What an agent can do without the Editor window
 
-1. **Install Editors, manage projects, build and test from the Unity CLI** (`unity`, 1.0.0, GA on November 12, 2026; Unity Hub installs it by default). `unity install` installs an Editor, `unity projects` lists, creates and opens projects, `unity build` builds in batch mode, `unity test` runs Edit Mode and Play Mode tests and writes an NUnit report, `unity run` runs a project in batch mode, `unity recompile` reports compile errors from a running Editor. Details and exit codes: `references/project-and-cli.md`.
+1. **Install Editors, manage projects, build and test from the Unity CLI** (`unity`, 1.3.0 on December 3, 2026; Unity Hub installs it by default). `unity install` installs an Editor, `unity projects` lists, creates and opens projects, `unity build` builds in batch mode, `unity test` runs Edit Mode and Play Mode tests and writes an NUnit report, `unity run` runs a project in batch mode, `unity recompile` reports compile errors from a running Editor. Details and exit codes: `references/project-and-cli.md`.
 2. **Fall back to raw Editor arguments** when the CLI is not installed: `-batchmode -projectPath <path> -executeMethod Class.Method -logFile <path>`, plus `-runTests` for tests. Read the traps in `references/project-and-cli.md` before you add `-quit`.
 3. **Drive a running Editor** through the CLI and the Unity Pipeline package (Unity 6.0 or later; a local HTTP API on localhost): `unity status`, `unity command`, `unity eval`. This is how an agent edits scenes, GameObjects and prefabs. Ask the user to open the Editor; do not start a second one on the same project.
 4. **Edit C# freely.** Scripts are plain text. After an edit, a running Editor recompiles when it refreshes (on focus with Auto-Refresh, on Assets > Refresh, or on `AssetDatabase.Refresh`); from the terminal, run `unity recompile`.
@@ -45,13 +48,15 @@ The full list, with the version that changed each one, is in `references/api-tra
 - `Rigidbody.velocity` and `drag` are obsolete in favour of `linearVelocity` and `linearDamping`.
 - The legacy Input Manager is deprecated and will be removed. Use the Input System package (`references/assets-and-input.md`).
 - 6.5 replaced `InstanceID` with `EntityId`; `GetInstanceID()` becomes `GetEntityId()`, and the id no longer fits in an `int`.
+- From 6.6 the Editor enters Play mode without a domain reload by default, so static fields and static event handlers keep their values between runs. Reset them.
+- uGUI 2.7 (6.7) removed `TMP_Text.enableWordWrapping`; write `textWrappingMode`.
 - `?.` and `??` on a Unity object skip Unity's overridden null check, so a destroyed object passes them. Compare with `== null`.
 
-## Licence (terms on 2026-11-14)
+## Licence (terms on 2026-12-28)
 
 These are Unity's terms as published on the date checked, read from Unity's own pages. They change. Read the current Unity Editor Software Terms and pricing page before you start a project, and ask a lawyer about your case; this is not legal advice.
 
-- The Unity Editor Software Terms (last updated June 30, 2026) set the Unity Personal ceiling at $200,000 USD of Total Finances over the most recent 12 months. Above it you may not use Personal at all, "even for internal projects or prototyping". Unity Pro covers $200,001 to $24,999,999.
+- The Unity Editor Software Terms (last updated November 16, 2026) set the Unity Personal ceiling at $200,000 USD of Total Finances over the most recent 12 months. Above it you may not use Personal at all, "even for internal projects or prototyping". Unity Pro covers $200,001 to $24,999,999.
 - Unity's plans page says Enterprise is required above $25 million in revenue or funding in the last 12 months.
 - The terms grant runtime distribution with no royalty, revenue share or runtime fee for projects made with Unity 6 or earlier, provided you pay any applicable fees (subscription or seat price) and stay within current tier eligibility. They say nothing here about Unity 7, so do not tell a user that Unity 7 projects carry no fee. Unity cancelled the Runtime Fee for games on Sept 12, 2024.
 - The Personal page says Unity Pro allows console builds.
@@ -72,7 +77,7 @@ Use the `unity-cli` skill if it is installed, otherwise https://docs.unity.com/e
   - Store the native token where the platform keeps secrets, never in a save file or `PlayerPrefs`. Never put the token in the URL query string, a log, a crash report or an analytics event. A WebGL build must not read or store `set-auth-token`.
 - **State sync.** `game-state-sync` owns prediction, reconciliation and interpolation. Where its fixed-step loop and interpolation hook into `Update`, `FixedUpdate` and `LateUpdate` is in `references/networking.md`.
 - **Saves.** The authoritative save lives on the server (`game-save-load`). On Web, `Application.persistentDataPath` is in the browser's IndexedDB under a hash of the page URL, so this skill expects local saves to be lost when the build moves to another URL.
-- **Localization.** `game-localization` owns the process and string rules. In Unity, the Localization package (1.5) holds string and asset tables, Smart Strings for placeholders and plurals, pseudo-localization, and XLIFF, CSV and Google Sheets exchange.
+- **Localization.** `game-localization` owns the process and string rules. In Unity 6.7 localization is built in: string and asset tables, and Smart Strings for placeholders and plurals. The package (2.0 on 6.7, 1.5 on 6.3) adds CSV and XLIFF exchange (`references/assets-and-input.md`).
 - **Anti-cheat.** `game-anti-cheat` applies unchanged: the server validates every input. A Unity build is a client the player controls, whatever the engine.
 - **Assets.** Models, textures and animation come from `game-blender`; Addressables and the Input System are in `references/assets-and-input.md`.
 
@@ -82,6 +87,8 @@ Use the `unity-cli` skill if it is installed, otherwise https://docs.unity.com/e
 - `-nographics` without `-logFile`: output logs are off.
 - Batch mode without `-accept-apiupdate` on a project upgraded from an older editor: the API Updater does not run and old code can fail to compile.
 - CI that collects the Editor log from the global path on 6.5 or later: the log moved to `<Project>/Logs/Editor.log`.
+- A static counter, singleton or event that works on the first Play and misbehaves on the second: no domain reload (6.6 and later).
+- A package install that 6.7 refuses: new projects accept only packages signed by Unity, the Asset Store or your own organisation (`references/api-traps.md`).
 - `System.Net.WebSockets` or a blocking `UnityWebRequest` loop in a Web build.
 - `JsonUtility` for the server's delta messages: it cannot read dictionaries or free-form objects.
 

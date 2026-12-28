@@ -1,10 +1,10 @@
 # Agent tooling for Unity
 
-Checked on 2026-11-14. Stars and last push from `gh api repos/<owner>/<repo>` on that date. The user installs every tool here; this pack ships no MCP configuration.
+Checked on 2026-11-14; the CLI version, skill count and docs links on 2026-12-28. Stars and last push from `gh api repos/<owner>/<repo>` on that date. The user installs every tool here; this pack ships no MCP configuration.
 
 ## Official (Unity Technologies)
 
-**Unity CLI (`unity`) and `unity mcp`.** Free, separate from Unity AI, 1.0.0 since November 12, 2026.
+**Unity CLI (`unity`) and `unity mcp`.** Free, separate from Unity AI, 1.0.0 on November 12, 2026, 1.3.0 on December 3.
 - What it does: installs Editors and modules, creates projects, manages licences, runs headless builds and tests. With the Pipeline package it drives a running Editor through `unity command` and `unity eval`.
 - `unity mcp` is an MCP server for agents that cannot run shell commands, or whose models do not compose command lines well. Unity says the direct commands are faster and use fewer tokens; use them when the agent has a shell. `unity mcp configure <client>` writes the client's configuration, and `unity mcp configure --list` lists supported clients.
 - What must run: Unity 6.0 or later with the Pipeline package for live work, and an open Editor. The pipeline server accepts localhost connections only.
@@ -12,14 +12,14 @@ Checked on 2026-11-14. Stars and last push from `gh api repos/<owner>/<repo>` on
 
 **Unity skills** (`Unity-Technologies/skills`; 1,256 stars, last push 2026-11-13).
 - Licence: Unity Companion License, for Unity-dependent projects (LICENSE.md; GitHub's API reports NOASSERTION).
-- What it is: 37 agent skills, among them `unity-cli`, `unity-pipeline`, `new-unity-project`, `unity-package-management`, `setup-multiplayer-services`, `localize-unity-project` and `optimize-web`. Many expect the Unity CLI. The repository takes no pull requests.
+- What it is: 39 agent skills, among them `unity-cli`, `unity-pipeline`, `new-unity-project`, `unity-package-management`, `localize-unity-project` and `optimize-web`. Many expect the Unity CLI. The repository takes no pull requests.
 - Install: `unity skill install <agent-name>`, or the plugin below, which Unity's README recommends instead.
 
 **Unity agent plugin** (`Unity-Technologies/unity-agent-plugin`; 638 stars, last push 2026-11-13; `plugin.json` licence `LicenseRef-Unity-Companion-License`). The same skills as one plugin, for Claude Code, Codex, Grok, Antigravity and GitHub Copilot CLI.
 - Claude Code: `/plugin marketplace add Unity-Technologies/unity-agent-plugin`, then `/plugin install unity@unity-agent-plugin`.
 - Warning: it runs `unity skill sync --hook` when a session starts, to keep the skills current. Unity's security notes say it writes only the pinned, checked skills into the one client and never overwrites a copy you edited.
 
-**Docs for agents.** Every manual page serves Markdown when you add `.md` to its URL. `https://docs.unity.com/llms.txt` indexes each product, and `https://docs.unity.com/en-us/engine/<version>/manual/llms.txt` indexes one editor version. Pin the version (`6000.3`); unversioned pages may describe 7000.0.
+**Docs for agents.** Every manual page serves Markdown when you add `.md` to its URL. `https://docs.unity.com/llms.txt` indexes each product, and `https://docs.unity.com/en-us/engine/<version>/manual/llms.txt` indexes one editor version. Pin the version (`6000.7`, or `6000.3` for a project on it); unversioned pages describe 7000.0.
 
 **Deprecated: the MCP server in the AI Assistant package** (`com.unity.ai.assistant`). Unity's page: "Unity MCP server is deprecated. Use the Unity command-line interface (CLI) instead." It used a relay binary in `~/.unity/relay/` and IPC to the Editor. Assistant package versions before 2.13 conflict with the CLI; update or remove the package. Third-party MCP packages are not affected by the deprecation.
 

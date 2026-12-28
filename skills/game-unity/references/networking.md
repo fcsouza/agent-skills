@@ -1,6 +1,6 @@
 # Connecting a Unity client to the Bun server
 
-Checked against Unity 6000.3, NativeWebSocket at commit `bf3280c` (master, 2026-11-14) and the Newtonsoft Json Unity package 3.2.2 on 2026-11-14.
+Checked against Unity 6000.3 (the Web networking and `runInBackground` pages again on 6000.7, 2026-12-28), NativeWebSocket at commit `bf3280c` (master, 2026-11-14) and the Newtonsoft Json Unity package 3.2.2 on 2026-11-14.
 
 ## Why not Unity's netcode
 
@@ -20,7 +20,7 @@ Checked against Unity 6000.3, NativeWebSocket at commit `bf3280c` (master, 2026-
 `endel/NativeWebSocket`: 1,749 stars, last push 2026-10-26 (`gh api`, 2026-11-14). Its licence is recorded two ways: the repository's LICENSE file is Apache-2.0, while `integrations/Unity/package.json` (the UPM package you install) says MIT; GitHub's API reports NOASSERTION. Read the licence of the package version you install. The Colyseus Unity SDK uses it.
 
 - It uses `System.Net.WebSockets` on native targets and a JavaScript library on WebGL.
-- Install through the Package Manager with the git URL `https://github.com/endel/NativeWebSocket.git#upm-2` (the 1.x line is `#upm`). Do not copy its raw source files: a build step adds the WebGL guards.
+- Install through the Package Manager with the git URL `https://github.com/endel/NativeWebSocket.git#upm-2` (the 1.x line is `#upm`). Do not copy its raw source files: a build step adds the WebGL guards. New 6.7 projects block unsigned packages (`api-traps.md`); the policy page does not mention git URLs and this skill has not tested one, so check that the install resolves.
 - In 2.x, events reach the main thread through `SynchronizationContext`. Do not call `DispatchMessageQueue()` from `Update` as 1.x code does.
 - Constructors: `new WebSocket(url)`, `new WebSocket(url, headers)`, and overloads with subprotocols. Events: `OnOpen`, `OnMessage(byte[])`, `OnError`, `OnClose`. Methods: `Connect()`, `Send(byte[])`, `SendText(string)`, `Close()`.
 - The headers dictionary is applied on native targets only. In the WebGL integration the constructors accept it and drop it, and the JavaScript side calls `new WebSocket(url, subprotocols)`.
@@ -73,9 +73,9 @@ public class ServerConnection : MonoBehaviour
 
 ## Parsing server messages
 
-The server sends JSON objects with a `type` field, and its state deltas are free-form objects keyed by entity or field name. `JsonUtility` cannot read them: it serializes fields of `[Serializable]` types only, does not support `Dictionary<>`, and takes no primitives or arrays at the top level.
+The server sends JSON objects with a `type` field, and its state deltas are free-form objects keyed by entity or field name. `JsonUtility` cannot read them: it serializes fields of `[Serializable]` types only, does not support `Dictionary<>` on 6.3, and takes no primitives or arrays at the top level.
 
-- Use the Newtonsoft Json Unity package (`com.unity.nuget.newtonsoft-json`, 3.2.2, which corresponds to Newtonsoft.Json 13.0.2). Its LINQ to JSON API reads and writes JSON without a fixed class. It does not appear in the 6000.3 released-packages list; check that the package resolves in your project before you depend on it.
+- Use the Newtonsoft Json Unity package (`com.unity.nuget.newtonsoft-json`, 3.2.2, which corresponds to Newtonsoft.Json 13.0.2). Its LINQ to JSON API reads and writes JSON without a fixed class. It does not appear in the 6000.3 or 6000.7 package lists; check that the package resolves in your project before you depend on it.
 - Read `type` first, then map the payload. Keep fixed-shape messages (join, pong) as `[Serializable]` classes; read deltas as JSON objects.
 - Treat every field from the server as untrusted input that can be missing (this skill's rule).
 

@@ -19,8 +19,8 @@
 - Vicencio-Moreira, Mandryk, Gutwin and Bateman, The effectiveness (or lack thereof) of aim-assist techniques in first-person shooter games (CHI 2014) - https://scottbateman.github.io/publication/2014-01-01-The-effectiveness-or-lack-thereof-of-aim-assist-techniques-in-first-person-shooter-games - supports: magnetism and area cursor held up best - checked 2026-12-28
 - Phaser 4.2.1, Camera.js and Shake.js - https://github.com/phaserjs/phaser/tree/v4.2.1/src/cameras/2d - supports: shake signature and Math.random offsets; follow lerp applied per frame - checked 2026-12-28
 - Phaser, Arcade Physics guide - https://docs.phaser.io/phaser/concepts/physics/arcade - supports: bodies are rectangles or circles - checked 2026-12-28
-- three.js 0.187.0, animation and MathUtils sources - https://github.com/mrdoob/three.js/tree/r187/src - supports: crossFadeTo, makeClipAdditive, MathUtils.damp - checked 2026-12-28
-- three.js, CCDIKSolver addon - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/animation/CCDIKSolver.js - supports: CCD IK for SkinnedMesh - checked 2026-12-28
+- three.js 0.188.0, animation and MathUtils sources - https://github.com/mrdoob/three.js/tree/r188/src - supports: crossFadeTo, makeClipAdditive, MathUtils.damp - checked 2026-12-28
+- three.js, CCDIKSolver addon - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/animation/CCDIKSolver.js - supports: CCD IK for SkinnedMesh - checked 2026-12-28
 - Rapier, JavaScript character controller - https://rapier.rs/docs/user_guides/javascript/character_controller - supports: autostep, slope angles, snap to ground - checked 2026-12-28
 - Godot, Inverse Kinematics Returns to Godot 4.6 - https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/ - supports: IKModifier3D family - checked 2026-12-28
 - Godot 4.8-stable, class reference XML - https://github.com/godotengine/godot/tree/4.8-stable/doc/classes - supports: SkeletonIK3D deprecated, PhysicalBoneSimulator3D, root motion, CharacterBody3D floor settings, Input vibration and get_vector, Camera2D, Tween - checked 2026-12-28

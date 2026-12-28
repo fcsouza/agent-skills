@@ -1,6 +1,6 @@
 # Lighting
 
-Checked against three r187 (r188 changes noted), Godot 4.8 docs, Unity 6.7 LTS manual and HDRP 17 docs. Sources are in `sources.md`.
+Checked against three r188, Godot 4.8 docs, Unity 6.7 LTS manual and HDRP 17 docs. Sources are in `sources.md`.
 
 ## Support
 
@@ -21,7 +21,7 @@ Checked against three r187 (r188 changes noted), Godot 4.8 docs, Unity 6.7 LTS m
 | Physical units | point and spot in candela, area in nits | same | built in, off by default | no | built in |
 | Caustics | write it (drei `<Caustics>`) | write it (`webgpu_caustics` example) | write it | write it | built in (Water System) |
 
-r188 changes (the pack pins r187): `LightProbe`, `LightProbeGenerator` and `LightProbeHelper` are deprecated and no longer light anything. `AmbientLight` and `HemisphereLight` now add specular reflections.
+Changed in r188: `LightProbe`, `LightProbeGenerator` and `LightProbeHelper` are deprecated and light nothing. Use `scene.environment`, or a probe grid; a `1x1x1` grid matches the old `LightProbe` but lights only surfaces inside its bounds. `AmbientLight` and `HemisphereLight` now add specular to standard and physical materials, so metal no longer renders black without an environment map. A scene that uses one as fill on top of an environment map reflects twice: lower its `intensity`.
 
 ## Pick by target
 
@@ -107,7 +107,7 @@ Check: newly visible areas take a few frames to converge; watch fast camera turn
 
 ### Voxel GI
 What: the scene is turned into a 3D voxel grid; cones traced through it gather bounce light (Crassin et al. 2011).
-Apply: Godot F+: add `VoxelGI`, size it to the room, **Bake**. three WebGPU backend: `vxgi()` from `three/addons/lighting/vxgi/VXGINode.js`; re-voxelise (`needsUpdate = true`) only when geometry changes.
+Apply: Godot F+: add `VoxelGI`, size it to the room, **Bake**. three WebGPU backend: `vxgi()` from `three/addons/lighting/vxgi/VXGINode.js`; re-voxelise (`needsUpdate = true`) only when geometry changes. Apply its output with `builtinIndirectDiffuseContext()`; r188 removed `builtinGIContext()`.
 Best on: small and medium rooms with moving lights. Thin walls leak; not for large open worlds, mobile or web export.
 Check: light a room from one side of a thin wall and look at the other side.
 

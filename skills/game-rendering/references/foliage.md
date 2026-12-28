@@ -2,7 +2,7 @@
 
 Four terms: leaf light, wind, grass and ground blending. Placement, biomes, tree growth, leaf litter and erosion are in `procedural-gen/references/natural-worlds.md`.
 
-Checked against `three` 0.187.0 (r187), Godot 4.8 and Unity 6.3 LTS packages. Sources are in `sources.md`.
+Checked against `three` 0.188.0 (r188), Godot 4.8 and Unity 6.3 LTS packages. Sources are in `sources.md`.
 
 ## Pick
 

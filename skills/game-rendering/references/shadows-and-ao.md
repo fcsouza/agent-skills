@@ -1,6 +1,6 @@
 # Shadows and ambient occlusion
 
-Checked against three r187 (r188 changes noted), Godot 4.8 docs, Unity 6.7 LTS manual and HDRP 17 docs. Sources are in `sources.md`.
+Checked against three r188, Godot 4.8 docs, Unity 6.7 LTS manual and HDRP 17 docs. Sources are in `sources.md`.
 
 ## Support
 
@@ -13,10 +13,10 @@ Checked against three r187 (r188 changes noted), Godot 4.8 docs, Unity 6.7 LTS m
 | Virtual shadow maps | no | no | no | no | no |
 | Ray-traced shadows | no | no | no | no | built in (DXR) |
 | PCF | built in `PCFShadowMap` | built in `PCFShadowMap` | built in soft filtering | built in | built in |
-| PCSS | write it (`webgl_shadowmap_pcss`, drei `<SoftShadows>`) | write it | F+ all lights; M omni and spot; C no | no | built in at High quality |
+| PCSS | write it, or drei `<SoftShadows>` | write it | F+ all lights; M omni and spot; C no | no | built in at High quality |
 | Contact shadows (screen space) | write it | add-on `sss()` (`SSSNode`) | F+ only, directional | no | built in |
-| Ambient occlusion (screen space) | add-on `GTAOPass`, `SAOPass`, `SSAOPass` (gone in r188), n8ao | add-on `ao()` (`GTAONode`), `ssao()` | F+ and C built in SSAO; M no | built in SSAO, GTAO (6.7+) | built in GTAO, ray-traced AO |
-| Specular occlusion | built in from `aoMap` with an env map | same | built in | no | built in |
+| Ambient occlusion (screen space) | n8ao (r188 removed `GTAOPass`, `SAOPass`, `SSAOPass`) | add-on `ao()` (`GTAONode`), `ssao()` | F+ and C built in SSAO; M no | built in SSAO, GTAO (6.7+) | built in GTAO, ray-traced AO |
+| Specular occlusion | built in from `aoMap` | built in from `aoMap` and `ao()` | built in | no | built in |
 | Bent normals | write it | write it | built in `StandardMaterial3D` bent normal map | write it | built in |
 | Capsule shadows | write it | write it | write it | write it | write it |
 
@@ -62,7 +62,7 @@ Check: thin objects and moving casters for noise and trails.
 
 ### PCF / PCSS
 What: PCF averages several depth tests to soften edges. PCSS also widens the blur with distance from the caster.
-Apply: three: `shadowMap.type = PCFShadowMap` and `shadow.radius` above 1; do not use `PCFSoftShadowMap`: r182 deprecated it on WebGL, r186 removed it from WebGPU, and r187 falls back to PCF. PCSS patches the shadow shader (the official example switches to `BasicShadowMap` to read depth). Godot PCSS: `light_angular_distance` above 0 on the sun, `light_size` on omni and spot. HDRP: shadow filtering quality High.
+Apply: three: `shadowMap.type = PCFShadowMap` and `shadow.radius` above 1; do not use `PCFSoftShadowMap`: r182 deprecated it on WebGL, r186 removed it from WebGPU, and WebGL falls back to PCF. PCSS on WebGL patches the shadow shader and needs `BasicShadowMap` to read depth; drei `<SoftShadows>` does both. r188 dropped the official example because it patched `ShaderChunk` with string replacements. On WebGPU set `light.shadow.filterNode` instead. Godot PCSS: `light_angular_distance` above 0 on the sun, `light_size` on omni and spot. HDRP: shadow filtering quality High.
 Best on: PCF everywhere. PCSS on desktop hero shadows only; it costs many samples and can be noisy.
 Check: a tall pole's shadow should soften toward its tip with PCSS.
 
@@ -86,13 +86,13 @@ Check: low sun on a flat floor and a thin fence show both failures.
 
 ### Ambient occlusion
 What: darkens creases and contacts where indirect light struggles to reach.
-Apply: baked first: an AO map (glTF red channel; three `aoMap`, `aoMapIntensity` in 0..1) or lightmap bake. Add screen-space for moving objects. Godot SSAO affects ambient only unless **Light Affect** is raised. r188 makes `MeshStandardMaterial` AO multi-bounce, which looks weaker on bright surfaces; raise the pass strength, not `aoMapIntensity`.
+Apply: baked first: an AO map (glTF red channel; three `aoMap`, `aoMapIntensity` in 0..1) or lightmap bake. Add screen-space for moving objects. Godot SSAO affects ambient only unless **Light Affect** is raised. three WebGPU: `ao()` from a pre-pass, applied with `builtinAOContext()` so it dims indirect light only. three WebGL: n8ao. Since r188 `MeshStandardMaterial` AO is multi-bounce, which looks weaker on bright and metallic surfaces: raise the strength of the effect (`scale` on `GTAONode`, `intensity` on `SSAONode`) or darken the baked map, never `aoMapIntensity` above 1.
 Best on: interiors, dense props. On mobile web bake it and skip the pass.
 Check: view the AO buffer alone; halos around characters mean radius too large.
 
 ### Specular occlusion
 What: also dims reflections where the sky could not reach, so crevices stop glowing.
-Apply: three applies it from `aoMap` when the material has an environment map. Godot: on by default (`StandardMaterial3D` can disable it). HDRP: from the AO map, or AO plus bent normal. URP has none: put occlusion into probes or darken roughness and F0 in the texture.
+Apply: three applies it from `aoMap` on standard and physical materials; up to r187 WebGL did so only with an environment map. Godot: on by default (`StandardMaterial3D` can disable it). HDRP: from the AO map, or AO plus bent normal. URP has none: put occlusion into probes or darken roughness and F0 in the texture.
 Best on: glossy assets with deep detail. Invisible on rough matte art.
 Check: a chrome object with grooves, under a bright sky.
 

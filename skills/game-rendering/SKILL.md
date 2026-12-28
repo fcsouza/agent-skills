@@ -14,7 +14,7 @@ The renderer decides which half of the vocabulary you can use. Asking for a tech
 
 | Target | What you get | What you do not get |
 |---|---|---|
-| three.js `WebGLRenderer` | Runs everywhere on the web. PBR, IBL, shadow maps, MSAA, add-on post passes | Compute, clustered lights, built-in motion vectors, so no ready TAA |
+| three.js `WebGLRenderer` | Runs everywhere on the web. PBR, IBL, shadow maps, MSAA, add-on post passes | Compute, clustered lights, built-in motion vectors, so no ready TAA. Since r188, no bundled SSR or ambient occlusion pass |
 | three.js `WebGPURenderer` | TSL nodes, compute, clustered lights, SSR, SSGI, TRAA, temporal upscaling | `ShaderMaterial` and `onBeforeCompile`. Three.js still calls it experimental |
 | Godot 4 Forward+ | SDFGI, voxel GI, SSR, SSAO, volumetric fog, TAA, FSR2 | The web |
 | Godot 4 Mobile | Desktop and phone, MSAA, few lights per mesh | Real-time GI, SSR, SSAO, volumetric fog, TAA, auto exposure |
@@ -22,7 +22,7 @@ The renderer decides which half of the vocabulary you can use. Asking for a tech
 | Unity 6 URP | Web, phone and desktop. Baked GI, probes, Forward+, TAA | Real-time area lights; SSR and real-time GI before 6.7 |
 | Unity 6 HDRP | Nearly everything here, with physical units and ray tracing | Web and phones |
 
-Each reference opens with a full support table: built in, add-on, write it, or no. The tables were checked against three r187, Godot 4.8 and Unity 6.3 or 6.7; features that need Unity 6.7 say so, because `game-unity` targets 6.3 LTS.
+Each reference opens with a full support table: built in, add-on, write it, or no. The tables were checked against three r188, Godot 4.8 and Unity 6.3 or 6.7. `game-unity` targets 6.7 LTS; features that a project still on 6.3 LTS lacks say "6.7+".
 
 ## Order of work
 
@@ -91,7 +91,8 @@ Realism is one choice. For pixel art and flat 2D, skip tone mapping, any anti-al
 - TAA with vertex animation that writes no motion vectors.
 - The HUD drawn before bloom, depth of field or lens effects.
 - Fog, bloom or motion blur that hides an enemy. Readability wins.
-- A three.js upgrade past r187, the version this pack pins. r188 removes `SSRPass`, `GTAOPass`, `SSAOPass`, `SAOPass`, `TAARenderPass`, `Refractor`, `Water2`, `SubsurfaceScatteringShader` and `PoissonDenoiseShader`, and changes how `SSRNode` is wired. Read the Migration Guide first.
+- three.js code written for r187 or older. r188, the version this pack pins, removed `SSRPass`, `GTAOPass`, `SSAOPass`, `SAOPass`, `TAARenderPass`, `Refractor`, `Water2`, `SubsurfaceScatteringShader`, `PoissonDenoiseShader` and `GammaCorrectionShader`, and changed how `ssr()` is wired (`references/reflections.md`). The replacements are in each reference's support table.
+- A look tuned on r187 and carried to r188 unchecked. `AmbientLight` and `HemisphereLight` now add specular, `LightProbe` lights nothing, and ambient occlusion is weaker on bright and metallic surfaces. Compare captures before and after.
 
 ## Files
 

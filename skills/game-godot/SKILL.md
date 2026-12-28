@@ -10,9 +10,9 @@ Godot is the client. The server stays TypeScript on Bun (`game-backend-architect
 
 ## Version checked
 
-- Checked against **Godot 4.7.2-stable** (published 2026-08-18) on 2026-11-14. The documentation's "stable" branch is 4.7. **4.8 is in beta** (4.8-beta3, 2026-11-09): re-check the traps file when 4.8 ships.
+- Checked against **Godot 4.8-stable** (published 2026-12-10) on 2026-12-28. The documentation's "stable" branch is 4.8. Notes that say 4.7.2 record what a real project showed on that version.
 - Godot 3 is still maintained (3.6.3-stable, 2026-08-22). Find out which major a project uses before writing code: a Godot 4 project has `format=3` in its `.tscn` headers, Godot 3 uses `format=2`.
-- An assistant trained on Godot 3 writes code that no longer parses. `references/gdscript-traps.md` lists the breaks from 3 to 4 and from 4.4 to 4.7.
+- An assistant trained on Godot 3 writes code that no longer parses. `references/gdscript-traps.md` lists the breaks from 3 to 4 and from 4.4 to 4.8.
 
 ## When Godot fits
 
@@ -32,7 +32,7 @@ Godot is the client. The server stays TypeScript on Bun (`game-backend-architect
 | Desktop only, team already writes C# | C# is fine |
 | Android or iOS | GDScript is the safe choice. C# on mobile is experimental since 4.2 |
 
-C# needs the .NET-enabled editor build plus a separately installed .NET SDK: .NET 8 or later, and .NET 9 or later to export to Android. Build C# from the command line with `--build-solutions`. GDScript needs nothing beyond the editor binary.
+C# needs the .NET-enabled editor build plus a separately installed .NET SDK: .NET 10 or later since Godot 4.8 (4.7 took .NET 8, or 9 for Android). Build C# from the command line with `--build-solutions`. GDScript needs nothing beyond the editor binary.
 
 ## Working without the editor
 
@@ -43,7 +43,7 @@ An agent can do most work through files and the command line. `references/projec
 - **Scripts** are plain `.gd` files. `godot --headless --path . --script res://tools/x.gd --check-only` parses one script and quits.
 - **Import first**: `godot --headless --path . --import` imports resources and quits. Run it on a fresh clone before scripts, tests or exports, because `.godot/` (the import cache) is not committed (this skill's rule, from those two facts).
 - **After a new `class_name`**: run `--import` again, or other scripts fail with "Identifier not declared".
-- **`project.godot` is rewritten by `--import`**: it drops default-valued settings and adds per-developer plugin lines. Edit it by hand and diff it; never commit it wholesale after an import.
+- **`--import` can rewrite `project.godot`**: it drops default-valued settings and adds per-developer plugin lines. Edit it by hand and diff it; never commit it wholesale after an import.
 - **Run headless**: `--headless` is required on machines without a GPU, such as CI. A script run with `--script` must extend `SceneTree` or `MainLoop`. `--quit-after <n>` stops after n iterations for a smoke run.
 - **Export**: `godot --headless --path . --export-release "<preset>" builds/game.exe`. The binary must be the **editor**, not an export template; export templates for that exact editor version must be installed; the preset name must match `export_presets.cfg`; the target directory must exist.
 - **Tests**: Godot ships no game test framework. `--test` runs the engine's own C++ tests and needs an engine compiled with `tests=yes`. Use GUT or gdUnit4 (`references/project-and-cli.md`). GUT exits 0 when a test script fails to compile, so CI also checks the log (same file). Tests must use their own `user://` paths, never the game's.
@@ -51,7 +51,7 @@ An agent can do most work through files and the command line. `references/projec
 
 ## Godot 3 code that breaks
 
-The traps an older model hits most. The full list, with 4.4 to 4.7 changes, is in `references/gdscript-traps.md`.
+The traps an older model hits most. The full list, with 4.4 to 4.8 changes, is in `references/gdscript-traps.md`.
 
 - `export`, `onready`, `tool` are annotations: `@export`, `@onready`, `@tool`.
 - `yield` is gone; use `await` on a signal or coroutine.
@@ -79,7 +79,7 @@ The traps an older model hits most. The full list, with 4.4 to 4.7 changes, is i
 ## Connect to the pack
 
 - **Server and transport**: `WebSocketPeer`, polled every frame, sending the pack's JSON messages with `send_text()`. Read `references/networking.md` before writing the client: the loop, buffer sizes, and the handshake findings below.
-- **Origin**: Godot 4.7.2's native WebSocket client sends no `Origin` header; a browser export sends the page's origin. A non-browser client can set any `Origin` it likes (RFC 6455), so an `Origin` set by a native client proves nothing: security there rests on the bearer token. `game-backend-architecture` accepts an upgrade with no `Origin` when it carries `Authorization: Bearer` and the session check passes; an untrusted `Origin` is still refused. Native builds do not fake an `Origin`.
+- **Origin**: Godot 4.8's native WebSocket client sends no `Origin` header; a browser export sends the page's origin. A non-browser client can set any `Origin` it likes (RFC 6455), so an `Origin` set by a native client proves nothing: security there rests on the bearer token. `game-backend-architecture` accepts an upgrade with no `Origin` when it carries `Authorization: Bearer` and the session check passes; an untrusted `Origin` is still refused. Native builds do not fake an `Origin`.
 - **Authentication** (`betterauth-integration` reads the session from the upgrade's headers and cookies):
   - Web export: `handshake_headers` is not supported, so no `Authorization` header. Serve the game page from the same site as the auth server, sign in on the hosting page (not inside Godot), and the browser sends the session cookie with the handshake; this works with the pack's server as it is.
   - Web export from another site (a store or portal): the cookie does not come along. Better Auth's one-time-token plugin is a documented cross-domain mechanism (single-use, 3-minute default expiry); putting it in the WebSocket URL is this skill's inference. It needs a server change, was not run for this skill, and how the export obtains a session on a portal is not covered by any page opened.
@@ -89,7 +89,7 @@ The traps an older model hits most. The full list, with 4.4 to 4.7 changes, is i
 - **Saves**: `game-save-load` owns the format, versioning and where saves live. In Godot, write to `user://`; never call `get_var(true)` or `bytes_to_var_with_objects` on data from outside the build. Read `references/saves-and-data.md`.
 - **Translations**: Godot translates with `tr("KEY")`, `tr_n()` for plurals and a context argument for ambiguous words, from CSV or gettext PO files. Keep `game-localization`'s rules (stable IDs, whole messages, translator comments) and use the same IDs as Godot message keys. Godot's docs say PO files work better with Git than CSV.
 - **Anti-cheat**: `game-anti-cheat` applies unchanged. A Godot build, native or web, is under the player's control. Godot's own multiplayer page says to treat all client input as untrusted.
-- **Input**: define actions in the InputMap and read gameplay input in `_unhandled_input`, so GUI controls get events first. 4.7 changed mouse and keyboard device IDs (traps file).
+- **Input**: define actions in the InputMap and read gameplay input in `_unhandled_input`, so GUI controls get events first. 4.7 changed mouse and keyboard device IDs, and 4.8 binds Alt+Enter to fullscreen by default (traps file).
 
 ## Mobile builds
 

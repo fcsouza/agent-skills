@@ -60,7 +60,7 @@ Same scene, same device, same build type, same temperature. Keep both numbers, b
 - Cutting draw calls on a fill-bound scene, or cutting resolution on a CPU-bound one.
 - Comparing a cold run with a warm one: shader caches and heat change the result.
 - Profiling with vsync on and reading "16.7 ms" as the cost.
-- Leaving profilers, `trackTimestamp`, debug overlays or `checkShaderErrors` on in the shipped build.
+- Leaving profilers, GPU timers, debug overlays or `checkShaderErrors` on in the shipped build.
 - Using a feature the target API lacks. WebGL2 has no compute and no indirect draws; neither WebGL2 nor WebGPU has variable rate shading or async compute.
 
 ## Files

@@ -57,7 +57,7 @@ Apply, per stack:
 - Chrome Performance panel: frames track (dropped and partial frames), main thread flame chart, GPU track, CPU throttling to approach a phone. Profile the real phone over remote debugging as well.
 - WebGL2: `EXT_disjoint_timer_query_webgl2`. `getExtension` can return null. Wrap a pass in `beginQuery(ext.TIME_ELAPSED_EXT, q)` / `endQuery`, read a few frames later, and drop results when `GPU_DISJOINT_EXT` is true.
 - WebGPU: request the `timestamp-query` feature and pass `timestampWrites` to a pass. Chrome rounds to 100 microseconds unless the developer features flag is on.
-- three.js `WebGPURenderer`: `new WebGPURenderer({ trackTimestamp: true })`, then `await renderer.resolveTimestampsAsync()` and read `renderer.info.render.timestamp`.
+- three.js `WebGPURenderer` (r188): `const timer = new GPUTimer(renderer)` from `three/webgpu`, after `await renderer.init()`. Call `timer.begin()`, render, then `const result = await timer.end()`; `result.delta` is milliseconds, and `result` is `null` without timestamp support. `end()` resolves on a later frame, so do not block the loop on it. `trackTimestamp` and `resolveTimestampsAsync()` are gone.
 - three.js counters: `renderer.info.render.calls` and `triangles`, `renderer.info.memory`. With several passes set `renderer.info.autoReset = false` and call `reset()` once per frame.
 - Spector.js: capture one WebGL frame and read the command list and states.
 - Godot: Profiler (scripts, GDScript only), Visual Profiler (CPU and GPU per render step, all renderers), Monitors, Video RAM tab. In code, `Performance.get_monitor()` and `add_custom_monitor()`.

@@ -1,6 +1,6 @@
 # Anti-aliasing and image stability
 
-Checked against three.js r187, pmndrs `postprocessing` 6.39.6, Godot 4.8 and Unity 6.3 (6000.3). Sources are in `sources.md`.
+Checked against three.js r188, pmndrs `postprocessing` 6.39.6, Godot 4.8 and Unity 6.3 (6000.3). Sources are in `sources.md`.
 
 ## Pick by renderer and target
 
@@ -35,13 +35,13 @@ Do not stack TAA on MSAA: three.js TRAA and TAAU require MSAA off, and URP and H
 |---|---|---|---|---|---|
 | MSAA | `antialias: true`; render target `samples` | `antialias: true` or `samples` | `msaa_3d`, all three | URP Asset | built in |
 | FXAA / SMAA | add-on `FXAAPass`, `SMAAPass`, `FXAAEffect`, `SMAAEffect` | add-on `fxaa()`, `smaa()` | `screen_space_aa`, F+ and Mobile | camera setting | camera setting |
-| TAA | write it (`TAARenderPass` only accumulates still frames; gone in r188) | add-on `traa()` | `use_taa`, F+ | camera setting | camera setting |
+| TAA | write it (r188 removed `TAARenderPass`; for a still image use `SSAARenderPass`) | add-on `traa()` | `use_taa`, F+ | camera setting | camera setting |
 | Temporal upscaling | write it | add-on `taau()` (spatial: `fsr1()`) | FSR2, MetalFX temporal (F+) | STP (spatial: FSR 1); 6.7+ also DLSS and MetalFX | STP, DLSS |
 | Motion vectors | write it | built in `velocity` node | built in | built in | built in |
-| Denoising | add-on `PoissonDenoiseShader` (gone in r188) | add-on `denoise()`, `RecurrentDenoiseNode` | volumetric fog filter; others write it | write it | built-in denoisers for ray tracing |
+| Denoising | write it (r188 removed `PoissonDenoiseShader`) | add-on `denoise()`, `RecurrentDenoiseNode` | volumetric fog filter; others write it | write it | built-in denoisers for ray tracing |
 | Specular AA | built in on standard and physical materials | built in on node standard and physical | screen-space roughness limiter | write it | Geometric Specular AA |
 | Anisotropic filtering | `texture.anisotropy` | `texture.anisotropy` | project setting plus material filter | `anisoLevel` | `anisoLevel` |
-| Dithering | `material.dithering` | write it | `use_debanding`, F+ and Mobile | camera Dithering | camera Dithering |
+| Dithering | `material.dithering` | built in `renderer.dithering` (r188) | `use_debanding`, F+ and Mobile | camera Dithering | camera Dithering |
 
 ## Terms
 
@@ -119,7 +119,7 @@ Check: two consecutive frames of a still camera, subtracted.
 
 ### Blue noise / dithering
 What: adding tiny noise before values are rounded, so steps become grain. Blue noise has no large clumps, so the eye reads it as smooth.
-Apply: after output conversion add noise of about one 8-bit step, `(n - 0.5) / 255`. Use a small tiling texture (64x64 is enough) instead of `random()`; offset it per frame only if something averages over time. Also use it to jitter ray-march start points. three.js WebGL: `material.dithering = true`; Godot: `use_debanding`.
+Apply: after output conversion add noise of about one 8-bit step, `(n - 0.5) / 255`. Use a small tiling texture (64x64 is enough) instead of `random()`; offset it per frame only if something averages over time. Also use it to jitter ray-march start points. three.js WebGL: `material.dithering = true`; WebGPU: `renderer.dithering = true`; Godot: `use_debanding`.
 Best on: skies, fog, vignettes, dark scenes; near free. Skip on pixel art with a fixed palette, unless ordered (Bayer) dither is the style.
 Check: boost contrast on a screenshot of a dark gradient: no bands.
 
@@ -127,7 +127,7 @@ Check: boost contrast on a screenshot of a dark gradient: no bands.
 
 A vector is `currentNDC - previousNDC`. Both positions need the same deformation, evaluated with that frame's data: previous time, previous parameters, previous transform and camera. Use projections without the TAA jitter. If the shader moves a vertex and the previous position does not, TAA believes it stood still and smears it.
 
-- three.js WebGPU: `velocity` uses `positionPrevious` for the old position. r187 fills it for skinned, instanced and batched meshes; I found no previous-frame path for morph targets. A `positionNode` changes only the current position, so assign the previous one too. Inferred from the source, not run here:
+- three.js WebGPU: `velocity` uses `positionPrevious` for the old position. r188 fills it for skinned, instanced, batched and morphed meshes (r187 skipped morph targets). A `positionNode` changes only the current position, so assign the previous one too. Run on r188: the velocity buffer reads zero when `time` stands still and not when it moves. `wave` is your deformation and `previousTime` a uniform holding last frame's `time`:
 
 ```js
 material.positionNode = Fn(() => {

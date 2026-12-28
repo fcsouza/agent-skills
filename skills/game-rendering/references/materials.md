@@ -1,6 +1,6 @@
 # Materials
 
-Checked against `three` 0.187.0 (r187), Godot 4.8 and the Unity 6.3 LTS packages (`Unity-Technologies/Graphics`, branch `6000.3/staging`). Sources are in `sources.md`.
+Checked against `three` 0.188.0 (r188), Godot 4.8 and the Unity 6.3 LTS packages (`Unity-Technologies/Graphics`, branch `6000.3/staging`). Sources are in `sources.md`.
 
 ## Pick
 
@@ -30,7 +30,7 @@ Checked against `three` 0.187.0 (r187), Godot 4.8 and the Unity 6.3 LTS packages
 | Clear coat | `MeshPhysicalMaterial.clearcoat` | `MeshPhysicalNodeMaterial.clearcoat` | `clearcoat_enabled` | Complex Lit, Clear Coat | Lit `_CoatMask` |
 | Sheen | `.sheen`, `.sheenColor` | same | write it | write it | Fabric shader |
 | Anisotropy | `.anisotropy` | same | `anisotropy_enabled` | write it | Lit `_Anisotropy` |
-| Subsurface scattering | add-on `SubsurfaceScatteringShader` (gone in r188) | `MeshSSSNodeMaterial` (experimental) | `subsurf_scatter_enabled`, F+ only | write it | Lit SSS with a Diffusion Profile |
+| Subsurface scattering | write it (r188 removed `SubsurfaceScatteringShader`) | `MeshSSSNodeMaterial` (experimental) | `subsurf_scatter_enabled`, F+ only | write it | Lit SSS with a Diffusion Profile |
 | Transmission | `.transmission`, `.thickness` | same | `backlight_enabled`, `refraction_enabled` (approximations) | write it | Lit Translucent, refraction |
 | Thin film | `.iridescence` | same | write it | write it | Lit Iridescence |
 | Normal map | `normalMap` | `normalNode` / `normalMap` | `normal_enabled` | Normal Map | Normal Map |
@@ -47,7 +47,7 @@ Checked against `three` 0.187.0 (r187), Godot 4.8 and the Unity 6.3 LTS packages
 
 ## What survives a glTF export
 
-Export itself belongs to `game-blender`. three r187 `GLTFLoader` reads clearcoat, sheen, anisotropy, iridescence, transmission, volume, specular, ior, dispersion, emissive_strength (`KHR_materials_*`) and unlit. The Blender exporter has code for the same set.
+Export itself belongs to `game-blender`. three r188 `GLTFLoader` reads clearcoat, sheen, anisotropy, iridescence, transmission, volume, specular, ior, dispersion, emissive_strength (`KHR_materials_*`) and unlit. The Blender exporter has code for the same set.
 
 | Extension | three | Godot 4.8 import | Unity glTFast (URP / HDRP) |
 |---|---|---|---|
@@ -115,7 +115,7 @@ Check: the highlight forms a line across the grooves and stays put across seams.
 
 ### Subsurface scattering
 What: light enters, spreads under the surface and leaves nearby. It softens skin and wax.
-Apply: HDRP: Lit material type Subsurface Scattering with a Diffusion Profile. Godot: `subsurf_scatter_enabled`, Forward+ only. three: `MeshSSSNodeMaterial` adds a cheap back-light term from a thickness color. URP and WebGL: wrap the diffuse, `saturate((dot(n, l) + 0.5) / 1.5)`, tinted by a thickness map.
+Apply: HDRP: Lit material type Subsurface Scattering with a Diffusion Profile. Godot: `subsurf_scatter_enabled`, Forward+ only. three: `MeshSSSNodeMaterial` adds a cheap back-light term from a thickness color; it does nothing until you set `thicknessColorNode`. URP and WebGL: wrap the diffuse, `saturate((dot(n, l) + 0.5) / 1.5)`, tinted by a thickness map.
 Best on: faces and creatures seen close. Screen-space blur costs a pass; skip on mobile and on small characters.
 Check: put a light behind an ear; thin parts should glow warm.
 
