@@ -17,7 +17,7 @@ Phaser ships 33 agent skills in its npm package, each checked against the releas
 
 - The `delta` Phaser passes to `update(time, delta)` is "a clamped and smoothed average value", in milliseconds. Smoothing is on by default (`fps.smoothStep`) (`src/core/TimeStep.js`). Never measure wall-clock time or align with the server from `delta`; use `time` or `performance.now()`. This last point is this skill's rule.
 - There is no fixed step in the core loop. Arcade Physics has one: `fixedStep` defaults to true, and `World.update` runs extra steps in a `while` loop to catch up (`src/physics/arcade/World.js`).
-- Hidden tab: `Game` calls `loop.pause()`, and on return resets the delta and emits `RESUME` with the pause duration (`src/core/Game.js`). `loop.pause()` only records the time; frames stop because the browser stops `requestAnimationFrame` (`src/core/TimeStep.js`). Phaser does not resync with the server: use `watchVisibility` from `boilerplate/visibility-resync.ts` with `gate = engineDrivenLoop(loop)`. Frames run again as soon as the tab shows, before the resync ends, so the scene's `update` must skip `step()` while `gate.paused`.
+- Hidden tab: `Game` calls `loop.pause()`, and on return resets the delta and emits `RESUME` with the pause duration (`src/core/Game.js`). `loop.pause()` only records the time; frames stop because the browser stops `requestAnimationFrame` (`src/core/TimeStep.js`). With `fps.forceSetTimeOut` they keep coming, throttled by the browser. Phaser does not resync with the server: use `watchVisibility` from `boilerplate/visibility-resync.ts` with `gate = engineDrivenLoop(loop)`. Frames run again as soon as the tab shows, before the resync ends, so the scene's `update` must skip `step()` while `gate.paused`.
 - `fps.forceSetTimeOut` swaps rAF for `setTimeout` and can only be set in the game config (`src/core/TimeStep.js`).
 
 ## Scenes and cleanup
@@ -63,7 +63,7 @@ Use the `v3-to-v4-migration` skill (`node_modules/phaser/skills/v3-to-v4-migrati
 From the v4.3.0 change log (https://github.com/phaserjs/phaser/blob/v4.3.0/changelog/v4/4.3/CHANGELOG-v4.3.0.md). Read its "Breaking Changes" before you upgrade a shipped game.
 - Camera follow `lerp` is now the share moved per frame at 60 fps, scaled by the frame delta. Delete any delta correction you wrote around `setLerp`, or the camera is corrected twice. A value tuned on a 120 Hz screen now follows more slowly.
 - `Phaser.AUTO` falls back to Canvas when the WebGL context cannot be created; it used to throw. Filters, lighting and `World3D` do nothing there: check `this.renderer.type === Phaser.WEBGL` first, or set `type: Phaser.WEBGL` to keep the error.
-- With `fps.limit` set, game time ran faster than real time before 4.3.0. Arcade speeds and timers tuned under a limit now feel slower.
+- With `fps.limit` set, game time ran faster than real time before 4.3.0. Arcade speeds and timers tuned under a limit may now feel slower.
 - Arcade may separate several simultaneous collisions in another order, so a replay recorded on 4.2 can differ (the replay is this skill's inference).
 - Matter's resting thresholds are lower, so bodies with `restitution` bounce for longer.
 - `Phaser.Core.VisibilityHandler` is gone. Phaser no longer replaces `window.onblur` and `window.onfocus`, so your own handlers now survive.
