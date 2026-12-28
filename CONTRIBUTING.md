@@ -1,5 +1,7 @@
 # Contributing
 
+Open an issue before you change the tools or add a skill, so we can agree on the need. Send small fixes straight as a pull request.
+
 ## How a skill is laid out
 
 All skills follow a flat layout:
