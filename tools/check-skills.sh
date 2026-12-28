@@ -45,7 +45,7 @@
 ALL_IDS="N1 N2 N3 S1 R1 R2 L1 L2 M1 M2 X1 P1 C1 C2 C3 C4 C5 O1 E1 V1 K1 Z1"
 MARKETPLACE=".claude-plugin/marketplace.json"
 # Directories under skills/ that the game-dev set leaves out.
-EXCLUDED="asaas bombadil claude-agent-sdk database-performance-tuning domain-email-in-gmail encode-corrections formal-verification foundry-vtt-dev judge meta-ads nano-banana-3 nuvemshop-sdk openclaw-genie react-animations runtime-verification"
+EXCLUDED="asaas bombadil claude-agent-sdk database-performance-tuning domain-email-in-gmail encode-corrections formal-verification foundry-vtt-dev judge meta-ads nano-banana-3 nuvemshop-sdk openclaw-genie react-animations runtime-verification specify"
 
 ONLY=""
 FINAL=0
