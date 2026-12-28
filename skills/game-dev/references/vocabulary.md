@@ -374,7 +374,7 @@ An agent builds what the request names. Each row gives a term, what it means, an
 | Terrain blending | Hide the seam where objects meet the ground | `game-rendering/references/foliage.md` |
 | Erosion / hydrology | Simulating water and gravity to carve valleys and place rivers | `procedural-gen/references/natural-worlds.md` |
 
-## Sprites
+## Sprites and visual effects
 
 | Term | Meaning | Where |
 |---|---|---|
@@ -388,6 +388,15 @@ An agent builds what the request names. Each row gives a term, what it means, an
 | Air perspective (2D layers) | Far layers get paler and closer to the sky colour | `game-sprites/references/parallax.md` |
 | Billboards | Flat quads that turn to face the camera | `game-sprites/references/hd2d.md` |
 | Tilt-shift | Blur above and below a band, for a miniature look | `game-sprites/references/hd2d.md` |
+| Flipbook with motion vectors | Animated texture whose frames blend along stored movement | `game-vfx/references/techniques.md` |
+| Erosion (dissolve) | A noise threshold eats the shape away | `game-vfx/references/techniques.md` |
+| Trail or ribbon | A strip drawn along the recent path of a point | `game-vfx/references/techniques.md` |
+| Slash arc | A curved sheet that shows the path of a blade | `game-vfx/references/techniques.md` |
+| Shockwave distortion | A ring that bends the picture behind it | `game-vfx/references/techniques.md` |
+| Soft particles | Particles that fade where they meet a surface | `game-vfx/references/techniques.md` |
+| Premultiplied blending | One blend mode that can both cover and glow | `game-vfx/references/techniques.md` |
+| Hit flash | The struck body turns solid white for a moment | `game-vfx/references/techniques.md` |
+| Budget (effects) | A cap on effects by priority when a fight gets crowded | `game-vfx/references/multiplayer.md` |
 
 ## Audio
 

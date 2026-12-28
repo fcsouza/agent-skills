@@ -14,6 +14,7 @@
     "skills/*/boilerplate/**/*.ts",
     "skills/*/templates/**/*.ts",
     "skills/game-sprites/scripts/**/*.ts",
+    "skills/game-vfx/scripts/**/*.ts",
     "tests/**/*.ts"
   ],
   "exclude": [

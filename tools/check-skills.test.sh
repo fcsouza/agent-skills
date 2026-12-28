@@ -1237,20 +1237,24 @@ expect_pass "V1 accepts an escaped pipe in the meaning"
 # ---------------------------------------------------------------- K1
 k1_fixture() {
   new_fixture
-  mkdir -p "$FX/skills/nano-banana-3/scripts" "$FX/skills/game-sprites/scripts"
+  mkdir -p "$FX/skills/nano-banana-3/scripts" "$FX/skills/game-vfx/scripts"
   printf 'a\n' >"$FX/skills/nano-banana-3/scripts/image.ts"
-  printf '%s\n' "$1" >"$FX/skills/game-sprites/scripts/image.ts"
+  printf '%s\n' "$1" >"$FX/skills/game-vfx/scripts/image.ts"
 }
 k1_fixture a
 run_lint --only K1
 report "$((CODE == 0))" "K1 accepts identical copies" "$OUT"
 k1_fixture b
 run_lint --only K1
-if [[ $CODE == 1 && $OUT == *"FAIL K1 skills/game-sprites/scripts/image.ts"* ]]; then
+if [[ $CODE == 1 && $OUT == *"FAIL K1 skills/game-vfx/scripts/image.ts"* ]]; then
   report 1 "K1 names the copy that drifted"
 else
   report 0 "K1 names the copy that drifted" "$OUT"
 fi
+k1_fixture a
+rm "$FX/skills/nano-banana-3/scripts/image.ts"
+run_lint --only K1
+report "$((CODE == 1))" "K1 fails when the original is gone" "$OUT"
 
 # ---------------------------------------------------------------- summary
 printf '\n%s passed, %s failed\n' "$PASSED" "$FAILED"

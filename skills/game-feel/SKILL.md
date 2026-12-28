@@ -96,4 +96,4 @@ Smoothing mispredictions and remote players is `game-state-sync`.
 - `game-anti-cheat`: validating movement and aim on the server.
 - `elevenlabs-sound-music`: the sounds in each feedback layer.
 - `game-godot` and `game-unity`: engine setup.
-- `game-sprites`: the drawings that a hit, a jump or a landing plays.
+- `game-sprites` and `game-vfx`: the drawings and the effects that a hit, a jump or a landing plays.

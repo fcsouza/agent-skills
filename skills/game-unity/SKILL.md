@@ -114,4 +114,4 @@ Use the `unity-cli` skill if it is installed, otherwise https://docs.unity.com/e
 - `game-feel`: movement, camera, hitstop and haptics, with the engine's node or class for each.
 - `game-rendering`: which light, shadow, post and anti-aliasing features each renderer has.
 - `game-performance`: finding the CPU or GPU bound with the engine's profilers.
-- `game-sprites`: the sprite importer for Unity.
+- `game-sprites` and `game-vfx`: the sprite importer and effects for Unity.

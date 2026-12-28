@@ -147,4 +147,4 @@ Portrait Android needs base 720x1280, stretch `canvas_items` and aspect `expand`
 - `game-feel`: movement, camera, hitstop and haptics, with the engine's node or class for each.
 - `game-rendering`: which light, shadow, post and anti-aliasing features each renderer has.
 - `game-performance`: finding the CPU or GPU bound with the engine's profilers.
-- `game-sprites`: SpriteFrames and TileSets built for Godot.
+- `game-sprites` and `game-vfx`: SpriteFrames, TileSets and seeded particles built for Godot.

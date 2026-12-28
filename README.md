@@ -120,6 +120,7 @@ Start with `game-dev`. It routes a game task to the right skill below, states th
 | [game-blender](skills/game-blender/) | Blender in a game asset pipeline: headless export, glTF and FBX, LODs, collision, baking |
 | [game-rendering](skills/game-rendering/) | Light, shadow, materials, reflections, sky, water, post effects, anti-aliasing and foliage, with what each renderer supports |
 | [game-sprites](skills/game-sprites/) | 2D characters, animation, tilesets and lit 2.5D sprites: painted with Nano Banana 3, cleaned, checked and packed for Phaser, PixiJS, Godot and Unity |
+| [game-vfx](skills/game-vfx/) | Visual effects: a TypeScript core with ready pixel-art effects, engine recipes for HD, a server event contract, a flash check and a live gallery |
 
 #### Engineering
 
@@ -307,7 +308,7 @@ bun test --parallel tests
 ```
 
 - `tools/check-skills.sh` checks names, that each frontmatter is valid YAML, links, the marketplace list, the index and this README against each other, that each vocabulary row points at a file with an entry for the term, banned strings, and that each skill keeps its citations in `references/sources.md`. `.github/workflows/skills.yml` runs all four commands on every pull request and on `main`.
-- `tests/` holds the tests of the scripts in `game-sprites`. No test calls a paid API.
+- `tests/` holds the tests of the scripts in `game-sprites` and `game-vfx`. No test calls a paid API. The clip tests need `ffmpeg`.
 - A few files exist in two skills, because each skill must run when it is installed alone. Lint check K1 fails when a copy drifts from its original.
 - The skill plugins in `.claude-plugin/marketplace.json` use `"source": "./skills"`, and their skill paths are relative to that folder. Keep it that way. Claude Code installs dependencies into each cached plugin version when the plugin root has a `package.json` and a lockfile, so a `./` source would copy the typecheck's `node_modules` into every install.
 - The typecheck compiles every `boilerplate/` and `templates/` file against the versions pinned in `package.json`. Each file that imports a package starts with a `// Verified against: <pkg> <version> (<date>)` line. When you bump a version, rerun the typecheck and update that line.
