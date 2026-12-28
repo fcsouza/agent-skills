@@ -17,7 +17,7 @@ The boilerplate targets `elysia` 1.4.32. Use the `elysiajs` skill if it is insta
 
 1. The server is the authority. A client sends what it wants to do (`move north`), never the result (`I am at 100, 200`). The server validates the action against its own state, applies it, and tells clients what happened.
 2. Game logic runs on a fixed timestep, separate from network I/O. Every tick sees the same `dt`, so the same inputs give the same result.
-3. A room owns its state, its action queue, its player set and its `GameLoop`. Rooms share nothing, and one room runs on one server instance. This holds for session games, where a match has a fixed, small player count. It stops holding when one space must carry more players or entities than one process can tick in its budget; see "When one space outgrows a process".
+3. A room owns its state, its action queues (one per player), its player set and its `GameLoop`. Rooms share nothing, and one room runs on one server instance. This holds for session games, where a match has a fixed, small player count. It stops holding when one space must carry more players or entities than one process can tick in its budget; see "When one space outgrows a process".
 4. REST for durable, request-response work (create a room, read a profile, buy an item). WebSocket for the match: actions in, state deltas out.
 5. Authenticate once, on the WebSocket upgrade, from the Better Auth session. The player id comes from that session for the life of the socket, never from a message. Browsers are checked by `Origin` plus the session cookie. Native clients (`game-godot`, `game-unity`) send no `Origin` and are checked by a bearer session.
 6. Default to 20 ticks per second. One tick then has a 50 ms budget for every room on the instance. Pick another rate per room when the genre needs it.
@@ -41,6 +41,7 @@ if (!result.valid) {
   this.sendToPlayer(room.id, queued.playerId, {
     type: 'action_result',
     action: queued.action.type,
+    sequence: queued.sequence,
     success: false,
     data: { reason: result.reason },
   });
@@ -59,6 +60,16 @@ Send the reason with a rejection; the client needs it to show the player why.
 - `setSpeed()` scales elapsed time, for fast-forward or slow motion. `dt` stays fixed.
 - After each tick the room diffs its state against the previous tick and broadcasts only the changed top-level keys as `state_update`. Removed keys arrive as `null`. Diffing against the previous tick is safe because WebSocket runs on TCP and delivers every message in order; over an unreliable transport, encode against the client's acknowledged snapshot instead (`game-state-sync`, step 3). Send the full state again when a client reconnects (`room_joined` carries it).
 - A throw in a room's tick or in `processAction` stops that room's loop, is logged, and closes that room. Other rooms keep running.
+
+## Player input
+
+Each player has their own action queue. The numbers here are this skill's rule: starting values to tune.
+
+- **Per tick.** `tickRoom` runs at most `actionsPerTick` actions per player, 1 by default, and leaves the rest for later ticks. A burst of 100 moves then moves a player no faster than one move per tick. Put everything a player does in one tick in one action. A game without per-tick movement, such as a card game, can raise it. If an action moves the player and you raise it, charge each move to a time budget (`game-anti-cheat`, `consumeInputTime`).
+- **Excess.** A queue holds `maxQueuedActions`, by default 4 ticks' worth (4 when `actionsPerTick` is 1). When it is full, the oldest waiting action is dropped and its sender gets an `action_result` with the reason `queue_full`. Each waiting tick is 50 ms of input delay at 20 Hz, so keep the queue short.
+- **Acknowledgement.** An `action` may carry a `sequence` that counts up from 1. Each `state_update` tells its receiver, and no one else, the last one processed, in `lastProcessedSequence`. The predicting client replays only its inputs above it (`game-state-sync`, step 4). Refused and dropped actions count as processed, or the client would replay them on every update.
+- **Repeats.** A `sequence` not above the last one received is ignored. Counting starts again when the player joins on a new socket, or leaves and joins again. Actions from the socket it replaced are ignored.
+- **Old clients.** Without `sequence` an action still runs, under the same limits, and the update carries no `lastProcessedSequence`.
 
 ## More than one instance
 
@@ -98,6 +109,7 @@ The client sends `ping`; the server answers `pong` with its time. For clock sync
 - Variable `dt` in game formulas. Game logic must see the fixed step, not wall-clock time.
 - One global game state instead of rooms.
 - Awaiting a database write inside a tick. Persist on room close or every N ticks, outside the tick callback.
+- Running every queued action in one tick. A client that sends faster then acts faster.
 - Broadcasting full state every tick. Send deltas; filter by what each player can see when the state is large.
 - No cap on elapsed time per pass (spiral of death).
 - Game systems that import WebSocket types and send messages. Systems change state and emit events; the room turns them into messages.

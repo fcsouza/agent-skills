@@ -33,7 +33,13 @@ const route = (
       send(ws, { type: 'room_left', roomId: message.roomId });
       break;
     case 'action':
-      rooms.queueAction(message.roomId, playerId, message.action);
+      rooms.queueAction(
+        message.roomId,
+        playerId,
+        ws,
+        message.action,
+        message.sequence,
+      );
       break;
     case 'room_message':
       if (!rooms.getRoom(message.roomId)?.players.has(playerId)) break;

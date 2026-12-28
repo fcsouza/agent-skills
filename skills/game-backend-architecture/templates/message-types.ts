@@ -14,9 +14,14 @@ import { type Static, t } from "elysia";
 export const clientMessage = t.Union([
 	t.Object({ type: t.Literal("join_room"), roomId: t.String() }),
 	t.Object({ type: t.Literal("leave_room"), roomId: t.String() }),
+	// `sequence` numbers a player's actions 1, 2, 3 and so on, never wrapping. A
+	// client that predicts sends it and reads `lastProcessedSequence` back. The
+	// server ignores a number that is not above the last one it received.
+	// Without it the action still runs, with no acknowledgement.
 	t.Object({
 		type: t.Literal("action"),
 		roomId: t.String(),
+		sequence: t.Optional(t.Integer({ minimum: 1 })),
 		action: t.Object({
 			type: t.String(),
 			payload: t.Record(t.String(), t.Unknown()),
@@ -79,16 +84,22 @@ export type ServerMessage =
 	  }
 
 	// Game state
+	// `lastProcessedSequence` is the receiver's own: every action up to it was
+	// applied, refused or dropped, so the client stops replaying them. It is
+	// absent until the server has processed a numbered action on this socket;
+	// keep the last value you had. `state` is empty when only this number moved.
 	| {
 			type: "state_update";
 			roomId: string;
 			state: Record<string, unknown>;
 			tick: number;
+			lastProcessedSequence?: number;
 			serverTime: number;
 	  }
 	| {
 			type: "action_result";
 			action: string;
+			sequence?: number;
 			success: boolean;
 			data: Record<string, unknown>;
 	  }

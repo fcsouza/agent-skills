@@ -90,7 +90,7 @@ What Unity documents:
 This skill's rule for `game-state-sync`:
 
 1. Port its fixed-step loop into one `MonoBehaviour`. In `Update`, add `Time.unscaledDeltaTime`, capped at 250 ms per frame as in `game-state-sync`, to an accumulator, run every due prediction tick at the server's tick rate, and keep the leftover fraction as `alpha`. Do not run network ticks in `FixedUpdate`: its rate is the physics step and it follows `timeScale`, while the server's tick does neither.
-2. Apply server snapshots in the socket callback (it runs on the main thread): store them by server tick for interpolation and reconcile the local player.
+2. Apply server snapshots in the socket callback (it runs on the main thread): store them by server tick for interpolation and reconcile the local player. Send one `action` per tick with a rising `sequence`, and replay only the inputs above the update's `lastProcessedSequence`. When that key is absent, keep the last value. After a reconnect, drop the inputs sent on the old socket.
 3. In `LateUpdate`, write transforms: the local player between its last two predicted states with `alpha`, remote entities between the two snapshots that bracket the render time.
 4. Use Unity physics only for client-side effects. The server owns the result of every simulated interaction.
 5. When the app comes back from the background (Web tab hidden, mobile app suspended), do not replay the gap: drop the accumulator and resync with the server, as `game-client` does for browsers.

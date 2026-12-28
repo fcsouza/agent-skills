@@ -21,14 +21,15 @@ sequenceDiagram
     RM->>GL: start() on first player
     RM-->>C: { type: "room_joined", gameState, tick }
 
-    C->>S: { type: "action", roomId, action }
-    S->>RM: queueAction (dropped if not a member)
+    C->>S: { type: "action", roomId, sequence, action }
+    S->>RM: queueAction (ignored if not a member or a repeat)
+    RM-->>C: action_result queue_full, if the oldest was dropped
 
     Note over GL: next tick
     GL->>RM: tickRoom(dt)
-    RM->>RM: drain queue, validate, apply
+    RM->>RM: take 1 action per player, validate, apply
     RM-->>C: action_result to the actor
-    RM-->>C: state_update (delta) to all members
+    RM-->>C: state_update (delta) to each member, with their lastProcessedSequence
 ```
 
 ## Room lifecycle
