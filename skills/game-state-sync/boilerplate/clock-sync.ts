@@ -195,6 +195,13 @@ export class ClockSync {
 			this.lagMs = this.targetLagMs();
 			return;
 		}
+		if (usual - transit > this.config.lostTickMs) {
+			// Delay only adds to transit, so a much lower value is the truer one.
+			this.lagMs -= usual - transit;
+			this.usualTransitMs = transit;
+			this.lateSinceMs = null;
+			return;
+		}
 		if (transit - usual <= this.config.lostTickMs) {
 			this.lateSinceMs = null;
 			this.usualTransitMs = usual + (transit - usual) / 16;
