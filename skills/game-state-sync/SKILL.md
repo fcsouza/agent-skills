@@ -1,7 +1,7 @@
 ---
 name: game-state-sync
 description: >-
-  Keeps a multiplayer game's world consistent between an authoritative server and its clients: choosing a sync strategy (dumb client, lockstep, snapshot interpolation, client prediction with server reconciliation, lag compensation), plus TypeScript boilerplate for delta encoding, a rollback history buffer and a fixed-timestep client loop. Use when a multiplayer game feels laggy on input, shows remote players stuttering or teleporting, drifts out of sync between clients, or sends too much state per tick.
+  Keeps a multiplayer game's world consistent between an authoritative server and its clients: choosing a sync strategy (dumb client, lockstep, snapshot interpolation, client prediction with server reconciliation, lag compensation), plus TypeScript boilerplate for delta encoding, a rollback history buffer and a fixed-timestep client loop. Use when a multiplayer game feels laggy on input, shows remote players stuttering or teleporting, drifts out of sync between clients, sends too much state per tick, rubber-bands, or when choosing tick rate, rollback netcode or WebSocket vs WebTransport.
 ---
 
 # Game State Sync
@@ -9,6 +9,8 @@ description: >-
 The server owns the game state. Clients send inputs, never results. Every technique below hides latency on top of that rule; none of them replaces it.
 
 Prerequisites: a server tick loop and authority model (`game-backend-architecture`). For fanning deltas out across several server processes, see the fan-out section of `game-backend-architecture`.
+
+Start from a symptom (snap-back, teleporting, missed hits, late input, jitter far from the origin) or a netcode term in `references/netcode-terms.md`.
 
 ## Pick a sync strategy
 
@@ -97,13 +99,18 @@ if (result.corrected) startCorrectionSmoothing();
 Store the snapshots you receive, keyed by server tick, and render remote entities a fixed delay behind the newest one. Make the delay span at least two snapshot intervals, so one lost snapshot still leaves two to interpolate between. A longer delay survives more consecutive losses at the cost of latency.
 
 ```typescript
+import { ClockSync } from './clock-sync';
 import { RollbackBuffer } from './rollback-buffer';
 
+const clock = new ClockSync({ tickRate: 20 });
+// Every 1 to 2 s: send({ type: 'ping', sentAt: performance.now(), roomId })
+// On each pong with a tick: clock.addPing(pong.sentAt, performance.now(), pong.tick)
+// On each server snapshot: clock.addSnapshot(serverTick, performance.now())
 const received = new RollbackBuffer<MyGameState>(32);
 received.push(serverTick, serverState); // on each server snapshot
 
-// Each render frame. estimatedServerTick is fractional, from your clock sync.
-const renderTick = estimatedServerTick - delayTicks;
+// Each render frame. Fractional; already behind by transit time plus the buffer.
+const renderTick = clock.renderTick(performance.now());
 const { before, after } = received.getBracket(renderTick);
 if (before && after) {
   const alpha = (renderTick - before.tick) / (after.tick - before.tick);
@@ -161,6 +168,8 @@ Byte budget, second step: a priority accumulator, for when the visible set still
 
 ## Files
 
+- `boilerplate/clock-sync.ts`: copy when the client needs the server tick or an interpolation delay. `ClockSync` with ping samples, lowest-RTT offset, slewing, RTT and jitter, adaptive `renderTick`. Pure; you pass the time.
+- `references/netcode-terms.md`: read when you have a netcode symptom or term: rubber-banding, rollback, jitter buffer, input-to-photon, tick rate, compression, bandwidth, WebTransport, determinism, large worlds.
 - `boilerplate/state-sync.ts`: copy when you need the server or client engine. `StateSyncEngine` with tick, snapshot, delta, local prediction, reconciliation, rollback-and-replay, and interpolation over its own history.
 - `boilerplate/delta-encoder.ts`: copy when you send state diffs. `encodeDelta`, `decodeDelta`, `toBinaryDelta`, `fromBinaryDelta`, `deltaByteSize`, `deepEqual`.
 - `boilerplate/rollback-buffer.ts`: copy when you need tick-indexed history for rollback, acknowledged baselines or lag compensation. Ring buffer with `push`, `getAt`, `rollbackTo`, `getBracket`, `getRange`.
@@ -172,4 +181,5 @@ Byte budget, second step: a priority accumulator, for when the visible set still
 ## Related skills
 
 - `game-backend-architecture`: the authoritative server loop and rooms these clients sync with.
+- `game-anti-cheat`: what a modified client can send and how to refuse it.
 - `game-client`: the browser client that renders this state and feeds it input, on plain Canvas/WebGL, Phaser, PixiJS or Three.js.

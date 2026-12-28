@@ -21,6 +21,7 @@ General GitHub Actions syntax comes from the vendor: use the `github-actions-tem
 9. **Pin third-party actions by commit SHA.** The Neon actions receive the Neon API key, and a tag can be moved. The boilerplate pins every action not published by GitHub to a full commit SHA with the release tag as a trailing comment (flyctl has no current release, so its comment names the branch and date); let Dependabot or Renovate bump the pins. GitHub's workflow dependency lockfile (`.github/workflows/actions.lock`, made with `gh actions-lock`) is the stronger option where a repository can adopt it. Make `NEON_API_KEY` a project-scoped key, which reaches a single project; creating one needs a Neon organization admin.
 10. **Keep one main branch and let tests gate every deploy.** Rare shipped Sea of Thieves this way: trunk-based development and heavy investment in automated tests. `deploy.yml` does not wait for `ci.yml`, so protect `main` and require the `test` check before merging.
 11. **A Godot client has its own CI rules.** Import before tests, read the GUT log for compile errors, keep the JDK within the Gradle limit, and anchor `/android/` in `.gitignore`. Read `references/godot-ci.md`.
+12. **Put each risky feature behind a kill switch.** The server evaluates the flag, a down flag store means the safe value, and the switch is flipped once before launch. A deploy or rollback is too slow to stop an exploit. Read `references/feature-flags.md`.
 
 ## Pitfalls
 
@@ -37,6 +38,7 @@ General GitHub Actions syntax comes from the vendor: use the `github-actions-tem
 - `boilerplate/deploy.yml`: copy when setting up deploys. Migrate, then deploy to Fly.io, then smoke test.
 
 - `references/godot-ci.md`: read when the game client is Godot and CI imports, tests or builds it.
+- `references/feature-flags.md`: read when adding a kill switch, a feature flag or a percentage rollout to a live game.
 
 Both workflow files go in `.github/workflows/`. They expect the project's `package.json` to define `lint:biome` (`ultracite check`), `format` (`ultracite fix`), `typecheck` and `smoke`, and `drizzle.config.ts` to read `DATABASE_URL`. Secrets: `NEON_API_KEY`, `DATABASE_URL`, `DATABASE_URL_TEST`, `REDIS_URL_TEST`, `FLY_API_TOKEN`. Variables: `NEON_PROJECT_ID`, `NEON_CI_PARENT_BRANCH`, `GAME_URL`.
 
@@ -45,6 +47,7 @@ Both workflow files go in `.github/workflows/`. They expect the project's `packa
 - `postgres-game-schema` for the schema and migration conventions.
 - `game-backend-architecture` for what gets deployed.
 - `monitoring-game-ops` for alerts after a deploy.
+- `game-testing` for the regression gates CI runs.
 - `game-godot` for the Godot flags and traps behind `references/godot-ci.md`.
 - For Neon branching beyond this workflow, use the `neon-postgres` skill if it is installed, otherwise https://neon.com/docs/guides/branching-github-actions.
 

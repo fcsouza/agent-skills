@@ -32,3 +32,34 @@ Each line: source, URL, what it supports, date checked.
 - MDN browser-compat-data, `HTMLMediaElement.volume` - https://github.com/mdn/browser-compat-data/blob/main/api/HTMLMediaElement.json - supports: Safari on iOS: "the value is always 1, and setting a value has no effect on the volume of the media object" - checked 2026-11-14
 - MDN, "Web Audio API best practices" - https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices - supports: a context created outside a user gesture is `suspended` and is started with `resume()` after user interaction - checked 2026-11-14
 - MDN, "AudioContext: resume() method" - https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/resume - supports: `resume()` resumes a suspended context and returns a Promise - checked 2026-11-14
+
+## Spatial audio and mix
+
+- MDN, PannerNode: panningModel - https://developer.mozilla.org/en-US/docs/Web/API/PannerNode/panningModel - supports: `equalpower` is the default; `HRTF` convolves with measured impulse responses - checked 2026-12-28
+- MDN, PannerNode: distanceModel - https://developer.mozilla.org/en-US/docs/Web/API/PannerNode/distanceModel - supports: `inverse` default, `linear` and `exponential` formulas - checked 2026-12-28
+- MDN, PannerNode: maxDistance - https://developer.mozilla.org/en-US/docs/Web/API/PannerNode/maxDistance - supports: used only by the linear model - checked 2026-12-28
+- MDN, ConvolverNode: normalize - https://developer.mozilla.org/en-US/docs/Web/API/ConvolverNode/normalize - supports: default true - checked 2026-12-28
+- MDN, AudioBufferSourceNode: playbackRate - https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode/playbackRate - supports: playback speed is an AudioParam - checked 2026-12-28
+- MDN browser-compat-data, AudioListener - https://github.com/mdn/browser-compat-data/blob/main/api/AudioListener.json - supports: Firefox has no `positionX`/`forwardX`; `setPosition`/`setOrientation` instead - checked 2026-12-28
+- W3C, Web Audio API - https://webaudio.github.io/web-audio-api/ - supports: listener default forward is -z; no Doppler in the draft; DynamicsCompressorNode make-up gain - checked 2026-12-28
+- WebAudio working group, issue 372 - https://github.com/WebAudio/web-audio-api/issues/372 - supports: Doppler removed from PannerNode - checked 2026-12-28
+- three.js r187, PositionalAudio - https://github.com/mrdoob/three.js/blob/r187/src/audio/PositionalAudio.js - supports: sets `panningModel` to `HRTF` - checked 2026-12-28
+- three.js r187, AudioListener - https://github.com/mrdoob/three.js/blob/r187/src/audio/AudioListener.js - supports: falls back to `setPosition` without `positionX` - checked 2026-12-28
+- Godot docs, AudioStreamPlayer3D - https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer3d.html - supports: `unit_size`, `max_distance`, `attenuation_model`, `max_polyphony` cuts the oldest, `doppler_tracking`; no HRTF option listed - checked 2026-12-28
+- Godot docs, Audio streams - https://docs.godotengine.org/en/stable/tutorials/audio/audio_streams.html - supports: reverb buses and Doppler need playback mode Stream on web - checked 2026-12-28
+- Godot docs, Audio buses - https://docs.godotengine.org/en/stable/tutorials/audio/audio_buses.html - supports: bus layout and routing to Master - checked 2026-12-28
+- Godot docs, Area3D - https://docs.godotengine.org/en/stable/classes/class_area3d.html - supports: `reverb_bus_enabled`, `reverb_bus_name` - checked 2026-12-28
+- Godot docs, AudioStreamRandomizer - https://docs.godotengine.org/en/stable/classes/class_audiostreamrandomizer.html - supports: random pitch and volume, playback modes - checked 2026-12-28
+- Godot docs, AudioStreamSynchronized - https://docs.godotengine.org/en/stable/classes/class_audiostreamsynchronized.html - supports: sub-streams play in sync - checked 2026-12-28
+- Godot docs, AudioStreamInteractive - https://docs.godotengine.org/en/stable/classes/class_audiostreaminteractive.html - supports: clips and a transition table - checked 2026-12-28
+- Godot docs, AudioEffectLowPassFilter - https://docs.godotengine.org/en/stable/classes/class_audioeffectlowpassfilter.html - supports: low-pass bus effect - checked 2026-12-28
+- Unity 6, AudioSource.spatialBlend - https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AudioSource-spatialBlend.html - supports: 0 is 2D, 1 is 3D - checked 2026-12-28
+- Unity 6, Audio Spatializer SDK - https://docs.unity3d.com/6000.0/Documentation/Manual/AudioSpatializerSDK.html - supports: spatializer plugin selected in Project Settings does HRTF - checked 2026-12-28
+- Unity 6, AudioSource.priority - https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AudioSource-priority.html - supports: 0 highest to 256 lowest - checked 2026-12-28
+- Unity 6, Audio settings - https://docs.unity3d.com/6000.0/Documentation/Manual/class-AudioManager.html - supports: 32 real voices by default, the rest virtual - checked 2026-12-28
+- Unity 6, AudioSource.dopplerLevel - https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AudioSource-dopplerLevel.html - supports: Doppler scale per source - checked 2026-12-28
+- Unity 6, AudioReverbZone - https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AudioReverbZone.html - supports: reverb zone component - checked 2026-12-28
+- Unity 6, AudioLowPassFilter - https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AudioLowPassFilter.html - supports: low-pass for muffling - checked 2026-12-28
+- Unity 6, AudioSource.PlayScheduled - https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AudioSource.PlayScheduled.html - supports: sample-accurate start times - checked 2026-12-28
+- Unity 6, Audio Mixer - https://docs.unity3d.com/6000.0/Documentation/Manual/AudioMixer.html - supports: buses and mixing - checked 2026-12-28
+- Unity 6, Audio Random Container - https://docs.unity3d.com/6000.0/Documentation/Manual/AudioRandomContainer.html - supports: randomized playlists - checked 2026-12-28

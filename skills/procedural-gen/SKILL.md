@@ -1,6 +1,6 @@
 ---
 name: procedural-gen
-description: Covers seeded procedural generation of dungeons, maps, terrain and world content - seeds and RNG, algorithm choice, budgets, validation and caching. Use when a game needs generated levels or worlds that stay reproducible from a seed, or when generated content repeats, comes out unplayable or loops forever. Loot and drop tables belong to `game-economy-design`.
+description: Covers seeded procedural generation of dungeons, maps, terrain and world content - seeds and RNG, scattering, biomes, erosion, algorithm choice, budgets, validation and caching. Use when a game needs generated levels or worlds that stay reproducible from a seed, vegetation or terrain looks uniform or seams between chunks, or when generated content repeats, comes out unplayable or loops forever. Loot and drop tables belong to `game-economy-design`.
 ---
 
 # Procedural generation
@@ -35,11 +35,17 @@ State these for each generator. They set where validation effort goes.
 | Caves | Cellular automata | Fill at random, then repeat a neighbour rule. Parameters interact, so you cannot ask for "N rooms". |
 | Terrain heights | Gradient noise summed over octaves | One noise scale gives uniform undulation. Add octaves at half amplitude per doubled frequency. Never fill a heightmap with independent random values. |
 | Plants and other self-similar shapes | L-systems | Rewrite all symbols in parallel, then draw the string. |
+| Tree crowns with a shape you choose | Space colonization | Branches grow toward points in the crown volume. Bake to meshes offline. |
+| Trees, rocks and props on terrain | Poisson-disc scatter | Minimum distance, thinned by a density function. Seamless per chunk. |
+| What grows where | Temperature and moisture table | Blend borders. Keep the rules as data. |
+| Valleys, talus and rivers | Droplet and thermal erosion, flow accumulation | Build time or world creation, not on each client. |
 | Tile worlds from an example | Wave Function Collapse | Output only contains patterns found in the input. Propagation can remove every option for a cell (a contradiction), so allow a restart. |
 | Mission order (keys, locks) | Graph grammar, then layout | Generate the mission graph and the space as two steps. |
 | Hand-made rooms assembled at random | Template chunks | Use when authored quality matters more than novelty. Spelunky works this way. |
 
 Read `references/algorithms.md` when you need the parameters, steps and failure modes for BSP, cellular automata, noise octaves or the witness-path check.
+
+Read `references/natural-worlds.md` when you scatter vegetation, define biomes, grow trees, add leaf litter or erode terrain and route rivers.
 
 For a full runtime pipeline (voxel generation, polygonization, texturing, population, simulation), watch the GDC 2017 talk "Continuous World Generation in 'No Man's Sky'" by Innes McKendrick. The link is in `references/sources.md`.
 
@@ -100,6 +106,8 @@ const dungeon = new DungeonGenerator().generate('my-seed-123', {
 - `boilerplate/dungeon-generator.ts`: copy when you need a seeded BSP dungeon generator with rooms, corridors, entrance, exits and a cell grid. It retries up to 20 times and throws when the budget is too tight.
 - `templates/world-seed-config.md`: read when you design seed derivation, generation order and the store-or-regenerate split.
 - `references/algorithms.md`: read when you implement BSP, cellular automata, noise octaves or the witness-path check.
+- `boilerplate/scatter.ts`: copy when you place objects over chunked terrain with a minimum distance and a density function.
+- `references/natural-worlds.md`: read for scattering, biomes, tree growth, leaf litter, erosion and rivers.
 - `references/sources.md`: read when you need the source behind a claim.
 
 ## Related skills
@@ -108,3 +116,6 @@ const dungeon = new DungeonGenerator().generate('my-seed-123', {
 - `postgres-game-schema` (stored generated content)
 - `redis-game-patterns` (session caches)
 - `game-backend-architecture` (server-side generation)
+- `game-rendering` (drawing foliage and terrain)
+- `game-performance` (instancing, LOD, chunk streaming)
+- `game-blender` (baking generated plants to meshes)

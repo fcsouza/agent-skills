@@ -6,6 +6,55 @@
 - Steve Swink, Game Feel: A Game Designer's Guide to Virtual Sensation (Morgan Kaufmann/Elsevier, 2009), ch. 2 "The Computer Side of Things" - https://www.routledge.com/Game-Feel-A-Game-Designers-Guide-to-Virtual-Sensation/Swink/p/book/9780123743282 - supports: input response within about 100 ms, 50 ms reads as instant; same-frame feedback for causality - checked 2026-11-14
 - Jesse Schell, The Art of Game Design: A Book of Lenses (Morgan Kaufmann, 1st ed., 2008), ch. 13 - https://shop.elsevier.com/books/the-art-of-game-design/schell/978-0-12-369496-6 - supports: ask what players need to know and want to know and what feedback conveys it; show mode changes in more than one way; keep overlapping modes on different input channels - checked 2026-11-14
 - W3C, "Web Content Accessibility Guidelines (WCAG) 2.2" - https://www.w3.org/TR/WCAG22/ - supports: contrast 4.5:1 normal text and 3:1 large text (1.4.3); text resizable to 200 percent (1.4.4); target size 44 by 44 CSS px at AAA (2.5.5) and 24 by 24 at AA (2.5.8) - checked 2026-11-14
-- Game Accessibility Guidelines, "Full list" - https://gameaccessibilityguidelines.com/full-list/ - supports: every item in templates/accessibility-checklist.md that is not a WCAG item - checked 2026-11-14
+- Game Accessibility Guidelines, "Full list" - https://gameaccessibilityguidelines.com/full-list/ - supports: every item marked GAG in templates/accessibility-checklist.md - checked 2026-11-14
 - Blake Crosley, "Design Philosophy: Fumito Ueda" (secondary source) - https://blakecrosley.com/blog/design-philosophy-fumito-ueda - supports: ICO has no health bars, score or map; the player holds R1 to grip the companion's hand - checked 2026-11-14
 - Shigeru Miyamoto interview, A.V. Club (secondary source) - https://www.avclub.com/shigeru-miyamoto-explains-the-making-of-super-mario-bro-1798284041 - supports: World 1-1's blocks, goombas and pipes were placed to guide players through learning - checked 2026-11-14
+- Nielsen Norman Group, "Progressive Disclosure" - https://www.nngroup.com/articles/progressive-disclosure/ - supports: show few options first; more than two levels tends to hurt - checked 2026-12-28
+- Nielsen Norman Group, "Information Scent" - https://www.nngroup.com/articles/information-scent/ - supports: people judge a source by what its label or preview promises - checked 2026-12-28
+- Nielsen Norman Group, "Visual Hierarchy" - https://www.nngroup.com/articles/visual-hierarchy-ux-definition/ - supports: contrast, scale and grouping order attention; the squint test - checked 2026-12-28
+- Nielsen Norman Group, "Proximity Principle in Visual Design" - https://www.nngroup.com/articles/gestalt-proximity/ - supports: grouping principles; proximity can overpower colour and shape - checked 2026-12-28
+- Nielsen Norman Group, "Fitts's Law" - https://www.nngroup.com/articles/fitts-law/ - supports: distance and width formula; screen edges help the mouse, not touch - checked 2026-12-28
+- I. S. MacKenzie, "Fitts' Law" (author page) - https://www.yorku.ca/mack/hhci2018.html - supports: Fitts and Hick-Hyman models and the linear movement time equation - checked 2026-12-28
+- Wikipedia, "Hick's law" (secondary source) - https://en.wikipedia.org/wiki/Hick%27s_law - supports: logarithmic choice time for equally likely options; unsorted lists scan linearly - checked 2026-12-28
+- Nielsen Norman Group, "Memory Recognition and Recall in User Interfaces" - https://www.nngroup.com/articles/recognition-and-recall/ - supports: recognition is easier than recall - checked 2026-12-28
+- Jakob Nielsen, "10 Usability Heuristics" - https://www.nngroup.com/articles/ten-usability-heuristics/ - supports: consistency and platform conventions; visibility of system status - checked 2026-12-28
+- Nielsen Norman Group, "Mental Models" - https://www.nngroup.com/articles/mental-models/ - supports: users act on their belief about the system - checked 2026-12-28
+- Valve, "Steam Deck and Steam Machine Compatibility" - https://partner.steamgames.com/doc/steamdeck/compat - supports: 9 px minimum and 12 px recommended at 1280x800; glyphs match the active input - checked 2026-12-28
+- Valve, "ISteamInput Interface" - https://partner.steamgames.com/doc/api/isteaminput - supports: GetGlyphPNGForActionOrigin - checked 2026-12-28
+- Microsoft, "Xbox Accessibility Guideline 101" - https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101 - supports: minimum text heights per platform; scaling to 200 percent - checked 2026-12-28
+- Microsoft, "Xbox Accessibility Guideline 104" - https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/104 - supports: adjustable solid background behind subtitles - checked 2026-12-28
+- Microsoft, "Xbox Accessibility Guideline 117" - https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117 - supports: turn off camera shake, bobbing and motion blur; disable background movement - checked 2026-12-28
+- Microsoft, "Designing for Xbox and TV" - https://learn.microsoft.com/en-us/windows/apps/design/devices/designing-for-tv - supports: TV-safe area of 48 by 27 effective pixels on 960x540 - checked 2026-12-28
+- MDN, "env() CSS function" - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env - supports: safe-area-inset variables - checked 2026-12-28
+- MDN, "viewport meta" - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport - supports: viewport-fit=cover - checked 2026-12-28
+- Unity, "Screen.safeArea" - https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Screen-safeArea.html - supports: safe rectangle, origin bottom left - checked 2026-12-28
+- Godot, "DisplayServer" - https://docs.godotengine.org/en/stable/classes/class_displayserver.html - supports: get_display_safe_area - checked 2026-12-28
+- MDN, "dialog element" - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog - supports: showModal blocks the page, sets focus, closes on Esc; autofocus - checked 2026-12-28
+- WHATWG, "HTML: interactive elements" - https://html.spec.whatwg.org/multipage/interactive-elements.html - supports: a closed dialog returns focus to the previously focused element - checked 2026-12-28
+- W3C, "Gamepad" - https://w3c.github.io/gamepad/ - supports: standard mapping; id format unspecified; state is polled - checked 2026-12-28
+- Godot, "Keyboard/Controller Navigation and Focus" - https://docs.godotengine.org/en/stable/tutorials/ui/gui_navigation.html - supports: focus neighbours; grab_focus on scene start - checked 2026-12-28
+- Godot, "Node" - https://docs.godotengine.org/en/stable/classes/class_node.html - supports: NOTIFICATION_WM_GO_BACK_REQUEST on Android - checked 2026-12-28
+- Godot, "Input" - https://docs.godotengine.org/en/stable/classes/class_input.html - supports: joy_connection_changed - checked 2026-12-28
+- Unity, "UI Toolkit navigation events" - https://docs.unity3d.com/6000.3/Documentation/Manual/UIE-Navigation-Events.html - supports: NavigationMoveEvent, NavigationSubmitEvent, NavigationCancelEvent - checked 2026-12-28
+- Unity, "UI Toolkit focus order" - https://docs.unity3d.com/6000.3/Documentation/Manual/UIE-focus-order.html - supports: Focus() and tabIndex - checked 2026-12-28
+- Unity uGUI, "Navigation Options" - https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/script-SelectableNavigation.html - supports: Automatic and Explicit navigation - checked 2026-12-28
+- Unity uGUI, "EventSystem" - https://docs.unity3d.com/Packages/com.unity.ugui@2.0/api/UnityEngine.EventSystems.EventSystem.html - supports: SetSelectedGameObject - checked 2026-12-28
+- Unity Input System, "PlayerInput" - https://docs.unity3d.com/Packages/com.unity.inputsystem@1.14/api/UnityEngine.InputSystem.PlayerInput.html - supports: onControlsChanged and control schemes - checked 2026-12-28
+- MDN, "prefers-reduced-motion" - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion - supports: the system reduced-motion setting - checked 2026-12-28
+- W3C, "Understanding SC 2.3.3 Animation from Interactions" - https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html - supports: motion from interaction can be disabled unless essential - checked 2026-12-28
+- web.dev, "Measure performance with the RAIL model" - https://web.dev/articles/rail - supports: visible response within 100 ms; process input within 50 ms - checked 2026-12-28
+- web.dev, "Interaction to Next Paint" - https://web.dev/articles/inp - supports: good INP is 200 ms or less at the 75th percentile - checked 2026-12-28
+- Nielsen Norman Group, "Progress Indicators" - https://www.nngroup.com/articles/progress-indicators/ - supports: looped animation for 2 to 10 s; percent-done past 10 s - checked 2026-12-28
+- Nielsen Norman Group, "Skeleton Screens 101" - https://www.nngroup.com/articles/skeleton-screens/ - supports: skeletons under 10 s; nothing under 1 s; progress bar past 10 s - checked 2026-12-28
+- MDN, "Navigator: onLine" - https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine - supports: the value is unreliable; use as a hint - checked 2026-12-28
+- MDN, "Progressive enhancement" - https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement - supports: baseline first, extras by feature detection - checked 2026-12-28
+- MDN, "Graceful degradation" - https://developer.mozilla.org/en-US/docs/Glossary/Graceful_degradation - supports: fall back while keeping essential function - checked 2026-12-28
+- MDN, "Debounce" - https://developer.mozilla.org/en-US/docs/Glossary/Debounce - supports: one call after input stops; leading or trailing edge - checked 2026-12-28
+- MDN, "Throttle" - https://developer.mozilla.org/en-US/docs/Glossary/Throttle - supports: at most one call per interval - checked 2026-12-28
+- MDN, "rel=prefetch" - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/prefetch - supports: fetch for a likely next step; cache partitioning across sites - checked 2026-12-28
+- Phaser docs, "Loader" - https://docs.phaser.io/phaser/concepts/loader - supports: progress events; progress decreases when files are added - checked 2026-12-28
+- PixiJS guides, "Assets" - https://pixijs.com/8.x/guides/components/assets - supports: Assets.backgroundLoad and onProgress - checked 2026-12-28
+- three.js docs, "LoadingManager" - https://threejs.org/docs/pages/LoadingManager.html - supports: onProgress and onLoad across loaders - checked 2026-12-28
+- Godot, "Background loading" - https://docs.godotengine.org/en/stable/tutorials/io/background_loading.html - supports: load_threaded_request and load_threaded_get - checked 2026-12-28
+- Unity, "AsyncOperation.allowSceneActivation" - https://docs.unity3d.com/6000.3/Documentation/ScriptReference/AsyncOperation-allowSceneActivation.html - supports: delayed activation; progress stops at 0.9 - checked 2026-12-28
+- Game Accessibility Guidelines, "Ensure no essential information is conveyed by a fixed colour alone" - https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/ - supports: colour choice or extra cues for colour-blind players - checked 2026-12-28

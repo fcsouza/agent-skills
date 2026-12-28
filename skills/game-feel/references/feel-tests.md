@@ -4,7 +4,7 @@ Read when a mechanic has real-time control, a simulated space and effects layere
 
 ## Numbers to test against
 
-These are the book's figures for continuous control. Treat them as test targets, not laws.
+These are the figures for continuous control in Steve Swink's book Game Feel (2009), listed in `sources.md`. Treat them as test targets, not laws.
 
 - Frame rate above 10 fps for control; 20 to 30 fps reads as smooth.
 - Response to input within about 100 ms. About 50 ms reads as instant. Past 100 ms lag is noticeable. Near 200 ms it feels sluggish.

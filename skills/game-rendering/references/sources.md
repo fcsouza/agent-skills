@@ -1,0 +1,212 @@
+# Sources
+
+Each page was opened on the date shown. Engine repository files are cited at the branch or tag the skill was checked against.
+
+## Light, shadows and reflections
+
+- three.js, r187 source: lighting and shadow addons - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/lighting/LightMapper.js - supports: LightMapper bakes lightmaps, WebGPU only; same folder holds ClusteredLighting, LightProbeGrid and vxgi - checked 2026-12-28
+- three.js, ClusteredLighting - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/lighting/ClusteredLighting.js - supports: clustered Forward+ lighting for WebGPURenderer - checked 2026-12-28
+- three.js, LightProbeGridWebGL - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/lighting/LightProbeGridWebGL.js - supports: baked SH probe grid, bounces, ranged baking - checked 2026-12-28
+- three.js, VXGINode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/lighting/vxgi/VXGINode.js - supports: voxel cone tracing GI, WebGPU backend only - checked 2026-12-28
+- three.js, SSGINode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/SSGINode.js - supports: SSGI and its sample presets - checked 2026-12-28
+- three.js, SSSNode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/SSSNode.js - supports: screen-space contact shadows, one directional light, 1 m limit - checked 2026-12-28
+- three.js, SSRNode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/SSRNode.js - supports: SSR node and stochastic mode - checked 2026-12-28
+- three.js, GTAONode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/GTAONode.js - supports: ao() screen-space ambient occlusion - checked 2026-12-28
+- three.js, aomap_fragment shader chunk - https://github.com/mrdoob/three.js/blob/r187/src/renderers/shaders/ShaderChunk/aomap_fragment.glsl.js - supports: aoMap also drives specular occlusion with an env map - checked 2026-12-28
+- three.js, getParallaxCorrectNormal - https://github.com/mrdoob/three.js/blob/r187/src/nodes/functions/material/getParallaxCorrectNormal.js - supports: TSL box projection - checked 2026-12-28
+- three.js, RectAreaLight - https://github.com/mrdoob/three.js/blob/r187/src/lights/RectAreaLight.js - supports: no shadows, PBR only, init calls, nits - checked 2026-12-28
+- three.js, IESSpotLight - https://github.com/mrdoob/three.js/blob/r187/src/lights/webgpu/IESSpotLight.js - supports: IES spot light is WebGPU only - checked 2026-12-28
+- three.js, PointLight - https://github.com/mrdoob/three.js/blob/r187/src/lights/PointLight.js - supports: candela intensity and lumen power - checked 2026-12-28
+- three.js, LightShadow - https://github.com/mrdoob/three.js/blob/r187/src/lights/LightShadow.js - supports: bias, normalBias, radius and mapSize defaults - checked 2026-12-28
+- three.js, constants - https://github.com/mrdoob/three.js/blob/r187/src/constants.js - supports: PCFSoftShadowMap deprecated since r186 - checked 2026-12-28
+- three.js, SunLight and SunLightShadow - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/lights/SunLightShadow.js - supports: two cascades, 1024 default, texel snapping - checked 2026-12-28
+- three.js, CSM - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/csm/CSM.js - supports: WebGL cascades, defaults, texel snapping - checked 2026-12-28
+- three.js, CSMShadowNode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/csm/CSMShadowNode.js - supports: WebGPU cascades - checked 2026-12-28
+- three.js, Reflector - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/objects/Reflector.js - supports: planar mirror for WebGLRenderer - checked 2026-12-28
+- three.js, ReflectorNode - https://github.com/mrdoob/three.js/blob/r187/src/nodes/utils/ReflectorNode.js - supports: TSL reflector() - checked 2026-12-28
+- three.js, PCSS example - https://github.com/mrdoob/three.js/blob/r187/examples/webgl_shadowmap_pcss.html - supports: PCSS patches the shadow shader and uses BasicShadowMap - checked 2026-12-28
+- three.js, color management manual - https://github.com/mrdoob/three.js/blob/r187/manual/pages/color-management.html - supports: linear working space and sRGB textures - checked 2026-12-28
+- three.js wiki, Migration Guide - https://github.com/mrdoob/three.js/wiki/Migration-Guide - supports: r186 to r188 changes: PCF soft, LightProbe deprecated, SSR and AO passes removed, multi-bounce AO - checked 2026-12-28
+- pmndrs drei 10.7.9, ContactShadows - https://github.com/pmndrs/drei/blob/v10.7.9/docs/staging/contact-shadows.mdx - supports: ground-plane contact shadows - checked 2026-12-28
+- pmndrs drei 10.7.9, SoftShadows - https://github.com/pmndrs/drei/blob/v10.7.9/docs/shaders/soft-shadows.mdx - supports: PCSS by shader chunk injection - checked 2026-12-28
+- pmndrs drei 10.7.9, Environment - https://github.com/pmndrs/drei/blob/v10.7.9/docs/staging/environment.mdx - supports: preset uses CDN, not for production - checked 2026-12-28
+- pmndrs drei 10.7.9, MeshReflectorMaterial - https://github.com/pmndrs/drei/blob/v10.7.9/docs/shaders/mesh-reflector-material.mdx - supports: blurred planar reflection props - checked 2026-12-28
+- N8python, n8ao - https://github.com/N8python/n8ao - supports: SSAO add-on pass - checked 2026-12-28
+- gkjohnson, three-mesh-bvh - https://github.com/gkjohnson/three-mesh-bvh - supports: BVH raycasting and ObjectBVH - checked 2026-12-28
+- gkjohnson, three-gpu-pathtracer - https://github.com/gkjohnson/three-gpu-pathtracer - supports: browser path tracing; WebGPU unstable, WebGL tracer gone by v0.0.31 - checked 2026-12-28
+- Godot docs, renderers - https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html - supports: feature support per renderer, web uses Compatibility - checked 2026-12-28
+- Godot docs, lights and shadows - https://docs.godotengine.org/en/stable/tutorials/3d/lights_and_shadows.html - supports: bias, PCSS, PSSM, contact shadows, area lights - checked 2026-12-28
+- Godot docs, LightmapGI - https://docs.godotengine.org/en/stable/tutorials/3d/global_illumination/using_lightmap_gi.html - supports: UV2, bake modes - checked 2026-12-28
+- Godot docs, SDFGI - https://docs.godotengine.org/en/stable/tutorials/3d/global_illumination/using_sdfgi.html - supports: dynamic lights only, bounce feedback, occlusion - checked 2026-12-28
+- Godot docs, VoxelGI - https://docs.godotengine.org/en/stable/tutorials/3d/global_illumination/using_voxel_gi.html - supports: bake, two bounces - checked 2026-12-28
+- Godot docs, reflection probes - https://docs.godotengine.org/en/stable/tutorials/3d/global_illumination/reflection_probes.html - supports: update mode, box projection, limits - checked 2026-12-28
+- Godot docs, environment - https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html - supports: SSR half size, SSAO affects ambient - checked 2026-12-28
+- Godot docs, physical light units - https://docs.godotengine.org/en/stable/tutorials/3d/physical_light_and_camera_units.html - supports: lux, lumen, nits, setting name - checked 2026-12-28
+- Godot docs, StandardMaterial3D - https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html - supports: specular occlusion and bent normal map - checked 2026-12-28
+- Godot 4.8 class reference source, Light3D and LightmapGI - https://github.com/godotengine/godot/tree/4.8-stable/doc/classes - supports: shadow bias defaults, lightmap bounces 3, AreaLight3D limits - checked 2026-12-28
+- Unity 6.7 manual, render pipeline feature comparison - https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/choose-a-render-pipeline/feature-comparison - supports: URP and HDRP support cells - checked 2026-12-28
+- Unity 6.7 manual, what is new - https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67 - supports: URP SSR, GTAO, Surface Cache GI, slope-scale bias - checked 2026-12-28
+- Unity 6.7 manual, SSR in URP - https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/reflection-probes/ssr/ssr-introduction - supports: probe fallback and limits - checked 2026-12-28
+- Unity 6.7 manual, Surface Cache GI - https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/direct-and-indirect-lighting/lightmapping/surface-cache-gi-introduction - supports: surface patches, compute, limits - checked 2026-12-28
+- Unity 6.7 manual, URP shadow troubleshooting - https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/shadows-in-urp/shadows-troubleshooting-urp - supports: depth bias start 0.1 - checked 2026-12-28
+- Unity HDRP 17, physical light units - https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.0/manual/Physical-Light-Units.html - supports: lux and lumen reference values - checked 2026-12-28
+- Unity HDRP 17, system requirements - https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.0/manual/System-Requirements.html - supports: no OpenGL ES, needs compute - checked 2026-12-28
+- Unity manual, set the project color space - https://docs.unity3d.com/Manual/set-project-color-space.html - supports: Color Space setting in Player settings - checked 2026-12-28
+- Microsoft, Common Techniques to Improve Shadow Depth Maps - https://learn.microsoft.com/en-us/windows/win32/dxtecharts/common-techniques-to-improve-shadow-depth-maps - supports: acne, peter-panning, texel snapping against shimmer - checked 2026-12-28
+- Pharr, Jakob, Humphreys, PBR book 4th ed, A Better Path Tracer - https://pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer - supports: next-event estimation, importance sampling, Russian roulette - checked 2026-12-28
+- Pharr, Jakob, Humphreys, PBR book 4th ed, BVH - https://pbr-book.org/4ed/Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies - supports: bounding volume hierarchies - checked 2026-12-28
+- McGuire, Dynamic Diffuse Global Illumination with Ray-Traced Irradiance Fields overview - https://morgan3d.github.io/articles/2019-04-01-ddgi/ - supports: DDGI probe grid and leak avoidance - checked 2026-12-28
+- Bitterli et al., ReSTIR - https://research.nvidia.com/publication/2020-07_Spatiotemporal-reservoir-resampling - supports: ReSTIR method - checked 2026-12-28
+- SIGGRAPH 2021 Advances course, Global Illumination Based on Surfels - https://advances.realtimerendering.com/s2021/index.html - supports: EA GIBS surfel GI - checked 2026-12-28
+- Crassin et al., voxel cone tracing - https://research.nvidia.com/publication/2011-09_interactive-indirect-illumination-using-voxel-cone-tracing - supports: voxel GI method - checked 2026-12-28
+- Epic, Virtual Shadow Maps - https://dev.epicgames.com/documentation/en-us/unreal-engine/virtual-shadow-maps-in-unreal-engine - supports: what virtual shadow maps are - checked 2026-12-28
+- Epic, Capsule Shadows - https://dev.epicgames.com/documentation/en-us/unreal-engine/capsule-shadows-in-unreal-engine - supports: what capsule shadows are - checked 2026-12-28
+
+## Materials, geometry and foliage
+
+- three.js r187, MeshPhysicalMaterial source - https://github.com/mrdoob/three.js/blob/r187/src/materials/MeshPhysicalMaterial.js - supports: clearcoat, sheen, anisotropy, iridescence, transmission properties - checked 2026-12-28
+- three.js r187, physical lighting shader chunk - https://github.com/mrdoob/three.js/blob/r187/src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js - supports: GGX, Charlie sheen, multiscattering compensation - checked 2026-12-28
+- three.js r187, TriplanarTextures node - https://github.com/mrdoob/three.js/blob/r187/src/nodes/utils/TriplanarTextures.js - supports: triplanarTexture signature and local-space defaults - checked 2026-12-28
+- three.js r187, MeshSSSNodeMaterial - https://github.com/mrdoob/three.js/blob/r187/src/materials/nodes/MeshSSSNodeMaterial.js - supports: experimental back-light SSS term - checked 2026-12-28
+- three.js r187, alphatest shader chunk - https://github.com/mrdoob/three.js/blob/r187/src/renderers/shaders/ShaderChunk/alphatest_fragment.glsl.js - supports: fwidth sharpening with alphaToCoverage - checked 2026-12-28
+- three.js r187, Material source - https://github.com/mrdoob/three.js/blob/r187/src/materials/Material.js - supports: alphaToCoverage, alphaHash, forceSinglePass, customProgramCacheKey - checked 2026-12-28
+- three.js r187, OITPassNode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/OITPassNode.js - supports: oitPass, weighted blended OIT - checked 2026-12-28
+- three.js r187, DecalGeometry - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/geometries/DecalGeometry.js - supports: decal geometry addon - checked 2026-12-28
+- three.js r187, GLTFLoader - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/loaders/GLTFLoader.js - supports: KHR_materials_* import list, JOINTS_0 and WEIGHTS_0 - checked 2026-12-28
+- Godot 4.8, BaseMaterial3D class reference - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/BaseMaterial3D.xml - supports: material property names, parallax with triplanar, Mobile and Compatibility without multiscattering - checked 2026-12-28
+- Godot 4.8, gltf_document.cpp - https://github.com/godotengine/godot/blob/4.8-stable/modules/gltf/gltf_document.cpp - supports: only emissive_strength, unlit and pbrSpecularGlossiness material extensions - checked 2026-12-28
+- Godot 4.8, SoftBody3D class reference - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/SoftBody3D.xml - supports: cloth with SoftBody3D, Jolt recommended - checked 2026-12-28
+- Godot 4.8, Decal class reference - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Decal.xml - supports: projected decals - checked 2026-12-28
+- Godot 4.8, Mesh class reference - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Mesh.xml - supports: 4 or 8 bone weights, blend shapes - checked 2026-12-28
+- Godot docs, Overview of renderers - https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html - supports: SSS, decal limits and alpha to coverage per renderer - checked 2026-12-28
+- Godot docs source, mesh_lod.rst - https://github.com/godotengine/godot-docs/blob/master/tutorials/3d/mesh_lod.rst - supports: automatic mesh LOD - checked 2026-12-28
+- Godot docs, Animating thousands of fish - https://docs.godotengine.org/en/stable/tutorials/performance/vertex_animation/animating_thousands_of_fish.html - supports: MultiMeshInstance3D with vertex animation - checked 2026-12-28
+- Unity Graphics 6000.3, URP Lit.shader - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader - supports: URP Lit parallax, detail, AlphaToMask properties - checked 2026-12-28
+- Unity Graphics 6000.3, URP BaseShaderGUI - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.universal/Editor/ShaderGUI/BaseShaderGUI.cs - supports: AlphaToMask set with alpha clipping and MSAA - checked 2026-12-28
+- Unity Graphics 6000.3, URP BRDF.hlsl - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl - supports: no multiscatter term found - checked 2026-12-28
+- Unity Graphics 6000.3, HDRP Lit.shader - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Runtime/Material/Lit/Lit.shader - supports: HDRP property names, material types, POM samples - checked 2026-12-28
+- Unity Graphics 6000.3, HDRP Lit.hlsl - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Runtime/Material/Lit/Lit.hlsl - supports: energy compensation - checked 2026-12-28
+- Unity Graphics 6000.3, HDRP Alpha Clipping - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/Alpha-Clipping.md - supports: alpha to coverage with MSAA - checked 2026-12-28
+- Unity Graphics 6000.3, HDRP High quality line rendering - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/understand-high-quality-line-rendering.md - supports: hair and fur lines with analytic AA and sorting - checked 2026-12-28
+- Unity Graphics 6000.3, Triplanar node - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.shadergraph/Documentation~/Triplanar-Node.md - supports: Triplanar node, fragment stage only - checked 2026-12-28
+- Unity Graphics 6000.3, NormalBlendNode - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.shadergraph/Editor/Data/Nodes/Artistic/Normal/NormalBlendNode.cs - supports: Reoriented mode - checked 2026-12-28
+- Unity Graphics 6000.3, ParallaxOcclusionMappingNode - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.shadergraph/Editor/Data/Nodes/UV/ParallaxOcclusionMappingNode.cs - supports: POM node - checked 2026-12-28
+- Unity Graphics 6000.3, Production Ready shader samples - https://github.com/Unity-Technologies/Graphics/tree/6000.3/staging/Packages/com.unity.shadergraph/Samples~/ProductionReady - supports: rain, wetness, puddle, deposition and grass sample graphs - checked 2026-12-28
+- Unity docs, URP Lit shader - https://docs.unity.com/en-us/engine/6000.3/manual/materials-and-shaders/built-in/shaders-in-universalrp/reference/lit-shader - supports: detail inputs, height map, alpha clipping - checked 2026-12-28
+- Unity docs, URP Complex Lit shader - https://docs.unity.com/en-us/engine/current/manual/materials-and-shaders/built-in/shaders-in-universalrp/reference/shader-complex-lit - supports: clear coat and its cost - checked 2026-12-28
+- Unity, HDRP features - https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.3/manual/HDRP-Features.html - supports: Lit, Layered Lit, tessellation, Fabric, Hair, decals - checked 2026-12-28
+- Unity docs, Streaming Virtual Texturing requirements - https://docs.unity.com/en-us/engine/current/manual/materials-and-shaders/textures/texture-loading/svt-streaming-virtual-texturing/svt-requirements-compatibility - supports: HDRP only, experimental, no ARM - checked 2026-12-28
+- Unity docs, Mesh LOD - https://docs.unity.com/en-us/engine/current/manual/analysis/graphics-performance-profiling/lod/mesh-lod/mesh-lod-introduction - supports: Mesh LOD ignores skin weights - checked 2026-12-28
+- Unity docs, Cloth - https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/class-cloth - supports: sphere and capsule colliders only, one-way, Max Distance - checked 2026-12-28
+- Unity docs, Grass and other details - https://docs.unity.com/en-us/engine/6000.3/manual/creating-environments/script-terrain/terrain-grass - supports: instanced terrain details and limits - checked 2026-12-28
+- UnityCsReference, TextureImporter bindings - https://github.com/Unity-Technologies/UnityCsReference/blob/master/Editor/Mono/AssetPipeline/TextureImporter.bindings.cs - supports: mipMapsPreserveCoverage, alphaTestReferenceValue - checked 2026-12-28
+- Unity, glTFast features - https://github.com/Unity-Technologies/com.unity.cloud.gltfast/blob/main/Packages/com.unity.cloud.gltfast/Documentation~/features.md - supports: which KHR_materials extensions import per pipeline - checked 2026-12-28
+- Khronos, glTF extension registry - https://github.com/KhronosGroup/glTF/blob/main/extensions/README.md - supports: ratified KHR_materials extensions - checked 2026-12-28
+- Khronos, glTF Blender IO - https://github.com/KhronosGroup/glTF-Blender-IO/tree/main/addons/io_scene_gltf2/blender/exp/material/extensions - supports: material extensions the Blender exporter writes - checked 2026-12-28
+- gpuweb, WebGPU specification - https://github.com/gpuweb/gpuweb/blob/main/spec/index.bs - supports: alphaToCoverageEnabled, no mesh shaders - checked 2026-12-28
+- gpuweb, issue 3015 Mesh shader support - https://github.com/gpuweb/gpuweb/issues/3015 - supports: mesh shaders still open, milestone 4 - checked 2026-12-28
+- Khronos, WebGL extension registry - https://github.com/KhronosGroup/WebGL/tree/main/extensions - supports: no mesh shader extension in WebGL - checked 2026-12-28
+- zeux, meshoptimizer - https://github.com/zeux/meshoptimizer - supports: meshlet builders, sizes, clusterlod.h - checked 2026-12-28
+- Google, Filament design document - https://google.github.io/filament/Filament.md.html - supports: GGX, Fresnel, roughness clamp, multiscatter, clear coat, sheen, anisotropy - checked 2026-12-28
+- Barré-Brisebois and Hill, Blending in Detail - https://blog.selfshadow.com/publications/blending-in-detail/ - supports: Reoriented Normal Mapping formula - checked 2026-12-28
+- Inigo Quilez, Texture repetition - https://iquilezles.org/articles/texturerepetition/ - supports: offset sampling and explicit derivatives - checked 2026-12-28
+- Morten Mikkelsen, hextile-demo - https://github.com/mmikk/hextile-demo - supports: hex tiling demo, MIT license - checked 2026-12-28
+- Sébastien Lagarde, Physically based wet surfaces - https://seblagarde.wordpress.com/2013/04/14/water-drop-3b-physically-based-wet-surfaces/ - supports: albedo down to 0.2, gloss up, normals flattened in puddles - checked 2026-12-28
+- Ignacio Castaño, Computing alpha mipmaps - https://the-witness.net/news/2010/09/computing-alpha-mipmaps/ - supports: preserving alpha test coverage in mips - checked 2026-12-28
+- Morgan McGuire, Weighted blended order-independent transparency - https://casual-effects.blogspot.com/2014/03/weighted-blended-order-independent.html - supports: method, targets and limits - checked 2026-12-28
+- NVIDIA, GPU Gems 3 chapter 16, Vegetation in Crysis - https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis - supports: vertex color wind weights, phase, leaf back light - checked 2026-12-28
+- NVIDIA, GPU Gems chapter 7, Waving grass - https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-7-rendering-countless-blades-waving-grass - supports: clump grass, animated top vertices, distance fade - checked 2026-12-28
+- Unity blog, Photogrammetry - https://unity.com/blog/engine-platform/photogrammetry-real-world-objects-into-digital-assets - supports: de-lighting and tileable layers - checked 2026-12-28
+
+## Sky, camera and anti-aliasing
+
+- three.js r187, constants.js - https://github.com/mrdoob/three.js/blob/r187/src/constants.js - supports: tone mapping constant names - checked 2026-12-28
+- three.js r187, ToneMappingFunctions.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/display/ToneMappingFunctions.js - supports: ACES exposure is divided by 0.6 - checked 2026-12-28
+- three.js r187, OutputPass.js - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/postprocessing/OutputPass.js - supports: OutputPass applies tone mapping and colour space; FXAA follows it - checked 2026-12-28
+- three.js r187, WebGLPrograms.js - https://github.com/mrdoob/three.js/blob/r187/src/renderers/webgl/WebGLPrograms.js - supports: material tone mapping only when drawing to the screen - checked 2026-12-28
+- three.js r187, WebGLRenderer.js - https://github.com/mrdoob/three.js/blob/r187/src/renderers/WebGLRenderer.js - supports: setEffects, outputBufferType, OutputPass not needed - checked 2026-12-28
+- three.js r187, RenderPipeline.js - https://github.com/mrdoob/three.js/blob/r187/src/renderers/common/RenderPipeline.js - supports: outputColorTransform default true calls renderOutput - checked 2026-12-28
+- three.js r187, SMAA example - https://github.com/mrdoob/three.js/blob/r187/examples/webgl_postprocessing_smaa.html - supports: SMAAPass placed before OutputPass - checked 2026-12-28
+- three.js r187, 3D LUT example - https://github.com/mrdoob/three.js/blob/r187/examples/webgl_postprocessing_3dlut.html - supports: LUTPass placed after OutputPass; LUT loaders - checked 2026-12-28
+- three.js r187, TRAANode.js - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/TRAANode.js - supports: traa, MSAA off, history clamp, 0.05 minimum current weight, depth disocclusion - checked 2026-12-28
+- three.js r187, TAAUNode.js - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/TAAUNode.js - supports: taau upscaling, MSAA off - checked 2026-12-28
+- three.js r187, TAAU example - https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_upscaling_taau.html - supports: setResolutionScale with taau - checked 2026-12-28
+- three.js r187, TAARenderPass.js - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/postprocessing/TAARenderPass.js - supports: WebGL TAA pass has no reprojection - checked 2026-12-28
+- three.js r187, VelocityNode.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/VelocityNode.js - supports: velocity is current minus previous NDC, previous model and camera matrices - checked 2026-12-28
+- three.js r187, Position.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/Position.js - supports: positionPrevious starts from positionGeometry - checked 2026-12-28
+- three.js r187, Skinning.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/Skinning.js - supports: previous bone matrices for motion vectors - checked 2026-12-28
+- three.js r187, Instance.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/Instance.js - supports: previous instance matrices - checked 2026-12-28
+- three.js r187, Batch.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/Batch.js - supports: previous batch matrices - checked 2026-12-28
+- three.js r187, lights_physical_fragment - https://github.com/mrdoob/three.js/blob/r187/src/renderers/shaders/ShaderChunk/lights_physical_fragment.glsl.js - supports: geometric specular AA from normal derivatives - checked 2026-12-28
+- three.js r187, getRoughness.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/functions/material/getRoughness.js - supports: same in node materials - checked 2026-12-28
+- three.js r187, Material.js - https://github.com/mrdoob/three.js/blob/r187/src/materials/Material.js - supports: material.dithering - checked 2026-12-28
+- three.js r187, Renderer.js - https://github.com/mrdoob/three.js/blob/r187/src/renderers/common/Renderer.js - supports: antialias, samples, getMaxAnisotropy - checked 2026-12-28
+- three.js r187, WebGLTextures.js - https://github.com/mrdoob/three.js/blob/r187/src/renderers/webgl/WebGLTextures.js - supports: anisotropy applied through the extension - checked 2026-12-28
+- three.js r187, CompressedTexture.js - https://github.com/mrdoob/three.js/blob/r187/src/textures/CompressedTexture.js - supports: compressed textures do not generate mipmaps - checked 2026-12-28
+- three.js r187, tsl/display folder - https://github.com/mrdoob/three.js/tree/r187/examples/jsm/tsl/display - supports: dof, motionBlur, bloom, lensflare, chromaticAberration, film, lut3D, CRT vignette and barrelUV, fxaa, smaa, fsr1, denoise, godrays - checked 2026-12-28
+- three.js r187, shaders folder - https://github.com/mrdoob/three.js/tree/r187/examples/jsm/shaders - supports: VignetteShader, PoissonDenoiseShader - checked 2026-12-28
+- three.js r187, objects folder - https://github.com/mrdoob/three.js/tree/r187/examples/jsm/objects - supports: Sky, SkyMesh with cloud uniforms, Water, Water2, Refractor, Lensflare - checked 2026-12-28
+- three.js r187, GodraysNode.js - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/GodraysNode.js - supports: godrays need shadows and a point or directional light - checked 2026-12-28
+- three.js r187, Fog.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/fog/Fog.js - supports: exponentialHeightFogFactor - checked 2026-12-28
+- three.js r187, height fog example - https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_fog_height.html - supports: scene.fogNode usage - checked 2026-12-28
+- three.js r187, volumetric lighting example - https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_volume_lighting.html - supports: VolumeNodeMaterial, 12 steps, dithered offset - checked 2026-12-28
+- three.js r187, rain example - https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_compute_particles_rain.html - supports: compute particle rain exists - checked 2026-12-28
+- pmndrs postprocessing 6.39.6, README - https://github.com/pmndrs/postprocessing/blob/v6.39.6/README.md - supports: NoToneMapping, HalfFloatType, ToneMappingEffect at the end - checked 2026-12-28
+- pmndrs postprocessing 6.39.6, effects folder - https://github.com/pmndrs/postprocessing/tree/v6.39.6/src/effects - supports: effect class names - checked 2026-12-28
+- pmndrs postprocessing 6.39.6, ToneMappingMode - https://github.com/pmndrs/postprocessing/blob/v6.39.6/src/enums/ToneMappingMode.js - supports: adaptive Reinhard mode - checked 2026-12-28
+- Godot docs, renderers feature table - https://github.com/godotengine/godot-docs/blob/stable/tutorials/rendering/renderers.rst - supports: per renderer support of fog, AA, DOF, glow, compositor, debanding - checked 2026-12-28
+- Godot docs, 3D antialiasing - https://github.com/godotengine/godot-docs/blob/stable/tutorials/3d/3d_antialiasing.rst - supports: MSAA, TAA, FSR2, FXAA limits, specular aliasing - checked 2026-12-28
+- Godot docs, resolution scaling - https://github.com/godotengine/godot-docs/blob/stable/tutorials/3d/resolution_scaling.rst - supports: scaling modes, automatic mip bias, 2D mipmaps off by default - checked 2026-12-28
+- Godot docs, environment and post-processing - https://github.com/godotengine/godot-docs/blob/stable/tutorials/3d/environment_and_post_processing.rst - supports: tonemappers, AgX contrast, sky materials, camera attributes - checked 2026-12-28
+- Godot docs, volumetric fog - https://github.com/godotengine/godot-docs/blob/stable/tutorials/3d/volumetric_fog.rst - supports: froxel buffer, FogVolume, temporal reprojection trails - checked 2026-12-28
+- Godot 4.8, Environment class - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Environment.xml - supports: tonemap, fog aerial perspective, height fog, LUT, glow, volumetric fog - checked 2026-12-28
+- Godot 4.8, Viewport class - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Viewport.xml - supports: use_taa incomplete note, scaling modes, FSR presets, debanding - checked 2026-12-28
+- Godot 4.8, ProjectSettings class - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/ProjectSettings.xml - supports: roughness limiter, anisotropic filtering level - checked 2026-12-28
+- Godot 4.8, CameraAttributes class - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/CameraAttributes.xml - supports: auto exposure Forward+ only - checked 2026-12-28
+- Godot 4.8, CameraAttributesPhysical class - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/CameraAttributesPhysical.xml - supports: aperture and shutter need physical light units - checked 2026-12-28
+- Godot 4.8, CompositorEffect class - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/CompositorEffect.xml - supports: custom passes can read motion vectors - checked 2026-12-28
+- Godot 4.8, BaseMaterial3D class - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/BaseMaterial3D.xml - supports: refraction properties - checked 2026-12-28
+- Godot 4.8, GPUParticlesCollisionHeightField3D - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/GPUParticlesCollisionHeightField3D.xml - supports: rain collision - checked 2026-12-28
+- Godot 4.8, scene_forward_clustered.glsl - https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/renderer_rd/shaders/forward_clustered/scene_forward_clustered.glsl - supports: vertex shader runs again with previous TIME and transforms - checked 2026-12-28
+- Unity Graphics 6000.3, URP volume overrides - https://github.com/Unity-Technologies/Graphics/tree/6000.3/staging/Packages/com.unity.render-pipelines.universal/Runtime/Overrides - supports: URP effect list, Tonemapping modes, motion blur and DOF modes - checked 2026-12-28
+- Unity Graphics 6000.3, HDRP post components - https://github.com/Unity-Technologies/Graphics/tree/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Runtime/PostProcessing/Components - supports: HDRP effect list and Tonemapping modes - checked 2026-12-28
+- Unity Graphics 6000.3, URP asset - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.universal/Runtime/Data/UniversalRenderPipelineAsset.cs - supports: upscaling filters FSR 1 and STP - checked 2026-12-28
+- Unity Graphics 6000.3, URP camera data - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.universal/Runtime/UniversalAdditionalCameraData.cs - supports: AA modes, dithering - checked 2026-12-28
+- Unity Graphics 6000.3, URP fog shader code - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl - supports: linear and exponential distance fog - checked 2026-12-28
+- Unity Graphics 6000.3, SRP lens flare - https://github.com/Unity-Technologies/Graphics/tree/6000.3/staging/Packages/com.unity.render-pipelines.core/Runtime/PostProcessing - supports: Lens Flare (SRP) component - checked 2026-12-28
+- Unity Graphics 6000.3, HDRP camera data - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/Camera/HDAdditionalCameraData.cs - supports: HDRP AA modes, dithering - checked 2026-12-28
+- Unity Graphics 6000.3, HDRP ray tracing denoisers - https://github.com/Unity-Technologies/Graphics/tree/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/Raytracing - supports: built-in denoisers - checked 2026-12-28
+- Unity HDRP docs, anti-aliasing - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/Anti-Aliasing.md - supports: AA methods, TAA excludes MSAA - checked 2026-12-28
+- Unity HDRP docs, motion vectors - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/Motion-Vectors.md - supports: transparent object motion setting - checked 2026-12-28
+- Unity HDRP docs, geometric specular AA - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/Geometric-Specular-Anti-Aliasing.md - supports: smoothness lowered by curvature - checked 2026-12-28
+- Unity HDRP docs, tonemapping - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/Post-Processing-Tonemapping.md - supports: Neutral, ACES, Custom, External LUT - checked 2026-12-28
+- Unity HDRP docs, fog override - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/fog-volume-override-reference.md - supports: base height, maximum height, volumetric fog denoising - checked 2026-12-28
+- Unity HDRP docs, physically based sky - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/physically-based-sky-volume-override-reference.md - supports: Atmospheric Scattering on scene objects - checked 2026-12-28
+- Unity HDRP docs, volumetric clouds - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/volumetric-clouds-volume-override-reference.md - supports: Volumetric Clouds override - checked 2026-12-28
+- Unity HDRP docs, water - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/water.md - supports: water system, foam, underwater - checked 2026-12-28
+- Unity HDRP docs, underwater view - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/water-underwater-view.md - supports: absorption and volumetric underwater - checked 2026-12-28
+- Unity HDRP docs, refraction models - https://github.com/Unity-Technologies/Graphics/blob/6000.3/staging/Packages/com.unity.render-pipelines.high-definition/Documentation~/refraction-models.md - supports: sphere and planar models - checked 2026-12-28
+- Unity manual, URP anti-aliasing - https://docs.unity.com/en-us/engine/6000.3/manual/render-pipelines/universal-render-pipeline/anti-aliasing - supports: method limits, MSAA cost, Opaque Texture note - checked 2026-12-28
+- Unity manual, URP motion vector shader support - https://docs.unity.com/en-us/engine/6000.3/manual/cameras/urp/motion-vectors/shader-support - supports: Additional Motion Vectors, opaque only - checked 2026-12-28
+- Unity manual, URP custom motion vector pass - https://docs.unity.com/en-us/engine/6000.3/manual/cameras/urp/motion-vectors/custom-shader - supports: LightMode MotionVectors - checked 2026-12-28
+- Unity manual, STP upscaler - https://docs.unity3d.com/Manual/urp/stp/stp-upscaler.html - supports: STP needs compute, not OpenGL ES, uses TAA - checked 2026-12-28
+- Unity manual, procedural skybox - https://docs.unity.com/en-us/engine/6000.3/manual/creating-environments/sky/skybox-material-reference/shader-skybox-procedural - supports: Skybox/Procedural works in URP - checked 2026-12-28
+- Unity scripting API, Texture.anisoLevel - https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/texture/anisolevel - supports: anisotropic level property - checked 2026-12-28
+- Hillaire, A Scalable and Production Ready Sky and Atmosphere Rendering Technique - https://sebh.github.io/publications/egsr2020.pdf - supports: LUT sizes and timings on GTX 1080 and iPhone 6s - checked 2026-12-28
+- Wronski, Volumetric Fog (SIGGRAPH 2014) - https://bartwronski.files.wordpress.com/2014/08/bwronski_volumetric_fog_siggraph2014.pdf - supports: froxel volume sizes and cost - checked 2026-12-28
+- Guerrilla, The Real-time Volumetric Cloudscapes of Horizon Zero Dawn - https://www.guerrilla-games.com/read/the-real-time-volumetric-cloudscapes-of-horizon-zero-dawn - supports: 2 ms cloud budget - checked 2026-12-28
+- Mitchell, GPU Gems 3 chapter 13 - https://developer.nvidia.com/gpugems/gpugems3/part-ii-light-and-shadows/chapter-13-volumetric-light-scattering-post-process - supports: radial light shafts and their limits - checked 2026-12-28
+- Finch, GPU Gems chapter 1 - https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models - supports: Gerstner waves and steepness limit - checked 2026-12-28
+- Tessendorf, Simulating Ocean Water - https://people.computing.clemson.edu/~jtessen/reports/papers_files/coursenotes2004.pdf - supports: FFT ocean synthesis - checked 2026-12-28
+- Lagarde, Observe rainy world - https://seblagarde.wordpress.com/2012/12/10/observe-rainy-world/ - supports: how surfaces and puddles look when wet - checked 2026-12-28
+- Lopez, Temporal AA and the quest for the Holy Trail - https://www.elopezr.com/temporal-aa-and-the-quest-for-the-holy-trail/ - supports: jitter, history blend, ghosting, disocclusion - checked 2026-12-28
+- Jimenez et al., SMAA - https://www.iryoku.com/smaa/ - supports: SMAA technique - checked 2026-12-28
+- Schied et al., Spatiotemporal Variance-Guided Filtering - https://research.nvidia.com/publication/2017-07_spatiotemporal-variance-guided-filtering-real-time-reconstruction-path-traced - supports: SVGF method - checked 2026-12-28
+- Tokuyoshi and Kaplanyan, Improved Geometric Specular Antialiasing - https://www.jp.square-enix.com/tech/library/pdf/ImprovedGeometricSpecularAA.pdf - supports: roughness filtering against specular aliasing - checked 2026-12-28
+- Peters, Free blue noise textures - https://momentsingraphics.de/BlueNoise.html - supports: blue noise properties, 64 px tiles - checked 2026-12-28
+- MDN, WebGL best practices - https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices - supports: mipmaps add about 33 percent memory - checked 2026-12-28
+- MDN, EXT_texture_filter_anisotropic - https://developer.mozilla.org/en-US/docs/Web/API/EXT_texture_filter_anisotropic - supports: anisotropy extension - checked 2026-12-28
+- model-viewer, tone mapping - https://modelviewer.dev/examples/tone-mapping.html - supports: ACES and AgX lose saturation; PBR Neutral keeps base colour - checked 2026-12-28
+- Khronos, PBR Neutral tone mapper - https://github.com/KhronosGroup/ToneMapping/blob/main/PBR_Neutral/README.md - supports: base colour preservation, no hue shift - checked 2026-12-28
+- Wikipedia, Anti-halation backing - https://en.wikipedia.org/wiki/Anti-halation_backing - supports: cause and red colour of halation - checked 2026-12-28
+- Microsoft, Xbox Accessibility Guideline 117 - https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117 - supports: off switches for shake, bob and motion blur - checked 2026-12-28

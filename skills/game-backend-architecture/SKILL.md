@@ -1,7 +1,7 @@
 ---
 name: game-backend-architecture
 description: >-
-  Covers the server side of a real-time game on Bun and Elysia: server-authoritative rooms, a fixed-timestep tick loop with a spiral-of-death cap, delta broadcasts over WebSocket, a session check on the WebSocket upgrade, and Redis fan-out between server instances. Use when a multiplayer or real-time game needs a game server, match rooms, a server tick loop, state pushed from server to clients, or more than one server instance.
+  Covers the server side of a real-time game on Bun and Elysia: server-authoritative rooms, a fixed-timestep tick loop with a spiral-of-death cap, delta broadcasts over WebSocket, a session check on the WebSocket upgrade, and Redis fan-out between server instances. Use when a multiplayer or real-time game needs a game server, match rooms, a server tick loop, state pushed from server to clients, more than one server instance, or has race conditions, duplicated items, double rewards, deadlocks or stuck rooms.
 ---
 
 # Game backend architecture
@@ -84,9 +84,13 @@ One room on one instance fits matches. A persistent world with crowds needs more
 - A two-player trade is one Postgres transaction. First lock the two `players` rows with `SELECT ... FOR UPDATE`, ordered by id. Locking the player rows covers rows the trade inserts, such as merged stacks, which an inventory lock cannot. Then change inventory and currencies. Two opposite trades then take their locks in the same order and cannot wait on each other. If Postgres still aborts the transaction with SQLSTATE `40P01` (`deadlock_detected`), retry the whole transaction a small, bounded number of times. The Postgres docs give the two rules (acquire locks in a consistent order; retry transactions that abort for a deadlock). Applying them to a trade through the `players` rows is this skill's rule. It holds only if every other path that writes either player's inventory or currencies takes the same `players` locks first, in id order. A single guarded statement on one row, such as `spendCurrency`, is the one exception.
 - Ledger and trade writes commit at once, unlike room-state writes. Write room state to Postgres on room close, on a timer, or from a queue, never awaited inside a tick.
 
+## Concurrency
+
+Every `await` lets another message run, and a retried job or a second instance runs the same change again. Before writing a trade, reward, ladder, matchmaking or room-ownership path, pick its guarantee in `references/correctness.md`.
+
 ## Heartbeat and presence
 
-The client sends `ping`; the server answers `pong` with its time. On each ping, refresh the player's presence key with a TTL of a few heartbeat intervals (`redis-game-patterns`, presence pattern). A missing key means offline, so a crashed client needs no cleanup message. When the socket closes, `close` removes the player from every room that socket is in. After a reconnect the new socket replaces the old one in the room, so the old socket's late `close` leaves the player in place (the room compares socket ids).
+The client sends `ping`; the server answers `pong` with its time. For clock sync (`game-state-sync`), send `sentAt` and `roomId` in the ping: the pong returns `sentAt` and the room's `tick`. On each ping, refresh the player's presence key with a TTL of a few heartbeat intervals (`redis-game-patterns`, presence pattern). A missing key means offline, so a crashed client needs no cleanup message. When the socket closes, `close` removes the player from every room that socket is in. After a reconnect the new socket replaces the old one in the room, so the old socket's late `close` leaves the player in place (the room compares socket ids).
 
 ## Pitfalls
 
@@ -111,6 +115,7 @@ The client sends `ping`; the server answers `pong` with its time. On each ping, 
 - `boilerplate/game-loop.ts`: copy when a room needs its tick loop; it needs no changes.
 - `boilerplate/fan-out.ts`: copy when you run more than one server instance.
 - `templates/message-types.ts`: copy when defining the client-server protocol; extend the unions with your game's messages.
+- `references/correctness.md`: read when something is duplicated, paid twice, stuck, deadlocked or stale, or before writing code with two writers. Liveness to linearizability, with a guarantee table per feature.
 - `references/architecture.md`: read when you need the connection flow or room lifecycle as a diagram.
 - `references/sources.md`: read when you need the page behind a rule here.
 
@@ -120,3 +125,6 @@ The client sends `ping`; the server answers `pong` with its time. On each ping, 
 - `bullmq-game-queues` for heavy or must-not-lose work off the tick loop
 - `postgres-game-schema` for player profiles, inventory and match history
 - `matchmaking-system` for filling rooms
+- `redis-game-patterns` for Lua compare-and-set and presence
+- `stripe-game-payments` for exactly-once purchase grants
+- `game-anti-cheat` for replayed and racing client requests

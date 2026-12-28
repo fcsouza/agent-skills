@@ -1,6 +1,6 @@
 # Game accessibility checklist
 
-Use during design and QA. Each item is from the Game Accessibility Guidelines (GAG) or WCAG 2.2. Source: `references/sources.md`.
+Use during design and QA. Each item is from the Game Accessibility Guidelines (GAG), WCAG 2.2 or the Xbox Accessibility Guidelines (XAG). Source: `references/sources.md`.
 
 ## Vision
 
@@ -12,11 +12,19 @@ Use during design and QA. Each item is from the Game Accessibility Guidelines (G
 - [ ] Option to hide all non-interactive elements (GAG)
 - [ ] Clear indication of which elements are interactive (GAG)
 - [ ] Option to remove any difference between controller movement and camera movement (GAG)
+- [ ] Colour-blind support: a choice of colours or presets, on top of the shape or text cue (GAG)
+- [ ] Option to turn off or scale camera shake, head bob and motion blur (XAG 117)
+- [ ] Option to turn off background movement behind menus and text (GAG, XAG 117)
+- [ ] Non-essential motion triggered by input can be turned off (WCAG 2.3.3, AAA)
+- [ ] On-screen text meets the platform minimum size, see `references/interface-principles.md` (XAG 101, Steam Deck)
 
 ## Hearing
 
 - [ ] No essential information conveyed by sound alone (GAG)
+- [ ] Subtitles for all important speech (GAG)
+- [ ] Captions or visuals for significant background sounds (GAG)
 - [ ] Customizable subtitle and caption presentation (GAG)
+- [ ] A solid, adjustable background behind subtitles (XAG 104)
 - [ ] Visual indication of who is speaking (GAG)
 - [ ] Separate volume controls or mutes for effects, speech and music (GAG)
 - [ ] Stereo/mono toggle (GAG)

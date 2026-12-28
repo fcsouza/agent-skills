@@ -24,6 +24,11 @@ This command skips the `game-dev` index. The skill table in Phase 3 picks the sk
 - `game-state-sync`
 - `matchmaking-system`
 - `gameplay-analytics`
+- `game-client`
+- `game-feel`
+- `game-rendering`
+- `game-performance`
+- `game-testing`
 
 Load a skill from this list only when the Phase 3 table picks it. Before you apply one, check that it appears in your available skills list. If it is not, name it, give this install line, and stop: `bunx skills add fcsouza/agent-skills --skill <name>`.
 
@@ -96,6 +101,11 @@ Skill table:
 | Client-server sync, multiplayer | `game-state-sync`, `game-backend-architecture` (server decides; the client sends intentions) |
 | Matchmaking | `matchmaking-system` |
 | Analytics | `gameplay-analytics` |
+| Browser client, input, render loop | `game-client` |
+| Player movement, camera, hit feedback | `game-feel` |
+| Lighting, materials, post effects | `game-rendering` |
+| A frame budget the plan states | `game-performance` |
+| Simulation rules that must always hold | `game-testing` |
 
 Tests cover: the happy path, boundary cases, failure when a dependency throws or returns bad data, and that each mock matches the interface it replaces. Assert on behavior, not snapshots. A component without tests is incomplete.
 

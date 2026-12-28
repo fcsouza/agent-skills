@@ -27,7 +27,12 @@ export const clientMessage = t.Union([
 		roomId: t.String(),
 		content: t.String(),
 	}),
-	t.Object({ type: t.Literal("ping") }),
+	// The optional fields are for clock sync (`game-state-sync`, ClockSync).
+	t.Object({
+		type: t.Literal("ping"),
+		sentAt: t.Optional(t.Number()),
+		roomId: t.Optional(t.String()),
+	}),
 ]);
 
 export type ClientMessage = Static<typeof clientMessage>;
@@ -104,7 +109,9 @@ export type ServerMessage =
 	  }
 
 	// Heartbeat
-	| { type: "pong"; serverTime: number }
+	// `sentAt` is the client's value sent back. `tick` is the room's tick, present
+	// when the ping named a room the player is in.
+	| { type: "pong"; serverTime: number; sentAt?: number; tick?: number }
 
 	// Errors
 	| { type: "error"; code: string; message: string };

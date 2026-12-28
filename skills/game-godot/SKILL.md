@@ -144,3 +144,6 @@ Portrait Android needs base 720x1280, stretch `canvas_items` and aspect `expand`
 - `ci-cd-game`: the pipeline that runs the headless import, tests and export.
 - `monitoring-game-ops`: Sentry alert rules for a Godot build.
 - `ui-ux-game`: HUD and safe-area rules on phones.
+- `game-feel`: movement, camera, hitstop and haptics, with the engine's node or class for each.
+- `game-rendering`: which light, shadow, post and anti-aliasing features each renderer has.
+- `game-performance`: finding the CPU or GPU bound with the engine's profilers.

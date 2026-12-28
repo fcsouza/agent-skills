@@ -98,6 +98,8 @@ what players feel as lag.
 
 ## Client crash reports
 
+A browser client reports uncaught errors, rejected promises and a lost graphics context, tagged with the release and a short trail of game events. Read `references/crash-reporting.md` when setting this up.
+
 A game client that reports crashes to Sentry needs alert rules that filter on the release environment. The Sentry CLI quirks (environment not yet seen, frequency conditions that never trigger) are in `references/sentry-alerts.md`.
 
 ## Pitfalls
@@ -121,5 +123,6 @@ A game client that reports crashes to Sentry needs alert rules that filter on th
 - `templates/alert-config.ts`: copy when you define metrics and alerts. It
   names the game signals, the `AlertRule` shape, and three rule builders
   (tick overrun, capacity, baseline). None of them has a default threshold.
+- `references/crash-reporting.md`: read when a browser client needs crash reports, source maps or breadcrumbs.
 - `references/sentry-alerts.md`: read when creating Sentry alert rules for a game client with the CLI.
 - `references/sources.md`: read when you need the source behind a rule here.

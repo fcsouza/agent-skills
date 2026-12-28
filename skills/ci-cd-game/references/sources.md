@@ -46,3 +46,9 @@ Checked by opening each page, release list or action file on 2026-11-14.
 
 - GUT, "Command Line" docs - https://gut.readthedocs.io/en/latest/Command-Line.html - supports: gut_cmdln.gd, -gdir, -gexit and exit code 1 on a failed assert (rules in `godot-ci.md`; the exit-0-on-compile-error case was seen with GUT 9.7.1 on Godot 4.7.2) - noted 2026-12-03
 - Gradle, "Compatibility matrix" - https://docs.gradle.org/current/userguide/compatibility.html - supports: Gradle 8.11.1 runs on JDK up to 23 - noted 2026-12-03
+
+## Feature flags (added 2026-12-28)
+
+- Pete Hodgson, "Feature Toggles" (martinfowler.com) - https://martinfowler.com/articles/feature-toggles.html - supports: release toggles are short-lived, long-lived kill switches, toggles carry a cost and can carry an expiry date - checked 2026-12-28
+- OpenFeature, "Flag Evaluation API" - https://openfeature.dev/specification/sections/flag-evaluation - supports: evaluation returns the supplied default instead of throwing - checked 2026-12-28
+- Bun docs, "Hashing" - https://bun.com/docs/runtime/hashing - supports: `createHash` from node:crypto works in Bun - checked 2026-12-28
