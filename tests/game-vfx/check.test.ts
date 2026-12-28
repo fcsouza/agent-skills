@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import explosion from '../../skills/game-vfx/scripts/fx/explosion';
 import hitSpark from '../../skills/game-vfx/scripts/fx/hit-spark';
 import slash from '../../skills/game-vfx/scripts/fx/slash';
-import { analyzeFlashes, checkEffect, checkFlashes } from '../../skills/game-vfx/scripts/vfx/check';
+import { analyzeFlashes, checkCrowd, checkEffect, checkFlashes, type Play } from '../../skills/game-vfx/scripts/vfx/check';
 import { hex, rgba } from '../../skills/game-vfx/scripts/vfx/color';
 import { defineEffect, type EffectModule } from '../../skills/game-vfx/scripts/vfx/effect';
 
@@ -124,5 +124,41 @@ describe('module checks', () => {
 			},
 		});
 		expect(checkEffect(sticky).errors.join()).toContain('differs');
+	});
+});
+
+describe('crowd check', () => {
+	// One flash of 3 ticks, at most once a second.
+	const pop = blinker('#ffffff', 60, 6, 3, 60);
+	const row = (count: number, every: number, spread = 0): Play[] => Array.from({ length: count }, (_, i) => ({ module: pop, at: i * every, x: i * spread }));
+
+	test('effects that pass alone fail when added over time', () => {
+		expect(checkFlashes(pop).pass).toBe(true);
+		const report = checkCrowd(row(6, 8));
+		expect(report.pass).toBe(false);
+		expect(report.flashesPerSecond).toBeGreaterThan(3);
+	});
+
+	test('passes when the plays land together or far apart in time', () => {
+		expect(checkCrowd(row(6, 0)).pass).toBe(true);
+		expect(checkCrowd(row(6, 30)).pass).toBe(true);
+	});
+
+	test('plays side by side flash different pixels', () => {
+		expect(checkCrowd(row(6, 8, 80)).pass).toBe(true);
+	});
+
+	test('mixes modules and refuses a bad plan', () => {
+		expect(checkCrowd([{ module: hitSpark, at: 0 }, { module: slash, at: 4, x: -10, y: 5 }]).areaLimitPx).toBe(1364);
+		expect(() => checkCrowd([])).toThrow('no plays');
+		expect(() => checkCrowd([{ module: pop, at: -1 }])).toThrow('tick');
+	});
+
+	test('runs from the command line', () => {
+		const script = new URL('../../skills/game-vfx/scripts/vfx/check.ts', import.meta.url).pathname;
+		const file = new URL('../../skills/game-vfx/scripts/fx/hit-spark.ts', import.meta.url).pathname;
+		const run = Bun.spawnSync([process.execPath, script, '--crowd', file, '--count', '4', '--every', '6']);
+		expect(run.exitCode).toBe(0);
+		expect(JSON.parse(run.stdout.toString()).crowd.count).toBe(4);
 	});
 });

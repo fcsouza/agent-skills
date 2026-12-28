@@ -2,6 +2,7 @@
  * Proves an effect before it ships.
  *
  *   bun check.ts <effect.ts>... [--scale 4] [--seed 1]
+ *   bun check.ts --crowd <effect.ts>... [--count 8] [--every 8] [--spread 0]
  *
  * Prints one JSON object and exits 1 when a check fails. As a library it is safe
  * in a browser.
@@ -13,8 +14,12 @@
  * window. The limit is 21,824 screen px at 1024x768 (25% of a 341x256
  * rectangle), so `scale` (screen px per art px on that screen, default 4, a
  * starting value) matters. The whole canvas counts as one 10 degree field,
- * which is stricter than the standard. It does not judge striped patterns, or
- * several different effects together.
+ * which is stricter than the standard. It does not judge striped patterns.
+ *
+ * Crowd check (`--crowd`, `checkCrowd`): the flash check alone, over several
+ * effects added on one scene. `--count` plays start `--every` ticks apart, take
+ * the files in turn and stand `--spread` art px apart in a row (0: all on one
+ * spot). It does not apply cooldowns: in a fight each play has its own source.
  */
 
 import { alphaOf, BACKGROUNDS, chromaticity, type Color, hex, luminance, rgba } from './color';
@@ -223,11 +228,11 @@ export function* replay(module: EffectModule, backgrounds: readonly Color[], opt
 	}
 }
 
-/** The flash check over both backgrounds; the worse one is reported. */
-export function checkFlashes(module: EffectModule, options: EffectOptions & { scale?: number } = {}): FlashReport {
-	const limit = AREA_LIMIT_PX / (options.scale ?? 4) ** 2;
+/** The worse of the two backgrounds. */
+function meterBackgrounds(frames: (backgrounds: Color[]) => Iterable<Uint32Array[]>, scale: number): FlashReport {
+	const limit = AREA_LIMIT_PX / scale ** 2;
 	const meters = Object.values(BACKGROUNDS).map(() => flashMeter(limit));
-	for (const scenes of replay(module, Object.values(BACKGROUNDS).map(hex), options)) {
+	for (const scenes of frames(Object.values(BACKGROUNDS).map(hex))) {
 		scenes.forEach((scene, k) => meters[k]?.push(scene));
 	}
 	return meters.map((m) => m.report()).reduce((a, b) => ({
@@ -237,6 +242,68 @@ export function checkFlashes(module: EffectModule, options: EffectOptions & { sc
 		areaLimitPx: a.areaLimitPx,
 		pass: a.pass && b.pass,
 	}));
+}
+
+/** The flash check over both backgrounds; the worse one is reported. */
+export function checkFlashes(module: EffectModule, options: EffectOptions & { scale?: number } = {}): FlashReport {
+	return meterBackgrounds((backgrounds) => replay(module, backgrounds, options), options.scale ?? 4);
+}
+
+/** One effect of a crowd: it starts at tick `at`, its origin `x`, `y` art px from a shared point. */
+export interface Play {
+	module: EffectModule;
+	at: number;
+	x?: number;
+	y?: number;
+	options?: EffectOptions;
+}
+
+/** The scene at 60 Hz with every play added to it in order. The yielded buffers are reused. */
+function* crowd(plays: readonly Play[], backgrounds: readonly Color[]): Generator<Uint32Array[]> {
+	const placed = plays.map(({ module, at, x = 0, y = 0, options = {} }) => {
+		const effect = createEffect(module, options);
+		const size = effect.render();
+		return { module, at, effect, w: size.w, h: size.h, left: Math.round(x) - effect.origin.x, top: Math.round(y) - effect.origin.y };
+	});
+	const left = Math.min(...placed.map((p) => p.left));
+	const top = Math.min(...placed.map((p) => p.top));
+	const w = Math.max(...placed.map((p) => p.left + p.w)) - left;
+	const h = Math.max(...placed.map((p) => p.top + p.h)) - top;
+	const total = WINDOW + Math.max(...placed.map((p) => p.at + (p.module.loop ? Math.max(p.module.timeline.durationTicks * 2, 180) : p.module.timeline.durationTicks)));
+	const scenes = backgrounds.map((background) => new Uint32Array(w * h).fill(background));
+	yield scenes;
+	for (let tick = 0; tick < total; tick++) {
+		const shown = placed
+			.filter((p) => tick >= p.at && (p.module.loop || tick - p.at < p.module.timeline.durationTicks))
+			.map((p) => {
+				p.effect.seekTicks(tick - p.at);
+				return { p, frame: p.effect.render() };
+			});
+		scenes.forEach((out, k) => {
+			out.fill(backgrounds[k] ?? 0);
+			// All the covering colour first, then all the light, as in `replay`.
+			for (const layer of ['color', 'emission'] as const) {
+				const blend = layer === 'color' ? (under: Color, c: Color) => over(c, under) : addLight;
+				for (const { p, frame } of shown) {
+					for (let i = 0; i < p.w * p.h; i++) {
+						const at = (p.top - top + Math.floor(i / p.w)) * w + p.left - left + (i % p.w);
+						out[at] = blend(out[at] ?? 0, frame[layer][i] ?? 0);
+					}
+				}
+			}
+		});
+		yield scenes;
+	}
+}
+
+/**
+ * The flash check over several effects on one scene: each may pass alone and
+ * fail when they add up.
+ */
+export function checkCrowd(plays: readonly Play[], options: { scale?: number } = {}): FlashReport {
+	if (plays.length === 0) throw new Error('checkCrowd: no plays');
+	if (!plays.every((p) => Number.isInteger(p.at) && p.at >= 0)) throw new Error('checkCrowd: `at` is a tick, 0 or more');
+	return meterBackgrounds((backgrounds) => crowd(plays, backgrounds), options.scale ?? 4);
 }
 
 const fingerprint = (frame: Frame): string => {
@@ -384,13 +451,35 @@ async function main(): Promise<void> {
 	const { parseArgs } = await import('node:util');
 	const { values, positionals } = parseArgs({
 		allowPositionals: true,
-		options: { scale: { type: 'string', default: '4' }, seed: { type: 'string', default: '1' } },
+		options: {
+			scale: { type: 'string', default: '4' },
+			seed: { type: 'string', default: '1' },
+			crowd: { type: 'boolean', default: false },
+			count: { type: 'string', default: '8' },
+			every: { type: 'string', default: '8' },
+			spread: { type: 'string', default: '0' },
+		},
 	});
 	const scale = Number(values.scale);
 	const seed = Number(values.seed);
-	if (positionals.length === 0 || !(scale > 0) || !Number.isInteger(seed)) {
-		console.error('usage: bun check.ts <effect.ts>... [--scale 4] [--seed 1]');
+	const count = Number(values.count);
+	const every = Number(values.every);
+	const spread = Number(values.spread);
+	const badCrowd = !(Number.isInteger(count) && count > 0 && Number.isInteger(every) && every >= 0 && spread >= 0);
+	if (positionals.length === 0 || !(scale > 0) || !Number.isInteger(seed) || badCrowd) {
+		console.error('usage: bun check.ts <effect.ts>... [--scale 4] [--seed 1] [--crowd [--count 8] [--every 8] [--spread 0]]');
 		process.exit(1);
+	}
+	if (values.crowd) {
+		const modules = await Promise.all(positionals.map(loadEffect));
+		const plays: Play[] = [];
+		for (let i = 0; i < count; i++) {
+			const module = modules[i % modules.length];
+			if (module) plays.push({ module, at: i * every, x: i * spread, options: { seed: seed + i } });
+		}
+		const flashes = checkCrowd(plays, { scale });
+		console.log(JSON.stringify({ ok: flashes.pass, crowd: { effects: modules.map((m) => m.name), count, every, spread, flashes } }, null, 2));
+		process.exit(flashes.pass ? 0 : 1);
 	}
 	const reports: CheckReport[] = [];
 	for (const path of positionals) reports.push(checkEffect(await loadEffect(path), { scale, seed }));
