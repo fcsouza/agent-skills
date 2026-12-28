@@ -131,6 +131,25 @@ test('generate: budget, poll, download from our host, log, resume', async () => 
 	expect(seen).toHaveLength(calls);
 });
 
+test('a retake whose download failed is fetched by the next --redo, not paid again', async () => {
+	const out = join(root, 'retake');
+	const padded = join(root, 'padded.png');
+	const options = { ...api(), out, budgetUsd: 2 };
+	const posts = () => seen.filter((s) => s.body).length;
+	await generate(request, padded, '16:9', options);
+	const before = posts();
+	downloadWorks = false;
+	await expect(generate(request, padded, '16:9', { ...options, redo: true })).rejects.toThrow('HTTP 500');
+	downloadWorks = true;
+	const paid = spentUsd(readLog(out));
+	const made = await generate(request, padded, '16:9', { ...options, redo: true });
+	expect(made).toMatchObject({ status: 'generated', costUsd: 0 });
+	expect(made.video).toEndWith('clip.2.mp4');
+	expect(posts()).toBe(before + 1);
+	expect(spentUsd(readLog(out))).toBe(paid);
+	expect(readLog(out).pictures.map((e) => e.status)).toEqual(['done', 'done']);
+});
+
 test('a clip the API could not finish is asked for again, and both are counted', async () => {
 	const out = join(root, 'failed');
 	const padded = join(root, 'padded.png');

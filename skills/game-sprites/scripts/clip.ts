@@ -227,8 +227,8 @@ export async function generate(c: ClipRequest, padded: string, aspect: Aspect, o
 		const file = join(o.out, done.files[0] ?? '');
 		return { video: file, status: done.accepted ? 'accepted' : done.requestSha256 === requestSha256 ? 'kept' : 'stale', costUsd: 0 };
 	}
-	// Paid for earlier, never downloaded. `--redo` gives it up and pays for a new one.
-	let entry = o.redo ? undefined : log.pictures.findLast((e) => e.id === id && e.status === 'failed' && e.remoteFile && e.requestSha256 === requestSha256);
+	// Paid for earlier, never downloaded: fetched first, also with `--redo`, so no clip is paid for twice.
+	let entry = log.pictures.findLast((e) => e.id === id && e.status === 'failed' && e.remoteFile && e.requestSha256 === requestSha256);
 	let inline: string | undefined;
 	let costUsd = 0;
 	if (!entry) {
