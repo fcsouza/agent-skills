@@ -51,6 +51,15 @@ describe('EffectBudget', () => {
 		expect(budget.particles).toBe(50);
 	});
 
+	test('an evicted effect is not also listed as trimmed', () => {
+		const budget = new EffectBudget({ particles: 100, effects: 10 });
+		budget.admit({ id: 'warn', priority: 1, layers: [{ name: 'area', particles: 30, role: 'always' }] }, 0);
+		budget.admit({ id: 'old', priority: 1, layers: [{ name: 'core', particles: 10, role: 'primary' }] }, 1);
+		budget.setCaps({ particles: 20, effects: 10 });
+		const result = budget.admit({ id: 'new', priority: 1, layers: [{ name: 'core', particles: 5, role: 'primary' }] }, 2);
+		expect(result).toMatchObject({ trimmed: [], evicted: ['old'] });
+	});
+
 	test('never drops an always layer, even over the cap', () => {
 		const budget = new EffectBudget({ particles: 40, effects: 1 });
 		expect(budget.admit(telegraph('t1'), 0).layers).toEqual(['area']);

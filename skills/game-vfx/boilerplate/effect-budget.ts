@@ -128,6 +128,7 @@ export class EffectBudget {
 		const overParticles = () => this.particles > this.caps.particles;
 		const strip = (role: LayerRole) => {
 			for (const item of order) {
+				if (!this.running.has(item.request.id)) continue;
 				for (let i = item.layers.length - 1; i >= 0 && overParticles(); i--) {
 					const layer = item.layers[i];
 					// A layer without particles, such as a shader ring, frees nothing.

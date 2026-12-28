@@ -71,6 +71,7 @@ export function createBurstPool<I extends PhaserImageLike>(
 		});
 	return {
 		play(seed) {
+			if (destroyed) return { duration: 0, seek() {}, release() {} };
 			const images = free.pop() ?? make();
 			let released = false;
 			return {

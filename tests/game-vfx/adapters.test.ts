@@ -55,5 +55,5 @@ test('an effect released after its pool is destroyed stays out of the pool', () 
 	live.seek(0.1, 0, 0);
 	live.release();
 	pool.play(2).seek(0.1, 0, 0);
-	expect(s.made.length).toBe(spec.count * 2);
+	expect(s.made.length).toBe(spec.count);
 });

@@ -43,13 +43,13 @@ bun scripts/vfx/check.ts my-fx/bubble.ts               # ends empty, seam, same 
 bun scripts/vfx/export.ts my-fx/bubble.ts art/fx       # frames, sheet and anim.json
 ```
 
-A new effect is one file with `defineEffect({ name, size, origin, loop, timeline, cooldownTicks, ramps, create })`. `create(ctx)` returns `step(dt)` for particles and `draw(painter, seconds)`. Read the top of `scripts/vfx/effect.ts`, then copy the nearest file in `scripts/fx/`. Take random numbers only from `ctx.stream(name)`.
+A new effect is one file with `defineEffect({ name, size, origin, loop, timeline, cooldownTicks, ramps, create })`. `create(ctx)` returns `step(dt)` for particles and `draw(painter, seconds)`. Read the top of `scripts/vfx/effect.ts`, then copy the nearest file in `scripts/fx/`. Take random numbers only from `ctx.stream(name)`. The effects import `../vfx/`: keep your folder beside a copy of `scripts/vfx/`, or change those paths.
 
 To put a baked effect in an engine, pack it like a character: `pack.ts atlas art/fx/bubble.anim.json public/fx` from `game-sprites`. Draw the colour atlas, then the emission atlas with additive blending.
 
 ## Ready effects
 
-In `scripts/fx/`. Each header gives its size, anchor and ticks; `looks` in the module holds other colours.
+In `scripts/fx/`. Each header gives its size, anchor and ticks; `looks` in the module, where it has one, holds other colours.
 
 | Anchor | Effects |
 |---|---|
@@ -63,7 +63,7 @@ In `scripts/fx/`. Each header gives its size, anchor and ticks; `looks` in the m
 - `loot-beam` goes behind the item, `burning` over the body.
 - `death-poof` has a cue `vanish` and `spawn-beam` a cue `appear`: hide and show the sprite there.
 - Aim `muzzle-flash`, `projectile` and `slash` with `angle`. Turn the others with `flip` only: their debris falls to a floor.
-- Pass `pad` when you mirror an off-centre effect with `flip`, or it is cut at the edge.
+- Pass `pad` with `angle` or `flip`, or an off-centre effect is cut at the edge. `projectile` needs 48, the others at most 24.
 
 ## Send it over the network
 

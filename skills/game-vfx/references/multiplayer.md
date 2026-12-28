@@ -26,7 +26,7 @@ The server says what happened. The client decides how it looks. Prediction and r
 - What: `age = (renderTick - event.tick) / tickRate`, with `renderTick` from `ClockSync`. Remote effects then sit on the same delayed timeline as the bodies they touch.
 - How: `timeline.frame(renderTick, nowMs)` each frame. It queues the future, starts late ones at their age, returns expired ones in `missed` (leave only the decal or corpse) and ignores resends by `id`. Sync your renderer to `live`: create, `seek(age)`, set opacity, destroy the rest.
 - Playing an effect of `scripts/fx/`: `durationSeconds` is `timeline.durationTicks / 60`, and each frame `effect.seek(live.ageSeconds)`. Its ticks are 1/60 s, not your room's ticks.
-- Its blow lands at `timeline.impactTick`, not at 0. To land it on the hit, the server sends `tick = hitTick - impactTick * tickRate / 60`. For an instant hit choose an effect whose impact is at 0 to 5 ticks.
+- Its blow lands at `timeline.impactTick`, not at 0. To land it on the hit, the server sends `tick = hitTick - impactTick * tickRate / 60`. The tick may be a fraction. Send it that far ahead, when the cast starts: sent at the hit, it is already in the past, so the wind-up is skipped and a long one loses its flash and sound. For an instant hit choose an effect whose impact is at 0 to 5 ticks.
 - `started[].stinger` is false past 0.2 s: show the picture, skip flash, shake and sound.
 - A hidden tab needs nothing extra: the first frame back drops the backlog.
 - Best on: every one shot. Skip when: see Loops.

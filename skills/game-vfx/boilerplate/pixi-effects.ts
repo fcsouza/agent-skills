@@ -89,6 +89,7 @@ export function createBurstPool<C extends PixiNodeLike, S extends PixiNodeLike>(
 	};
 	return {
 		play(seed) {
+			if (destroyed) return { nodes: [], duration: 0, seek() {}, release() {} };
 			const slot = free.pop() ?? make();
 			const { container, particles } = slot;
 			container.visible = true;

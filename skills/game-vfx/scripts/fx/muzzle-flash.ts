@@ -17,6 +17,9 @@ import { defineEffect } from '../vfx/effect';
 import type { Painter } from '../vfx/painter';
 import { inQuad, outCubic, outExpo, Particles, seg, TICK } from '../vfx/sim';
 
+/** Where the casing leaves, along the barrel from the muzzle. */
+const BREECH = { x: -10, y: -3 };
+
 export default defineEffect({
 	name: 'muzzle-flash',
 	size: { w: 144, h: 96 },
@@ -71,7 +74,7 @@ export default defineEffect({
 		}
 		if ((ctx.params.casing ?? 1) > 0) {
 			const h = casing.rng;
-			casing.add({ x: -10, y: -3, vx: h.range(-75, -45), vy: h.range(-150, -115), life: 0.55 });
+			casing.add({ ...BREECH, vx: h.range(-75, -45), vy: h.range(-150, -115), life: 0.55 });
 		}
 
 		/** A flame tongue from the muzzle along `a`: fat near the root, ragged, pointed. */
@@ -153,11 +156,16 @@ export default defineEffect({
 					if (q.life - q.age < 0.1 && Math.floor(tick / 2) % 2 === 0) continue;
 					const turn = q.rest ? 0 : Math.floor(q.age * 24) % 4;
 					const [dx, dy] = [[1, 0], [1, 1], [0, 1], [1, -1]][turn] ?? [1, 0];
-					const front = p.upright(q.x + (dx ?? 0) * 1.5, q.y + (dy ?? 0) * 1.5);
-					const back = p.upright(q.x - (dx ?? 0) * 1.5, q.y - (dy ?? 0) * 1.5);
+					// It leaves the gun where the breech is, then falls down the screen.
+					const at = (x: number, y: number): [number, number] => {
+						const [fallX, fallY] = p.upright(q.x + x - BREECH.x, q.y + y - BREECH.y);
+						return [BREECH.x + fallX, BREECH.y + fallY];
+					};
+					const front = at((dx ?? 0) * 1.5, (dy ?? 0) * 1.5);
+					const back = at((dx ?? 0) * -1.5, (dy ?? 0) * -1.5);
 					p.line(...back, ...front, brass[1] ?? 0);
 					p.px(...front, brass[2] ?? 0);
-					p.px(...p.upright(q.x - (dx ?? 0) * 1.5, q.y - (dy ?? 0) * 1.5 + 1), brass[0] ?? 0);
+					p.px(...at((dx ?? 0) * -1.5, (dy ?? 0) * -1.5 + 1), brass[0] ?? 0);
 				}
 
 				const fade = Math.exp(-t / 0.05);
