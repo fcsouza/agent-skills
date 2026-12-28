@@ -1,6 +1,6 @@
 # Geometry and transparency
 
-Checked against `three` 0.187.0 (r187), Godot 4.8 and Unity 6.3 LTS packages. Sources are in `sources.md`.
+Checked against `three` 0.188.0 (r188), Godot 4.8 and Unity 6.3 LTS packages. Sources are in `sources.md`.
 
 ## Pick
 

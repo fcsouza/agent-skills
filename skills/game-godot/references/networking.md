@@ -1,10 +1,10 @@
 # Networking: a Godot client for the Bun server
 
-Checked against Godot 4.7.2-stable, the 4.7 documentation, Better Auth's docs and the pack's `game-backend-architecture` server, 2026-11-14. The server, its message protocol and its tick loop belong to `game-backend-architecture`; this file covers only the Godot end.
+Checked against Godot 4.8-stable and its documentation (2026-12-28), Better Auth's docs and the pack's `game-backend-architecture` server, 2026-11-14. The server, its message protocol and its tick loop belong to `game-backend-architecture`; this file covers only the Godot end.
 
 ## Origin and native builds
 
-- Godot 4.7.2's native WebSocket client builds its handshake from `Host`, `Upgrade`, `Connection`, `Sec-WebSocket-Key`, `Sec-WebSocket-Version`, an optional `Sec-WebSocket-Protocol`, and whatever is in `handshake_headers`. It sends no `Origin` (`modules/websocket/wsl_peer.cpp` at the 4.7.2-stable tag). A web export sends the page's origin, because the browser opens the socket.
+- Godot 4.8's native WebSocket client builds its handshake from `Host`, `Upgrade`, `Connection`, `Sec-WebSocket-Key`, `Sec-WebSocket-Version`, an optional `Sec-WebSocket-Protocol`, and whatever is in `handshake_headers`. It sends no `Origin` (`modules/websocket/wsl_peer.cpp` at the 4.8-stable tag). A web export sends the page's origin, because the browser opens the socket.
 - RFC 6455 says a non-browser host can send any `Origin` it likes. The `Origin` check stops other web pages from using a logged-in player's browser; an `Origin` set by a native client proves nothing. For native clients, security rests on the bearer token.
 - The upgrade check in `game-backend-architecture` therefore accepts a request with no `Origin` when it carries `Authorization: Bearer` and `getSession` returns a session. A request with an untrusted `Origin` is still refused, and so is one with neither a trusted `Origin` nor a valid bearer session.
 - Native builds send the bearer token and no `Origin`. Do not copy a trusted web origin into a native build.
@@ -45,7 +45,7 @@ When the game page is on a portal, the session cookie is cross-site and a `Lax` 
 - Where the token lives (this skill's rule): in memory for the session. If the player should stay signed in across restarts, prefer the platform's secure store through a keystore plugin, as `betterauth-integration` asks. A plain file under `user://` is weaker than that rule; use it only when no secure store is available. Never in `res://` or the export, never in a URL, never in a log or `print()`. Anyone with access to the player's files can read a token stored this way; sign-out should delete the file and revoke the session.
 
 ```gdscript
-# Godot 4.7.2, native builds only. Each entry is one full header line:
+# Godot 4.8, native builds only. Each entry is one full header line:
 # the engine appends each one to the handshake as written. No Origin:
 # the server accepts a native upgrade on the bearer session alone.
 socket.handshake_headers = PackedStringArray([
@@ -61,7 +61,7 @@ Options that no page opened for this skill supports (first-message authenticatio
 `WebSocketPeer` is an RFC 6455 client. `connect_to_url()` returns `OK` before the socket connects; nothing happens until `poll()` runs, so call it every frame. Check `get_ready_state()`, drain `get_available_packet_count()` with `get_packet()`, send JSON with `send_text()` (the docs prefer text frames for JSON APIs). For a clean close, keep polling until `STATE_CLOSED`.
 
 ```gdscript
-# net_client.gd, Godot 4.7.2. Speaks the JSON protocol of
+# net_client.gd, Godot 4.8. Speaks the JSON protocol of
 # game-backend-architecture (client: join_room, action, ping;
 # server: connected, room_joined, state_update, pong, ...).
 extends Node
@@ -116,7 +116,7 @@ func _exit_tree() -> void:
 - **Physics interpolation** smooths nodes between physics ticks and rendered frames. It knows nothing about server snapshots and does not replace the snapshot buffer (this skill's rule).
 
 ```gdscript
-# Snapshot bracket, Godot 4.7.2. snapshots: Array of {tick: int, state: Dictionary},
+# Snapshot bracket, Godot 4.8. snapshots: Array of {tick: int, state: Dictionary},
 # oldest first, filled after each merged state_update. render_tick comes from
 # your clock sync (game-state-sync): estimated server tick minus the delay.
 var snapshots: Array[Dictionary] = []

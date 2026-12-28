@@ -43,7 +43,7 @@ Check: a frame capture (Spector.js, Frame Debugger) shows fewer program and text
 What: instancing draws one mesh many times in one call. Batching joins different geometry that shares a material.
 Apply:
 - three.js `InstancedMesh`: one geometry, one material; `setMatrixAt`, then `instanceMatrix.needsUpdate = true`. It is frustum culled as one mesh by its bounding sphere; recompute it after moving instances.
-- three.js `BatchedMesh`: different geometries, one material, culls each instance. On WebGL2 it uses `WEBGL_multi_draw`, with a loop of single draws without it. r187's WebGPU backend issues one draw per item, so it saves state changes there, not draw calls.
+- three.js `BatchedMesh`: different geometries, one material, culls each instance. On WebGL2 it uses `WEBGL_multi_draw`, with a loop of single draws without it. The WebGPU backend merges consecutive items that share a geometry into one instanced draw and issues one draw per run, so mixed or depth-sorted batches save state changes there more than draw calls.
 - Godot: `MultiMeshInstance3D`. No per-instance culling, so split by area. `visible_instance_count` hides the tail.
 - Unity 6: GPU Resident Drawer (URP, Forward+ or Deferred+, SRP Batcher on, compute shaders needed, not OpenGL ES). The manual lists excluded objects, such as those with MaterialPropertyBlocks or under an Animator.
 Best on: foliage, rocks, debris, bullets, crowds with shader animation. Poor for a few unique objects. No help for fill.

@@ -4,29 +4,33 @@ Each page was opened on the date shown. Engine repository files are cited at the
 
 ## Light, shadows and reflections
 
-- three.js, r187 source: lighting and shadow addons - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/lighting/LightMapper.js - supports: LightMapper bakes lightmaps, WebGPU only; same folder holds ClusteredLighting, LightProbeGrid and vxgi - checked 2026-12-28
-- three.js, ClusteredLighting - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/lighting/ClusteredLighting.js - supports: clustered Forward+ lighting for WebGPURenderer - checked 2026-12-28
-- three.js, LightProbeGridWebGL - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/lighting/LightProbeGridWebGL.js - supports: baked SH probe grid, bounces, ranged baking - checked 2026-12-28
-- three.js, VXGINode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/lighting/vxgi/VXGINode.js - supports: voxel cone tracing GI, WebGPU backend only - checked 2026-12-28
-- three.js, SSGINode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/SSGINode.js - supports: SSGI and its sample presets - checked 2026-12-28
-- three.js, SSSNode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/SSSNode.js - supports: screen-space contact shadows, one directional light, 1 m limit - checked 2026-12-28
-- three.js, SSRNode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/SSRNode.js - supports: SSR node and stochastic mode - checked 2026-12-28
-- three.js, GTAONode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/GTAONode.js - supports: ao() screen-space ambient occlusion - checked 2026-12-28
-- three.js, aomap_fragment shader chunk - https://github.com/mrdoob/three.js/blob/r187/src/renderers/shaders/ShaderChunk/aomap_fragment.glsl.js - supports: aoMap also drives specular occlusion with an env map - checked 2026-12-28
-- three.js, getParallaxCorrectNormal - https://github.com/mrdoob/three.js/blob/r187/src/nodes/functions/material/getParallaxCorrectNormal.js - supports: TSL box projection - checked 2026-12-28
-- three.js, RectAreaLight - https://github.com/mrdoob/three.js/blob/r187/src/lights/RectAreaLight.js - supports: no shadows, PBR only, init calls, nits - checked 2026-12-28
-- three.js, IESSpotLight - https://github.com/mrdoob/three.js/blob/r187/src/lights/webgpu/IESSpotLight.js - supports: IES spot light is WebGPU only - checked 2026-12-28
-- three.js, PointLight - https://github.com/mrdoob/three.js/blob/r187/src/lights/PointLight.js - supports: candela intensity and lumen power - checked 2026-12-28
-- three.js, LightShadow - https://github.com/mrdoob/three.js/blob/r187/src/lights/LightShadow.js - supports: bias, normalBias, radius and mapSize defaults - checked 2026-12-28
-- three.js, constants - https://github.com/mrdoob/three.js/blob/r187/src/constants.js - supports: PCFSoftShadowMap deprecated since r186 - checked 2026-12-28
-- three.js, SunLight and SunLightShadow - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/lights/SunLightShadow.js - supports: two cascades, 1024 default, texel snapping - checked 2026-12-28
-- three.js, CSM - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/csm/CSM.js - supports: WebGL cascades, defaults, texel snapping - checked 2026-12-28
-- three.js, CSMShadowNode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/csm/CSMShadowNode.js - supports: WebGPU cascades - checked 2026-12-28
-- three.js, Reflector - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/objects/Reflector.js - supports: planar mirror for WebGLRenderer - checked 2026-12-28
-- three.js, ReflectorNode - https://github.com/mrdoob/three.js/blob/r187/src/nodes/utils/ReflectorNode.js - supports: TSL reflector() - checked 2026-12-28
-- three.js, PCSS example - https://github.com/mrdoob/three.js/blob/r187/examples/webgl_shadowmap_pcss.html - supports: PCSS patches the shadow shader and uses BasicShadowMap - checked 2026-12-28
-- three.js, color management manual - https://github.com/mrdoob/three.js/blob/r187/manual/pages/color-management.html - supports: linear working space and sRGB textures - checked 2026-12-28
-- three.js wiki, Migration Guide - https://github.com/mrdoob/three.js/wiki/Migration-Guide - supports: r186 to r188 changes: PCF soft, LightProbe deprecated, SSR and AO passes removed, multi-bounce AO - checked 2026-12-28
+- three.js, r188 source: lighting and shadow addons - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/lighting/LightMapper.js - supports: LightMapper bakes lightmaps, WebGPU only; same folder holds ClusteredLighting, LightProbeGrid and vxgi - checked 2026-12-28
+- three.js, ClusteredLighting - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/lighting/ClusteredLighting.js - supports: clustered Forward+ lighting for WebGPURenderer - checked 2026-12-28
+- three.js, LightProbeGridWebGL - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/lighting/LightProbeGridWebGL.js - supports: baked SH probe grid, bounces, ranged baking - checked 2026-12-28
+- three.js, VXGINode - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/lighting/vxgi/VXGINode.js - supports: voxel cone tracing GI, WebGPU backend only - checked 2026-12-28
+- three.js, SSGINode - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/tsl/display/SSGINode.js - supports: SSGI and its sample presets - checked 2026-12-28
+- three.js, SSSNode - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/tsl/display/SSSNode.js - supports: screen-space contact shadows, one directional light, 1 m limit - checked 2026-12-28
+- three.js, SSRNode - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/tsl/display/SSRNode.js - supports: SSR node and stochastic mode - checked 2026-12-28
+- three.js, GTAONode - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/tsl/display/GTAONode.js - supports: ao() screen-space ambient occlusion - checked 2026-12-28
+- three.js, aomap_fragment shader chunk - https://github.com/mrdoob/three.js/blob/r188/src/renderers/shaders/ShaderChunk/aomap_fragment.glsl.js - supports: aoMap also drives specular occlusion, with or without an env map since r188; multi-bounce AO - checked 2026-12-28
+- three.js, getParallaxCorrectNormal - https://github.com/mrdoob/three.js/blob/r188/src/nodes/functions/material/getParallaxCorrectNormal.js - supports: TSL box projection - checked 2026-12-28
+- three.js, RectAreaLight - https://github.com/mrdoob/three.js/blob/r188/src/lights/RectAreaLight.js - supports: no shadows, PBR only, init calls, nits - checked 2026-12-28
+- three.js, IESSpotLight - https://github.com/mrdoob/three.js/blob/r188/src/lights/webgpu/IESSpotLight.js - supports: IES spot light is WebGPU only - checked 2026-12-28
+- three.js, PointLight - https://github.com/mrdoob/three.js/blob/r188/src/lights/PointLight.js - supports: candela intensity and lumen power - checked 2026-12-28
+- three.js, LightShadow - https://github.com/mrdoob/three.js/blob/r188/src/lights/LightShadow.js - supports: bias, normalBias, radius and mapSize defaults - checked 2026-12-28
+- three.js, constants - https://github.com/mrdoob/three.js/blob/r188/src/constants.js - supports: PCFSoftShadowMap deprecated since r186 - checked 2026-12-28
+- three.js, SunLight and SunLightShadow - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/lights/SunLightShadow.js - supports: two cascades, 1024 default, texel snapping - checked 2026-12-28
+- three.js, CSM - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/csm/CSM.js - supports: WebGL cascades, defaults, texel snapping - checked 2026-12-28
+- three.js, CSMShadowNode - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/csm/CSMShadowNode.js - supports: WebGPU cascades - checked 2026-12-28
+- three.js, Reflector - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/objects/Reflector.js - supports: planar mirror for WebGLRenderer - checked 2026-12-28
+- three.js, ReflectorNode - https://github.com/mrdoob/three.js/blob/r188/src/nodes/utils/ReflectorNode.js - supports: TSL reflector() - checked 2026-12-28
+- three.js PR 36045, "Remove webgl_shadowmap_pcss" - https://github.com/mrdoob/three.js/pull/36045 - supports: example removed in r188 because it patched ShaderChunk with string replacements - checked 2026-12-28
+- drei 10.7.9, SoftShadows - https://github.com/pmndrs/drei/blob/v10.7.9/src/core/softShadows.tsx - supports: patches the shadow chunk and switches to BasicShadowMap; read from the npm package, and the patched shader compiled on r188 - checked 2026-12-28
+- three.js r188, LightShadow `filterNode` and ContextNode.js - https://github.com/mrdoob/three.js/blob/r188/src/nodes/core/ContextNode.js - supports: `builtinAOContext`, `builtinIndirectDiffuseContext`, `builtinIndirectSpecularContext` - checked 2026-12-28
+- three.js r188, SSR examples - https://github.com/mrdoob/three.js/blob/r188/examples/webgpu_postprocessing_ssr_mirror.html - supports: pre-pass, SSR, then beauty with a context node; the stochastic example adds temporal reprojection and denoise - checked 2026-12-28
+- n8ao 2.1.2 - https://www.npmjs.com/package/n8ao - supports: `N8AOPass` for WebGLRenderer, peer `three >=0.137`; rendered on r188 with no shader error - checked 2026-12-28
+- three.js, color management manual - https://github.com/mrdoob/three.js/blob/r188/manual/pages/color-management.html - supports: linear working space and sRGB textures - checked 2026-12-28
+- three.js wiki, Migration Guide - https://github.com/mrdoob/three.js/wiki/Migration-Guide - supports: r186 to r188 changes: PCF soft, LightProbe deprecated, SSR, AO, TAA and refraction add-ons removed, `builtinGIContext()` removed, ambient light specular, multi-bounce AO - checked 2026-12-28
 - pmndrs drei 10.7.9, ContactShadows - https://github.com/pmndrs/drei/blob/v10.7.9/docs/staging/contact-shadows.mdx - supports: ground-plane contact shadows - checked 2026-12-28
 - pmndrs drei 10.7.9, SoftShadows - https://github.com/pmndrs/drei/blob/v10.7.9/docs/shaders/soft-shadows.mdx - supports: PCSS by shader chunk injection - checked 2026-12-28
 - pmndrs drei 10.7.9, Environment - https://github.com/pmndrs/drei/blob/v10.7.9/docs/staging/environment.mdx - supports: preset uses CDN, not for production - checked 2026-12-28
@@ -64,15 +68,15 @@ Each page was opened on the date shown. Engine repository files are cited at the
 
 ## Materials, geometry and foliage
 
-- three.js r187, MeshPhysicalMaterial source - https://github.com/mrdoob/three.js/blob/r187/src/materials/MeshPhysicalMaterial.js - supports: clearcoat, sheen, anisotropy, iridescence, transmission properties - checked 2026-12-28
-- three.js r187, physical lighting shader chunk - https://github.com/mrdoob/three.js/blob/r187/src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js - supports: GGX, Charlie sheen, multiscattering compensation - checked 2026-12-28
-- three.js r187, TriplanarTextures node - https://github.com/mrdoob/three.js/blob/r187/src/nodes/utils/TriplanarTextures.js - supports: triplanarTexture signature and local-space defaults - checked 2026-12-28
-- three.js r187, MeshSSSNodeMaterial - https://github.com/mrdoob/three.js/blob/r187/src/materials/nodes/MeshSSSNodeMaterial.js - supports: experimental back-light SSS term - checked 2026-12-28
-- three.js r187, alphatest shader chunk - https://github.com/mrdoob/three.js/blob/r187/src/renderers/shaders/ShaderChunk/alphatest_fragment.glsl.js - supports: fwidth sharpening with alphaToCoverage - checked 2026-12-28
-- three.js r187, Material source - https://github.com/mrdoob/three.js/blob/r187/src/materials/Material.js - supports: alphaToCoverage, alphaHash, forceSinglePass, customProgramCacheKey - checked 2026-12-28
-- three.js r187, OITPassNode - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/OITPassNode.js - supports: oitPass, weighted blended OIT - checked 2026-12-28
-- three.js r187, DecalGeometry - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/geometries/DecalGeometry.js - supports: decal geometry addon - checked 2026-12-28
-- three.js r187, GLTFLoader - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/loaders/GLTFLoader.js - supports: KHR_materials_* import list, JOINTS_0 and WEIGHTS_0 - checked 2026-12-28
+- three.js r188, MeshPhysicalMaterial source - https://github.com/mrdoob/three.js/blob/r188/src/materials/MeshPhysicalMaterial.js - supports: clearcoat, sheen, anisotropy, iridescence, transmission properties - checked 2026-12-28
+- three.js r188, physical lighting shader chunk - https://github.com/mrdoob/three.js/blob/r188/src/renderers/shaders/ShaderChunk/lights_physical_pars_fragment.glsl.js - supports: GGX, Charlie sheen, multiscattering compensation - checked 2026-12-28
+- three.js r188, TriplanarTextures node - https://github.com/mrdoob/three.js/blob/r188/src/nodes/utils/TriplanarTextures.js - supports: triplanarTexture signature and local-space defaults - checked 2026-12-28
+- three.js r188, MeshSSSNodeMaterial - https://github.com/mrdoob/three.js/blob/r188/src/materials/nodes/MeshSSSNodeMaterial.js - supports: experimental back-light SSS term, off until `thicknessColorNode` is set - checked 2026-12-28
+- three.js r188, alphatest shader chunk - https://github.com/mrdoob/three.js/blob/r188/src/renderers/shaders/ShaderChunk/alphatest_fragment.glsl.js - supports: fwidth sharpening with alphaToCoverage - checked 2026-12-28
+- three.js r188, Material source - https://github.com/mrdoob/three.js/blob/r188/src/materials/Material.js - supports: alphaToCoverage, alphaHash, forceSinglePass, customProgramCacheKey - checked 2026-12-28
+- three.js r188, OITPassNode - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/tsl/display/OITPassNode.js - supports: oitPass, weighted blended OIT - checked 2026-12-28
+- three.js r188, DecalGeometry - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/geometries/DecalGeometry.js - supports: decal geometry addon - checked 2026-12-28
+- three.js r188, GLTFLoader - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/loaders/GLTFLoader.js - supports: KHR_materials_* import list, JOINTS_0 and WEIGHTS_0 - checked 2026-12-28
 - Godot 4.8, BaseMaterial3D class reference - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/BaseMaterial3D.xml - supports: material property names, parallax with triplanar, Mobile and Compatibility without multiscattering - checked 2026-12-28
 - Godot 4.8, gltf_document.cpp - https://github.com/godotengine/godot/blob/4.8-stable/modules/gltf/gltf_document.cpp - supports: only emissive_strength, unlit and pbrSpecularGlossiness material extensions - checked 2026-12-28
 - Godot 4.8, SoftBody3D class reference - https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/SoftBody3D.xml - supports: cloth with SoftBody3D, Jolt recommended - checked 2026-12-28
@@ -120,37 +124,37 @@ Each page was opened on the date shown. Engine repository files are cited at the
 
 ## Sky, camera and anti-aliasing
 
-- three.js r187, constants.js - https://github.com/mrdoob/three.js/blob/r187/src/constants.js - supports: tone mapping constant names - checked 2026-12-28
-- three.js r187, ToneMappingFunctions.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/display/ToneMappingFunctions.js - supports: ACES exposure is divided by 0.6 - checked 2026-12-28
-- three.js r187, OutputPass.js - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/postprocessing/OutputPass.js - supports: OutputPass applies tone mapping and colour space; FXAA follows it - checked 2026-12-28
-- three.js r187, WebGLPrograms.js - https://github.com/mrdoob/three.js/blob/r187/src/renderers/webgl/WebGLPrograms.js - supports: material tone mapping only when drawing to the screen - checked 2026-12-28
-- three.js r187, WebGLRenderer.js - https://github.com/mrdoob/three.js/blob/r187/src/renderers/WebGLRenderer.js - supports: setEffects, outputBufferType, OutputPass not needed - checked 2026-12-28
-- three.js r187, RenderPipeline.js - https://github.com/mrdoob/three.js/blob/r187/src/renderers/common/RenderPipeline.js - supports: outputColorTransform default true calls renderOutput - checked 2026-12-28
-- three.js r187, SMAA example - https://github.com/mrdoob/three.js/blob/r187/examples/webgl_postprocessing_smaa.html - supports: SMAAPass placed before OutputPass - checked 2026-12-28
-- three.js r187, 3D LUT example - https://github.com/mrdoob/three.js/blob/r187/examples/webgl_postprocessing_3dlut.html - supports: LUTPass placed after OutputPass; LUT loaders - checked 2026-12-28
-- three.js r187, TRAANode.js - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/TRAANode.js - supports: traa, MSAA off, history clamp, 0.05 minimum current weight, depth disocclusion - checked 2026-12-28
-- three.js r187, TAAUNode.js - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/TAAUNode.js - supports: taau upscaling, MSAA off - checked 2026-12-28
-- three.js r187, TAAU example - https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_upscaling_taau.html - supports: setResolutionScale with taau - checked 2026-12-28
-- three.js r187, TAARenderPass.js - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/postprocessing/TAARenderPass.js - supports: WebGL TAA pass has no reprojection - checked 2026-12-28
-- three.js r187, VelocityNode.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/VelocityNode.js - supports: velocity is current minus previous NDC, previous model and camera matrices - checked 2026-12-28
-- three.js r187, Position.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/Position.js - supports: positionPrevious starts from positionGeometry - checked 2026-12-28
-- three.js r187, Skinning.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/Skinning.js - supports: previous bone matrices for motion vectors - checked 2026-12-28
-- three.js r187, Instance.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/Instance.js - supports: previous instance matrices - checked 2026-12-28
-- three.js r187, Batch.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/Batch.js - supports: previous batch matrices - checked 2026-12-28
-- three.js r187, lights_physical_fragment - https://github.com/mrdoob/three.js/blob/r187/src/renderers/shaders/ShaderChunk/lights_physical_fragment.glsl.js - supports: geometric specular AA from normal derivatives - checked 2026-12-28
-- three.js r187, getRoughness.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/functions/material/getRoughness.js - supports: same in node materials - checked 2026-12-28
-- three.js r187, Material.js - https://github.com/mrdoob/three.js/blob/r187/src/materials/Material.js - supports: material.dithering - checked 2026-12-28
-- three.js r187, Renderer.js - https://github.com/mrdoob/three.js/blob/r187/src/renderers/common/Renderer.js - supports: antialias, samples, getMaxAnisotropy - checked 2026-12-28
-- three.js r187, WebGLTextures.js - https://github.com/mrdoob/three.js/blob/r187/src/renderers/webgl/WebGLTextures.js - supports: anisotropy applied through the extension - checked 2026-12-28
-- three.js r187, CompressedTexture.js - https://github.com/mrdoob/three.js/blob/r187/src/textures/CompressedTexture.js - supports: compressed textures do not generate mipmaps - checked 2026-12-28
-- three.js r187, tsl/display folder - https://github.com/mrdoob/three.js/tree/r187/examples/jsm/tsl/display - supports: dof, motionBlur, bloom, lensflare, chromaticAberration, film, lut3D, CRT vignette and barrelUV, fxaa, smaa, fsr1, denoise, godrays - checked 2026-12-28
-- three.js r187, shaders folder - https://github.com/mrdoob/three.js/tree/r187/examples/jsm/shaders - supports: VignetteShader, PoissonDenoiseShader - checked 2026-12-28
-- three.js r187, objects folder - https://github.com/mrdoob/three.js/tree/r187/examples/jsm/objects - supports: Sky, SkyMesh with cloud uniforms, Water, Water2, Refractor, Lensflare - checked 2026-12-28
-- three.js r187, GodraysNode.js - https://github.com/mrdoob/three.js/blob/r187/examples/jsm/tsl/display/GodraysNode.js - supports: godrays need shadows and a point or directional light - checked 2026-12-28
-- three.js r187, Fog.js - https://github.com/mrdoob/three.js/blob/r187/src/nodes/fog/Fog.js - supports: exponentialHeightFogFactor - checked 2026-12-28
-- three.js r187, height fog example - https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_fog_height.html - supports: scene.fogNode usage - checked 2026-12-28
-- three.js r187, volumetric lighting example - https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_volume_lighting.html - supports: VolumeNodeMaterial, 12 steps, dithered offset - checked 2026-12-28
-- three.js r187, rain example - https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_compute_particles_rain.html - supports: compute particle rain exists - checked 2026-12-28
+- three.js r188, constants.js - https://github.com/mrdoob/three.js/blob/r188/src/constants.js - supports: tone mapping constant names - checked 2026-12-28
+- three.js r188, ToneMappingFunctions.js - https://github.com/mrdoob/three.js/blob/r188/src/nodes/display/ToneMappingFunctions.js - supports: ACES exposure is divided by 0.6 - checked 2026-12-28
+- three.js r188, OutputPass.js - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/postprocessing/OutputPass.js - supports: OutputPass applies tone mapping and colour space; FXAA follows it - checked 2026-12-28
+- three.js r188, WebGLPrograms.js - https://github.com/mrdoob/three.js/blob/r188/src/renderers/webgl/WebGLPrograms.js - supports: material tone mapping only when drawing to the screen - checked 2026-12-28
+- three.js r188, WebGLRenderer.js - https://github.com/mrdoob/three.js/blob/r188/src/renderers/WebGLRenderer.js - supports: setEffects, outputBufferType, OutputPass not needed - checked 2026-12-28
+- three.js r188, RenderPipeline.js - https://github.com/mrdoob/three.js/blob/r188/src/renderers/common/RenderPipeline.js - supports: outputColorTransform default true calls renderOutput - checked 2026-12-28
+- three.js r188, SMAA example - https://github.com/mrdoob/three.js/blob/r188/examples/webgl_postprocessing_smaa.html - supports: SMAAPass placed before OutputPass - checked 2026-12-28
+- three.js r188, 3D LUT example - https://github.com/mrdoob/three.js/blob/r188/examples/webgl_postprocessing_3dlut.html - supports: LUTPass placed after OutputPass; LUT loaders - checked 2026-12-28
+- three.js r188, TRAANode.js - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/tsl/display/TRAANode.js - supports: traa, MSAA off, history clamp, 0.05 minimum current weight, depth disocclusion - checked 2026-12-28
+- three.js r188, TAAUNode.js - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/tsl/display/TAAUNode.js - supports: taau upscaling, MSAA off - checked 2026-12-28
+- three.js r188, TAAU example - https://github.com/mrdoob/three.js/blob/r188/examples/webgpu_upscaling_taau.html - supports: setResolutionScale with taau - checked 2026-12-28
+- three.js PR 36049 - https://github.com/mrdoob/three.js/pull/36049 - supports: `TAARenderPass` removed in r188; `SSAARenderPass` is the replacement - checked 2026-12-28
+- three.js r188, VelocityNode.js - https://github.com/mrdoob/three.js/blob/r188/src/nodes/accessors/VelocityNode.js - supports: velocity is current minus previous NDC, previous model and camera matrices - checked 2026-12-28
+- three.js r188, Position.js - https://github.com/mrdoob/three.js/blob/r188/src/nodes/accessors/Position.js - supports: positionPrevious starts from positionGeometry - checked 2026-12-28
+- three.js r188, Skinning.js - https://github.com/mrdoob/three.js/blob/r188/src/nodes/accessors/Skinning.js - supports: previous bone matrices for motion vectors; `Morph.js` beside it does the same for morph targets - checked 2026-12-28
+- three.js r188, Instance.js - https://github.com/mrdoob/three.js/blob/r188/src/nodes/accessors/Instance.js - supports: previous instance matrices - checked 2026-12-28
+- three.js r188, Batch.js - https://github.com/mrdoob/three.js/blob/r188/src/nodes/accessors/Batch.js - supports: previous batch matrices - checked 2026-12-28
+- three.js r188, lights_physical_fragment - https://github.com/mrdoob/three.js/blob/r188/src/renderers/shaders/ShaderChunk/lights_physical_fragment.glsl.js - supports: geometric specular AA from normal derivatives - checked 2026-12-28
+- three.js r188, getRoughness.js - https://github.com/mrdoob/three.js/blob/r188/src/nodes/functions/material/getRoughness.js - supports: same in node materials - checked 2026-12-28
+- three.js r188, Material.js - https://github.com/mrdoob/three.js/blob/r188/src/materials/Material.js - supports: material.dithering - checked 2026-12-28
+- three.js r188, Renderer.js - https://github.com/mrdoob/three.js/blob/r188/src/renderers/common/Renderer.js - supports: antialias, samples, getMaxAnisotropy, dithering - checked 2026-12-28
+- three.js r188, WebGLTextures.js - https://github.com/mrdoob/three.js/blob/r188/src/renderers/webgl/WebGLTextures.js - supports: anisotropy applied through the extension - checked 2026-12-28
+- three.js r188, CompressedTexture.js - https://github.com/mrdoob/three.js/blob/r188/src/textures/CompressedTexture.js - supports: compressed textures do not generate mipmaps - checked 2026-12-28
+- three.js r188, tsl/display folder - https://github.com/mrdoob/three.js/tree/r188/examples/jsm/tsl/display - supports: dof, motionBlur, bloom, lensflare, chromaticAberration, film, lut3D, CRT vignette and barrelUV, fxaa, smaa, fsr1, denoise, godrays - checked 2026-12-28
+- three.js r188, shaders folder - https://github.com/mrdoob/three.js/tree/r188/examples/jsm/shaders - supports: VignetteShader; no PoissonDenoiseShader, GammaCorrectionShader or SubsurfaceScatteringShader - checked 2026-12-28
+- three.js r188, objects folder - https://github.com/mrdoob/three.js/tree/r188/examples/jsm/objects - supports: Sky, SkyMesh with cloud uniforms, Water, Water2Mesh, Lensflare; no Water2 or Refractor - checked 2026-12-28
+- three.js r188, GodraysNode.js - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/tsl/display/GodraysNode.js - supports: godrays need shadows and a point or directional light - checked 2026-12-28
+- three.js r188, Fog.js - https://github.com/mrdoob/three.js/blob/r188/src/nodes/fog/Fog.js - supports: exponentialHeightFogFactor - checked 2026-12-28
+- three.js r188, height fog example - https://github.com/mrdoob/three.js/blob/r188/examples/webgpu_fog_height.html - supports: scene.fogNode usage - checked 2026-12-28
+- three.js r188, volumetric lighting example - https://github.com/mrdoob/three.js/blob/r188/examples/webgpu_volume_lighting.html - supports: VolumeNodeMaterial, 12 steps, dithered offset - checked 2026-12-28
+- three.js r188, rain example - https://github.com/mrdoob/three.js/blob/r188/examples/webgpu_compute_particles_rain.html - supports: compute particle rain exists - checked 2026-12-28
 - pmndrs postprocessing 6.39.6, README - https://github.com/pmndrs/postprocessing/blob/v6.39.6/README.md - supports: NoToneMapping, HalfFloatType, ToneMappingEffect at the end - checked 2026-12-28
 - pmndrs postprocessing 6.39.6, effects folder - https://github.com/pmndrs/postprocessing/tree/v6.39.6/src/effects - supports: effect class names - checked 2026-12-28
 - pmndrs postprocessing 6.39.6, ToneMappingMode - https://github.com/pmndrs/postprocessing/blob/v6.39.6/src/enums/ToneMappingMode.js - supports: adaptive Reinhard mode - checked 2026-12-28

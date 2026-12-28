@@ -1,6 +1,6 @@
 # Camera and post-processing
 
-Checked against three.js r187, pmndrs `postprocessing` 6.39.6, Godot 4.8 and Unity 6.3 (6000.3). Sources are in `sources.md`. Anti-aliasing is in `anti-aliasing.md`.
+Checked against three.js r188, pmndrs `postprocessing` 6.39.6, Godot 4.8 and Unity 6.3 (6000.3). Sources are in `sources.md`. Anti-aliasing is in `anti-aliasing.md`.
 
 ## Pick
 
@@ -33,9 +33,9 @@ Lens vignette and chromatic aberration sit between 3 and 6; keep them out from u
 ### The three.js traps
 
 - WebGL applies `renderer.toneMapping` in materials only when they draw to the screen. With `EffectComposer` the scene goes to a render target, so add `OutputPass` near the end; it reads the renderer's tone mapping, exposure and output colour space. No `OutputPass` means a dark, linear image.
-- Double sRGB (pale, washed out): `OutputPass` plus `GammaCorrectionShader`, or plus your own `pow(c, 1/2.2)`.
+- Double sRGB (pale, washed out): `OutputPass` twice, or `OutputPass` plus your own `pow(c, 1/2.2)`. Older code pairs it with `GammaCorrectionShader`, which r188 removed.
 - `FXAAPass` needs sRGB input: put it after `OutputPass`. The official SMAA example puts `SMAAPass` before it.
-- pmndrs: keep `renderer.toneMapping = NoToneMapping`, set `frameBufferType: HalfFloatType` on its composer, and use `ToneMappingEffect` at the end. Its default 8-bit buffers clamp HDR and band.
+- pmndrs: keep `renderer.toneMapping = NoToneMapping`, set `frameBufferType: HalfFloatType` on its composer, and use `ToneMappingEffect` at the end. Its default 8-bit buffers clamp HDR and band. `postprocessing` 6.39.6 declares `three` below 0.188.0 (`game-client/references/three.md`).
 - WebGPU: `RenderPipeline.outputColorTransform` (default `true`) converts after your `outputNode`. If you call `renderOutput()` yourself, set it to `false`, or you tone map twice (flat, grey highlights).
 - WebGL `setEffects()` (needs a half-float `outputBufferType`) applies tone mapping and colour space itself; do not add `OutputPass`.
 - A raw `ShaderMaterial` drawn straight to the screen needs `#include <tonemapping_fragment>` and `#include <colorspace_fragment>` to match other materials.

@@ -43,8 +43,8 @@ Each line: source, URL, what it supports, date checked.
 - MDN browser-compat-data, AudioListener - https://github.com/mdn/browser-compat-data/blob/main/api/AudioListener.json - supports: Firefox has no `positionX`/`forwardX`; `setPosition`/`setOrientation` instead - checked 2026-12-28
 - W3C, Web Audio API - https://webaudio.github.io/web-audio-api/ - supports: listener default forward is -z; no Doppler in the draft; DynamicsCompressorNode make-up gain - checked 2026-12-28
 - WebAudio working group, issue 372 - https://github.com/WebAudio/web-audio-api/issues/372 - supports: Doppler removed from PannerNode - checked 2026-12-28
-- three.js r187, PositionalAudio - https://github.com/mrdoob/three.js/blob/r187/src/audio/PositionalAudio.js - supports: sets `panningModel` to `HRTF` - checked 2026-12-28
-- three.js r187, AudioListener - https://github.com/mrdoob/three.js/blob/r187/src/audio/AudioListener.js - supports: falls back to `setPosition` without `positionX` - checked 2026-12-28
+- three.js r188, PositionalAudio - https://github.com/mrdoob/three.js/blob/r188/src/audio/PositionalAudio.js - supports: sets `panningModel` to `HRTF` - checked 2026-12-28
+- three.js r188, AudioListener - https://github.com/mrdoob/three.js/blob/r188/src/audio/AudioListener.js - supports: falls back to `setPosition` without `positionX` - checked 2026-12-28
 - Godot docs, AudioStreamPlayer3D - https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer3d.html - supports: `unit_size`, `max_distance`, `attenuation_model`, `max_polyphony` cuts the oldest, `doppler_tracking`; no HRTF option listed - checked 2026-12-28
 - Godot docs, Audio streams - https://docs.godotengine.org/en/stable/tutorials/audio/audio_streams.html - supports: reverb buses and Doppler need playback mode Stream on web - checked 2026-12-28
 - Godot docs, Audio buses - https://docs.godotengine.org/en/stable/tutorials/audio/audio_buses.html - supports: bus layout and routing to Master - checked 2026-12-28

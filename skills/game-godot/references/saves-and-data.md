@@ -1,6 +1,6 @@
 # Saves and data in Godot
 
-Checked against Godot 4.7.2-stable and the 4.7 documentation, 2026-11-14. `game-save-load` owns the save design: what goes on the server, the versioned envelope, migrations, validation, slots, backups and conflicts. This file covers what changes when the client is Godot.
+Checked against Godot 4.8-stable and the 4.8 documentation, 2026-12-28. `game-save-load` owns the save design: what goes on the server, the versioned envelope, migrations, validation, slots, backups and conflicts. This file covers what changes when the client is Godot.
 
 ## Where and how to write
 
@@ -25,7 +25,7 @@ Checked against Godot 4.7.2-stable and the 4.7 documentation, 2026-11-14. `game-
 - `JSON.from_native()` and `JSON.to_native()` convert Godot types to and from a JSON-safe form. Its output is Godot's own encoding, so a TypeScript server must know it; plain numbers are simpler (this skill's rule).
 
 ```gdscript
-# Godot 4.7.2. Read a save written in game-save-load's envelope.
+# Godot 4.8. Read a save written in game-save-load's envelope.
 func read_save(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}

@@ -8,7 +8,7 @@ description: >-
 
 The client draws the world and collects input. In a multiplayer game the server owns the state (`game-backend-architecture`) and `game-state-sync` owns prediction, reconciliation and interpolation. This skill owns everything between those and the screen.
 
-Checked against `phaser` 4.2.1, `pixi.js` 8.23.0, `three` 0.187.0 and `@react-three/fiber` 9.8.2 (`bun pm view <pkg> version`, 2026-11-14). An agent trained on an older major writes code that no longer runs; each stack's reference file lists those traps.
+Checked against `phaser` 4.2.1 and `pixi.js` 8.23.0 on 2026-11-14, and `three` 0.188.0 and `@react-three/fiber` 9.8.2 on 2026-12-28 (`bun pm view <pkg> version`). An agent trained on an older major writes code that no longer runs; each stack's reference file lists those traps.
 
 ## Choose the stack
 

@@ -1,6 +1,6 @@
 # Project, text formats and the command line
 
-Checked against Godot 4.7.2-stable and the 4.7 documentation, 2026-11-14. Every flag below is from the official command-line tutorial.
+Checked against Godot 4.8-stable and the 4.8 documentation, 2026-12-28. Every flag below is from the official command-line tutorial.
 
 ## Create a project without the editor
 
@@ -10,7 +10,7 @@ A project is a folder that contains `project.godot`. The official tutorial creat
 mkdir newgame && cd newgame && touch project.godot
 ```
 
-There is no `create-project` command. Open the folder once in the editor, or run `--import`, to let Godot fill in the settings and the `.godot/` cache.
+There is no `create-project` command. Run `--import` to build the `.godot/` cache. It leaves an empty `project.godot` empty (seen on 4.8): only the editor window fills in the new-project defaults, such as Jolt physics. Without the editor, write the settings yourself.
 
 ## Flags an agent uses
 
@@ -38,7 +38,7 @@ Export paths given to `--export-*` are relative to the folder holding `project.g
 ## Run a script headless
 
 ```gdscript
-# tools/check_levels.gd, Godot 4.7. Run with:
+# tools/check_levels.gd, Godot 4.8. Run with:
 #   godot --headless --path . --script res://tools/check_levels.gd
 extends SceneTree
 
@@ -70,7 +70,7 @@ Hand edits work if they follow the format:
 - Comments start with `;` and are discarded when the editor saves. Properties equal to their default are not stored, and hand-written ones are dropped on save.
 
 ```ini
-; Godot 4.7 text scene, minimal
+; Godot 4.8 text scene, minimal
 [gd_scene format=3 uid="uid://b2kq3m8x1pwln"]
 
 [ext_resource type="Texture2D" path="res://player/player.png" id="1_abc"]
@@ -93,7 +93,7 @@ Godot has no game test framework; `--test` is for engine C++ tests built with `t
 
 | Framework | Stars | Licence | Last push | Notes |
 |---|---|---|---|---|
-| [bitwes/Gut](https://github.com/bitwes/Gut) | 2,784 | MIT (stated in its README; GitHub detects none) | 2026-08-18 | GDScript tests in GDScript. GUT 9.x targets Godot 4; 9.7.1 targets 4.7.x |
+| [bitwes/Gut](https://github.com/bitwes/Gut) | 2,784 | MIT (stated in its README; GitHub detects none) | 2026-08-18 | GDScript tests in GDScript. GUT 9.x targets Godot 4; 9.7.1 targets 4.7.x. No release named 4.8 on 2026-12-28 |
 | [godot-gdunit-labs/gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) | 1,301 | MIT | 2026-11-14 | GDScript, C# and scene tests, input simulation. v6.2.x lists 4.5 to 4.7.1; master (v7.0.0) lists 4.7, 4.7.1 and 4.8 dev |
 
 GUT on the command line, from its docs:
@@ -129,7 +129,7 @@ On a developer machine, tests and the real game read the same `user://`. A test 
 A setting can carry a feature-tag override, such as `game/api_url.release` beside `game/api_url`. `ProjectSettings.get_setting()` ignores the override and returns the base value. `get_setting_with_override()` applies the tag that matches the running build. A release build that reads its server URL with `get_setting` talks to the debug server, or to none:
 
 ```gdscript
-# Godot 4.7. project.godot holds api_url="" and api_url.release="https://api.example.com"
+# Godot 4.8. project.godot holds api_url="" and api_url.release="https://api.example.com"
 var url := String(ProjectSettings.get_setting_with_override("game/api_url"))
 ```
 
@@ -145,4 +145,4 @@ Always pass `--quit-after`, or end the run from the script with `get_tree().quit
 
 ## `project.godot` after an import
 
-`godot --headless --import` rewrites `project.godot`: it drops settings equal to their defaults and adds per-developer editor plugin lines. Never commit `project.godot` wholesale after an import or an editor session. Edit it by hand for the change you mean to make, and read `git diff project.godot` before every commit.
+`godot --headless --import` can rewrite `project.godot`. In a 4.7.2 project with editor plugins it did; a bare 4.8 project stayed untouched. It drops settings equal to their defaults and adds per-developer editor plugin lines. Never commit `project.godot` wholesale after an import or an editor session. Edit it by hand for the change you mean to make, and read `git diff project.godot` before every commit.

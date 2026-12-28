@@ -1,6 +1,6 @@
 # Project layout, the Unity CLI and batch mode
 
-Checked against Unity 6000.3 and Unity CLI 1.0.0 on 2026-11-14. Run `unity --help` for the command list of the CLI you have installed.
+Checked against Unity 6000.3 and Unity CLI 1.0.0 on 2026-11-14, and Unity 6000.7 and CLI 1.3.0 on 2026-12-28. Run `unity --help` for the command list of the CLI you have installed.
 
 ## Project layout
 
@@ -53,8 +53,10 @@ Exit codes (Unity CLI reference):
 | 6 | The operation failed; for `unity test`, the run did not finish (compile error, no licence, crash, timeout) |
 | 7 | A Unity service or a running Editor could not be reached; safe to retry |
 | 8 | `unity test` only: tests ran and some failed; do not retry |
+| 11 | The project, release, module or Editor named does not exist; do not retry |
+| 130, 143 | Interrupted (Ctrl+C) or terminated, for example by a CI timeout |
 
-In CI, retry `unity test` only on 6 or 7.
+In CI, retry `unity test` only on 6 or 7. For other commands retry only on 7: the page calls 6 terminal.
 
 The CLI sends usage analytics, an anonymous usage count and crash reports, and checks for updates. `unity analytics opt-out` and the environment variables on Unity's "Turn off Unity CLI data collection" page stop them; set them on CI runners.
 
@@ -63,7 +65,7 @@ The CLI sends usage analytics, an anonymous usage count and crash reports, and c
 | Argument | Rule |
 |---|---|
 | `-batchmode` | No dialogs, no human input. An exception in script code or another failed operation makes Unity exit with code 1. You cannot open a project in batch mode while an Editor has it open. |
-| `-projectPath <path>` | The project to open. `-createProject <path>` makes an empty one; add `-cloneFromTemplate <template>` to start from a template. |
+| `-projectPath <path>` | The project to open. `-createProject <path>` makes an empty one; add `-cloneFromTemplate <template>` to start from a template. On 6.7 a new project gets the `TrustedOnly` package policy unless you pass `-packageSecurityPolicy <threshold>`. |
 | `-buildTarget <name>` | Forces the target platform before import. |
 | `-activeBuildProfile <path>` | Sets the build profile; its scripting defines apply before scripts compile. |
 | `-executeMethod Class.Method` | Runs a static method once the project opens. To fail the run, throw (exit code 1) or call `EditorApplication.Exit` with a non-zero code. |
@@ -75,10 +77,10 @@ The CLI sends usage analytics, an anonymous usage count and crash reports, and c
 
 Tests without the CLI: `-batchmode -projectPath <path> -runTests -testPlatform EditMode -testResults <path>.xml`. `-testPlatform` takes `EditMode` (the default), `PlayMode`, or a build target to run in a Player. `-testfilter` and `-testCategory` narrow the run. Do not add `-quit`: the Test Framework page says it is not supported while tests run. The same page says Unity components under test have no common definition of exit codes, so read the result XML for the verdict.
 
-A minimal build method for `-executeMethod` or `unity run`, written against Unity 6000.3. It lives in an `Editor` folder. The scene path and output are this project's; the API is `BuildPipeline.BuildPlayer` with `BuildPlayerOptions`, from the 6000.3 script reference.
+A minimal build method for `-executeMethod` or `unity run`, written against the 6000.3 script reference; the 6000.7 reference keeps the same API. It lives in an `Editor` folder. The scene path and output are this project's; the API is `BuildPipeline.BuildPlayer` with `BuildPlayerOptions`.
 
 ```csharp
-// Assets/Editor/CiBuild.cs - Unity 6000.3
+// Assets/Editor/CiBuild.cs - Unity 6000.3 to 6000.7
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 

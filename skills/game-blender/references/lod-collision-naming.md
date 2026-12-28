@@ -1,6 +1,6 @@
 # LODs, collision meshes and names engines read
 
-Only conventions that an official engine or Blender page states. Engine pages checked 2026-11-14: Godot 4.7 (stable docs), Unity 6 manual (6000.6 pages), Unreal Engine FBX Static Mesh Pipeline. This file covers what the Blender file must contain; the engine side belongs to `game-godot` and `game-unity`.
+Only conventions that an official engine or Blender page states. Engine pages checked 2026-11-14, and the Godot page again on 2026-12-28: Godot 4.8 (stable docs), Unity 6 manual (6000.6 pages), Unreal Engine FBX Static Mesh Pipeline. This file covers what the Blender file must contain; the engine side belongs to `game-godot` and `game-unity`.
 
 ## Names in Blender
 
@@ -20,7 +20,7 @@ Only conventions that an official engine or Blender page states. Engine pages ch
 
 ## Collision
 
-### Godot (name suffixes, Godot 4.7)
+### Godot (name suffixes, Godot 4.8)
 
 - Suffixes can be joined with `-`, `$` or `_` and are case-insensitive. `wall_col` therefore creates collision, even if you did not mean it.
 - `-col`: keeps the mesh and adds a child static collision with a triangle-mesh shape (accurate, slow; for level geometry).

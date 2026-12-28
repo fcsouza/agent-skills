@@ -6,8 +6,9 @@ Each page was opened on the date shown. Repository files are cited at the releas
 
 - npm registry, phaser dist-tags - https://registry.npmjs.org/-/package/phaser/dist-tags - supports: latest is 4.2.1 (also `bun pm view phaser version`) - checked 2026-11-14
 - npm registry, pixi.js dist-tags - https://registry.npmjs.org/-/package/pixi.js/dist-tags - supports: latest is 8.23.0 - checked 2026-11-14
-- npm registry, three dist-tags - https://registry.npmjs.org/-/package/three/dist-tags - supports: latest is 0.187.0 - checked 2026-11-14
-- npm registry, @types/three dist-tags - https://registry.npmjs.org/-/package/@types/three/dist-tags - supports: latest is 0.187.0 - checked 2026-11-14
+- npm registry, three dist-tags - https://registry.npmjs.org/-/package/three/dist-tags - supports: latest is 0.188.0 - checked 2026-12-28
+- npm registry, @types/three dist-tags - https://registry.npmjs.org/-/package/@types/three/dist-tags - supports: latest is 0.188.0 - checked 2026-12-28
+- npm registry, postprocessing metadata - https://registry.npmjs.org/postprocessing - supports: latest is 6.39.6; peer `three >= 0.168.0 < 0.188.0`; 7.0.0-beta.16 stops below 0.184.0 - checked 2026-12-28
 - npm registry, @react-three/fiber dist-tags - https://registry.npmjs.org/-/package/@react-three/fiber/dist-tags - supports: latest is 9.8.2; 10.0.0-alpha.6 is an alpha - checked 2026-11-14
 - npm registry, @react-three/fiber 9.8.2 metadata - https://registry.npmjs.org/@react-three/fiber/9.8.2 - supports: peer dependencies `react >=19 <19.4`, `three >=0.156` (read with `bun pm view @react-three/fiber@9.8.2 peerDependencies`) - checked 2026-11-14
 
@@ -81,21 +82,22 @@ Each page was opened on the date shown. Repository files are cited at the releas
 - pixijs/create-pixi README - https://github.com/pixijs/create-pixi/blob/1c874f743e245d0d2cc796be524e731e781b4eae/README.md - supports: `bun create pixi.js my-app --template bundler-vite`; multiplayer starter templates; Node.js 22.12 or newer - checked 2026-11-14
 - pixijs/open-games, `navigation.ts` - https://github.com/pixijs/open-games/blob/83b46762a5572430a94c01091353d0fa3d9909a4/puzzling-potions/src/utils/navigation.ts - supports: screens declare `assetBundles`; `update` added to and removed from `app.ticker` - checked 2026-11-14
 
-## Three.js (tag r187) and React Three Fiber (tag v9.8.2)
+## Three.js (tag r188) and React Three Fiber (tag v9.8.2)
 
-- three.js README - https://github.com/mrdoob/three.js/blob/r187/README.md - supports: "easy-to-use, lightweight, cross-browser, general-purpose 3D library" (mrdoob/three.js: 118,416 stars) - checked 2026-11-14
+- three.js README - https://github.com/mrdoob/three.js/blob/r188/README.md - supports: "easy-to-use, lightweight, cross-browser, general-purpose 3D library" (mrdoob/three.js: 123,168 stars) - checked 2026-12-28
 - three.js LLM guidance - https://threejs.org/docs/llms.txt - supports: import maps over old CDN script tags; WebGLRenderer as the mature default; WebGPURenderer for TSL - checked 2026-11-14
-- three.js wiki, "Migration Guide" - https://github.com/mrdoob/three.js/wiki/Migration-Guide - supports: `Timer` in core (r179); `RGBELoader` renamed `HDRLoader` (r180); async WebGPURenderer methods deprecated (r181); `Clock` deprecated (r183); `matrixWorldNeedsUpdate` honoured (r185); `Object3D.dispose()` and `super.dispose()` (r186) - checked 2026-11-14
-- three.js docs, Timer - https://github.com/mrdoob/three.js/blob/r187/docs/pages/Timer.html.md - supports: `update()` then stable `getDelta()`; `connect(document)` uses the Page Visibility API to avoid large deltas - checked 2026-11-14
-- three.js docs, WebGLRenderer - https://github.com/mrdoob/three.js/blob/r187/docs/pages/WebGLRenderer.html.md - supports: always define the animation loop with `setAnimationLoop` - checked 2026-11-14
-- three.js manual, WebGPURenderer - https://github.com/mrdoob/three.js/blob/r187/manual/pages/webgpurenderer.html - supports: asynchronous init; `setAnimationLoop` ensures it; still experimental; `ShaderMaterial`, `RawShaderMaterial`, `onBeforeCompile` unsupported - checked 2026-11-14
-- three.js manual, "How to dispose of objects" - https://github.com/mrdoob/three.js/blob/r187/manual/pages/how-to-dispose-of-objects.html - supports: resources not released automatically; `ImageBitmap.close()`; `renderer.info` - checked 2026-11-14
-- three.js manual, "Responsive Design" - https://github.com/mrdoob/three.js/blob/r187/manual/pages/responsive.html - supports: `setPixelRatio(devicePixelRatio)` strongly not recommended; size from client width and height - checked 2026-11-14
-- three.js manual, "Installation" - https://github.com/mrdoob/three.js/blob/r187/manual/pages/installation.html - supports: npm plus a build tool recommended; import everything from one three.js version and CDN - checked 2026-11-14
-- three.js manual, "Loading 3D models" - https://github.com/mrdoob/three.js/blob/r187/manual/pages/loading-3d-models.html - supports: glTF recommended where possible - checked 2026-11-14
-- three.js docs, InstancedMesh - https://github.com/mrdoob/three.js/blob/r187/docs/pages/InstancedMesh.html.md - supports: reduces draw calls for shared geometry and material - checked 2026-11-14
-- three.js docs, LoadingManager - https://github.com/mrdoob/three.js/blob/r187/docs/pages/LoadingManager.html.md - supports: `onProgress` callback - checked 2026-11-14
-- three.js docs, PointerLockControls - https://github.com/mrdoob/three.js/blob/r187/docs/pages/PointerLockControls.html.md - supports: "a perfect choice for first person 3D games" - checked 2026-11-14
+- three.js wiki, "Migration Guide" - https://github.com/mrdoob/three.js/wiki/Migration-Guide - supports: `Timer` in core (r179); `RGBELoader` renamed `HDRLoader` (r180); async WebGPURenderer methods deprecated (r181); `Clock` deprecated (r183); `matrixWorldNeedsUpdate` honoured (r185); `Object3D.dispose()` and `super.dispose()` (r186); r188 removals, `LightProbe` and `DEFAULT_MATRIX_AUTO_UPDATE` deprecations - checked 2026-12-28
+- three.js source, Renderer.js and GPUTimer.js - https://github.com/mrdoob/three.js/blob/r188/src/renderers/common/Renderer.js - supports: `resolveTimestampsAsync()` warns that it was removed in r188 and returns null; `Backend.js` warns on `trackTimestamp` - checked 2026-12-28
+- three.js docs, Timer - https://github.com/mrdoob/three.js/blob/r188/docs/pages/Timer.html.md - supports: `update()` then stable `getDelta()`; `connect(document)` uses the Page Visibility API to avoid large deltas - checked 2026-12-28
+- three.js docs, WebGLRenderer - https://github.com/mrdoob/three.js/blob/r188/docs/pages/WebGLRenderer.html.md - supports: always define the animation loop with `setAnimationLoop` - checked 2026-12-28
+- three.js manual, WebGPURenderer - https://github.com/mrdoob/three.js/blob/r188/manual/pages/webgpurenderer.html - supports: asynchronous init; `setAnimationLoop` ensures it; still experimental; `ShaderMaterial`, `RawShaderMaterial`, `onBeforeCompile` unsupported - checked 2026-12-28
+- three.js manual, "How to dispose of objects" - https://github.com/mrdoob/three.js/blob/r188/manual/pages/how-to-dispose-of-objects.html - supports: resources not released automatically; `ImageBitmap.close()`; `renderer.info` - checked 2026-12-28
+- three.js manual, "Responsive Design" - https://github.com/mrdoob/three.js/blob/r188/manual/pages/responsive.html - supports: `setPixelRatio(devicePixelRatio)` strongly not recommended; size from client width and height - checked 2026-12-28
+- three.js manual, "Installation" - https://github.com/mrdoob/three.js/blob/r188/manual/pages/installation.html - supports: npm plus a build tool recommended; import everything from one three.js version and CDN - checked 2026-12-28
+- three.js manual, "Loading 3D models" - https://github.com/mrdoob/three.js/blob/r188/manual/pages/loading-3d-models.html - supports: glTF recommended where possible - checked 2026-12-28
+- three.js docs, InstancedMesh - https://github.com/mrdoob/three.js/blob/r188/docs/pages/InstancedMesh.html.md - supports: reduces draw calls for shared geometry and material - checked 2026-12-28
+- three.js docs, LoadingManager - https://github.com/mrdoob/three.js/blob/r188/docs/pages/LoadingManager.html.md - supports: `onProgress` callback - checked 2026-12-28
+- three.js docs, PointerLockControls - https://github.com/mrdoob/three.js/blob/r188/docs/pages/PointerLockControls.html.md - supports: "a perfect choice for first person 3D games" - checked 2026-12-28
 - R3F docs, Introduction - https://github.com/pmndrs/react-three-fiber/blob/v9.8.2/docs/getting-started/introduction.mdx - supports: a React renderer for three.js; fiber 8 pairs with React 18, fiber 9 with React 19 (pmndrs/react-three-fiber: 33,730 stars) - checked 2026-11-14
 - R3F docs, Hooks - https://github.com/pmndrs/react-three-fiber/blob/v9.8.2/docs/API/hooks.mdx - supports: `useFrame` delta in seconds; ascending priority order; positive `renderPriority` disables automatic rendering; negative indices do not take over - checked 2026-11-14
 - R3F docs, Pitfalls - https://github.com/pmndrs/react-three-fiber/blob/v9.8.2/docs/advanced/pitfalls.mdx - supports: mounting is expensive; re-pool objects to spare the garbage collector; no setState in loops; `getState()` in `useFrame`; use frame deltas - checked 2026-11-14
@@ -104,8 +106,8 @@ Each page was opened on the date shown. Repository files are cited at the releas
 - R3F docs, Scaling performance - https://github.com/pmndrs/react-three-fiber/blob/v9.8.2/docs/advanced/scaling-performance.mdx - supports: each mesh is a draw call; 1000 as the very maximum, a few hundred or less optimal - checked 2026-11-14
 - R3F docs, v9 migration guide - https://github.com/pmndrs/react-three-fiber/blob/v9.8.2/docs/tutorials/v9-migration-guide.mdx - supports: `Props` renamed `CanvasProps`; `MeshProps` removed, use `ThreeElements['mesh']` - checked 2026-11-14
 - R3F source, `store.ts` - https://github.com/pmndrs/react-three-fiber/blob/v9.8.2/packages/fiber/src/core/store.ts - supports: the store creates `clock: new THREE.Clock()` - checked 2026-11-14
-- three.js source, `src/core/Clock.js` - https://github.com/mrdoob/three.js/blob/r187/src/core/Clock.js - supports: the constructor warns "Clock: This module has been deprecated. Please use THREE.Timer instead." - checked 2026-11-14
-- three.js docs, WebGLRenderer `setSize` - https://github.com/mrdoob/three.js/blob/r187/docs/pages/WebGLRenderer.html.md - supports: `setSize(width, height, updateStyle)` applies the device pixel ratio; `updateStyle` false prevents style changes to the canvas - checked 2026-11-14
+- three.js source, `src/core/Clock.js` - https://github.com/mrdoob/three.js/blob/r188/src/core/Clock.js - supports: the constructor warns "Clock: This module has been deprecated. Please use THREE.Timer instead." - checked 2026-12-28
+- three.js docs, WebGLRenderer `setSize` - https://github.com/mrdoob/three.js/blob/r188/docs/pages/WebGLRenderer.html.md - supports: `setSize(width, height, updateStyle)` applies the device pixel ratio; `updateStyle` false prevents style changes to the canvas - checked 2026-12-28
 - R3F source, `loop.ts` - https://github.com/pmndrs/react-three-fiber/blob/v9.8.2/packages/fiber/src/core/loop.ts - supports: delta from `state.clock.getDelta()`; no visibility handling in the file - checked 2026-11-14
 - drei docs, useGLTF (tag v10.7.9) - https://github.com/pmndrs/drei/blob/v10.7.9/docs/loaders/gltf-use-gltf.mdx - supports: Draco decoders load from the gstatic CDN by default - checked 2026-11-14
 - cloudai-x/threejs-skills - https://github.com/cloudai-x/threejs-skills - supports: agent skills including `threejs-fundamentals` and `threejs-performance` (4,192 stars, MIT) - checked 2026-11-14

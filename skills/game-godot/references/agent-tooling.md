@@ -35,6 +35,6 @@ What to tell the user before they install one:
 | Repository | Licence | Stars, last push | What it is | Note |
 |---|---|---|---|---|
 | [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Apache-2.0 | 8,899, 2026-11-12 | Cross-engine skills; says it checks against Godot 4.7.2 | Apache-2.0 requires attribution if text is reused |
-| [jame581/GodotPrompter](https://github.com/jame581/GodotPrompter) | MIT | 964, 2026-11-14 | 59 Godot 4.x skills as a plugin built on Superpowers | Check its version claims against the release list: 4.8 is still beta |
+| [jame581/GodotPrompter](https://github.com/jame581/GodotPrompter) | MIT | 964, 2026-11-14 | 59 Godot 4.x skills as a plugin built on Superpowers | Check its version claims against the release list: 4.8 is stable since 2026-12-10 |
 
 Use them as a second opinion. When one disagrees with this skill or the Godot docs, the docs win.

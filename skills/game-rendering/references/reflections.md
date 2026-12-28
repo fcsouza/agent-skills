@@ -1,6 +1,6 @@
 # Reflections
 
-Checked against three r187 (r188 changes noted), Godot 4.8 docs, Unity 6.7 LTS manual and HDRP 17 docs. Sources are in `sources.md`.
+Checked against three r188, Godot 4.8 docs, Unity 6.7 LTS manual and HDRP 17 docs. Sources are in `sources.md`.
 
 ## Support
 
@@ -8,7 +8,7 @@ Checked against three r187 (r188 changes noted), Godot 4.8 docs, Unity 6.7 LTS m
 
 | Technique | three WebGLRenderer | three WebGPURenderer | Godot 4 | Unity 6 URP | Unity 6 HDRP |
 |---|---|---|---|---|---|
-| SSR | add-on `SSRPass` (gone in r188) | add-on `ssr()` (`SSRNode`) | F+ built in; M and C no | built in from 6.7; not on WebGL | built in |
+| SSR | write it (r188 removed `SSRPass`) | add-on `ssr()` (`SSRNode`) | F+ built in; M and C no | built in from 6.7; not on WebGL | built in |
 | Ray-traced reflections | no | no | no | no | built in (DXR) |
 | Planar reflections | add-on `Reflector`, drei `<MeshReflectorMaterial>` | built in TSL `reflector()` | write it (mirrored camera into a `SubViewport`) | write it | built in Planar Reflection Probe |
 | Reflection probes | built in `CubeCamera` + `PMREMGenerator` | same | built in `ReflectionProbe` | built in | built in |
@@ -31,9 +31,43 @@ Checked against three r187 (r188 changes noted), Godot 4.8 docs, Unity 6.7 LTS m
 
 ### SSR
 What: march the reflected ray through the depth buffer and reuse the colour already on screen.
-Apply: Godot F+: enable SSR in `Environment` (half resolution by default). URP 6.7+: add the Screen Space Reflection renderer feature, then the volume override. HDRP: volume override. three r187: `SSRPass` (WebGL) or `ssr()` (WebGPU, `stochastic: true` for rough surfaces, then denoise).
+Apply: Godot F+: enable SSR in `Environment` (half resolution by default). URP 6.7+: add the Screen Space Reflection renderer feature, then the volume override. HDRP: volume override. three WebGPU: `ssr()`, wired as below. three WebGL: r188 removed `SSRPass`; use `WebGPURenderer` or a planar mirror.
 Best on: wet or glossy floors on desktop. It cannot show what is off screen or hidden, so the sky or a probe must sit underneath. Skip on mobile and Web.
 Check: look down at a puddle, then tilt up; reflections must fade to the probe, not cut off.
+
+r188 changed the wiring. `ssr()` now traces last frame's beauty between a pre-pass and the beauty pass, and returns radiance with coverage in alpha. The materials apply it through `builtinIndirectSpecularContext()` and fill the rest from `scene.environment`. Code that adds or mixes `ssr()` over the finished image is r187 or older. This snippet ran on r188 with the WebGPU backend:
+
+```js
+import * as THREE from 'three/webgpu';
+import { builtinIndirectSpecularContext, metalness, mrt, normalView, packNormalToOctahedral, pass, roughness, sample, screenUV, unpackOctahedralToNormal, vec2, vec3, velocity, velocityViewZ } from 'three/tsl';
+import { reprojectedBeauty } from 'three/addons/tsl/display/ReprojectedBeautyNode.js';
+import { ssr } from 'three/addons/tsl/display/SSRNode.js';
+
+const prePass = pass(scene, camera);
+prePass.transparent = false;
+prePass.setMRT(mrt({
+	output: packNormalToOctahedral(normalView),
+	metalrough: vec2(metalness, roughness),
+	velocity: vec3(velocity, velocityViewZ),
+}));
+// Octahedral normals cannot be filtered across their folds.
+const normalTexture = prePass.getTexture('output');
+normalTexture.minFilter = normalTexture.magFilter = THREE.NearestFilter;
+const normal = sample((uv) => unpackOctahedralToNormal(prePass.getTextureNode().sample(uv).rg));
+
+const beautyPass = pass(scene, camera);
+const reflection = ssr(reprojectedBeauty(beautyPass, prePass), prePass.getTextureNode('depth'), normal, {
+	camera,
+	metalnessNode: prePass.getTextureNode('metalrough').r,
+});
+reflection.maxDistance.value = 5; // metres, the default is 1
+beautyPass.contextNode = builtinIndirectSpecularContext(
+	reflection.getBlurredTextureNode(roughness).sample(screenUV),
+);
+const renderPipeline = new THREE.RenderPipeline(renderer, beautyPass);
+```
+
+With this mirror path only metals reflect; pass `reflectNonMetals: true` for wet stone or polished wood. For rough surfaces pass `stochastic: true` and a `roughnessNode`, then `temporalReproject()` and `recurrentDenoise()` (example `webgpu_postprocessing_ssr_stochastic`).
 
 ### Ray-traced reflections
 What: reflection rays traced against the real scene, including off-screen objects.
