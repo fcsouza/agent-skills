@@ -60,7 +60,7 @@ engine.tick((state, tick) => simulate(applyInputs(state, pendingInputs), tick));
 const snap = engine.snapshot();
 ```
 
-Send each client the new state as a delta (step 3), with the sequence number of the last input processed for that client.
+Send each client the new state as a delta (step 3), with the sequence number of the last input processed for that client. In `game-backend-architecture` that is `lastProcessedSequence` on `state_update`.
 
 ### 3. Encode deltas against what the client has acknowledged
 
@@ -91,6 +91,8 @@ send(input);
 const result = engine.reconcile(serverState, serverTick, lastProcessedSequence, applyInput);
 if (result.corrected) startCorrectionSmoothing();
 ```
+
+With the pack's server, `send` puts the number in the `sequence` field of an `action` message. The update leaves `lastProcessedSequence` out until the server has processed a numbered action on this socket: keep the last value you had.
 
 `reconcile` discards inputs up to `lastProcessedSequence` and replays the rest on top of the server state. Keep irreversible outcomes (death, item pickup) until the server confirms them.
 

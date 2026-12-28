@@ -10,13 +10,43 @@ export type RoomStatus = "created" | "active" | "closing" | "closed";
 export interface RoomConfig {
 	maxPlayers: number;
 	tickRate: number;
+	/** Actions one player may run per tick. See DEFAULT_ACTIONS_PER_TICK. */
+	actionsPerTick?: number;
+	/** Actions one player may have waiting. See DEFAULT_MAX_QUEUED_ACTIONS. */
+	maxQueuedActions?: number;
 	metadata?: Record<string, unknown>;
 }
+
+// One action per player per tick: a client that sends faster than the tick
+// rate does not act faster. Put everything a player does in one tick in one
+// action. If you raise this and an action moves the player, charge each move
+// to a time budget (`game-anti-cheat`, consumeInputTime), or the limit on
+// speed rises with it.
+export const DEFAULT_ACTIONS_PER_TICK = 1;
+
+// Starting value, tune it. A longer queue rides out a longer network stall,
+// but each waiting action adds one tick of input delay, and the queue only
+// drains on ticks where the player sends nothing.
+export const DEFAULT_MAX_QUEUED_ACTIONS = 4;
 
 export interface QueuedAction {
 	playerId: string;
 	action: { type: string; payload: Record<string, unknown> };
+	sequence?: number;
 	timestamp: number;
+}
+
+// One player's input on one socket. A new socket starts a new one, so a
+// client that reloads can number its actions from 1 again.
+export interface PlayerInput {
+	socketId: string;
+	queue: QueuedAction[];
+	/** Highest sequence received. Anything not above it is a repeat. */
+	lastReceived: number;
+	/** Every sequence up to this one was processed or dropped. 0: none yet. */
+	lastProcessed: number;
+	/** The `lastProcessed` this player was last told. */
+	lastSent: number;
 }
 
 // What the room manager needs from a socket. Elysia's `ws` satisfies it;
@@ -33,7 +63,9 @@ export interface Room {
 	maxPlayers: number;
 	gameState: Record<string, unknown>;
 	previousState: Record<string, unknown>;
-	actionQueue: QueuedAction[];
+	inputs: Map<string, PlayerInput>;
+	actionsPerTick: number;
+	maxQueuedActions: number;
 	gameLoop: GameLoop;
 	tick: number;
 	createdAt: number;
@@ -59,7 +91,9 @@ export class RoomManager {
 			maxPlayers: config.maxPlayers,
 			gameState: initialState,
 			previousState: structuredClone(initialState),
-			actionQueue: [],
+			inputs: new Map(),
+			actionsPerTick: config.actionsPerTick ?? DEFAULT_ACTIONS_PER_TICK,
+			maxQueuedActions: config.maxQueuedActions ?? DEFAULT_MAX_QUEUED_ACTIONS,
 			// A throw in this room's tick or actions closes this room only.
 			gameLoop: new GameLoop(
 				config.tickRate,
@@ -116,6 +150,17 @@ export class RoomManager {
 		// Add player to room
 		room.players.set(playerId, ws);
 
+		// Joining again on the same socket keeps the queue and the numbering.
+		if (room.inputs.get(playerId)?.socketId !== ws.id) {
+			room.inputs.set(playerId, {
+				socketId: ws.id,
+				queue: [],
+				lastReceived: 0,
+				lastProcessed: 0,
+				lastSent: 0,
+			});
+		}
+
 		// Track which rooms this player is in
 		if (!this.playerRooms.has(playerId)) {
 			this.playerRooms.set(playerId, new Set());
@@ -152,6 +197,8 @@ export class RoomManager {
 		if (!room?.players.has(playerId)) return;
 
 		room.players.delete(playerId);
+		// Actions still waiting are discarded with the player.
+		room.inputs.delete(playerId);
 
 		// Update player-room tracking
 		this.playerRooms.get(playerId)?.delete(roomId);
@@ -188,21 +235,48 @@ export class RoomManager {
 		}
 	}
 
+	// Adds an action to the player's own queue. What happens to the excess:
+	// - A `sequence` not above the last one received is a repeat or a replay. It
+	//   is ignored without an answer.
+	// - When the queue is full, the oldest waiting action is dropped to make room,
+	//   and the player gets an `action_result` with `success: false` and the
+	//   reason `queue_full`. The newest input is the one that still matters.
+	// - A dropped action counts as processed in `lastProcessedSequence`. Without
+	//   that, a predicting client would replay it on every update and stay ahead
+	//   of the server.
+	// This bounds what a flood does to the game, not the cost of receiving it:
+	// cap messages per connection as well (`game-anti-cheat`, takeMessage).
 	queueAction(
 		roomId: string,
 		playerId: string,
 		action: { type: string; payload: Record<string, unknown> },
+		sequence?: number,
 	) {
 		const room = this.rooms.get(roomId);
 		if (!room || room.status !== "active") return;
 
-		if (!room.players.has(playerId)) return;
+		const input = room.inputs.get(playerId);
+		if (!input) return;
 
-		room.actionQueue.push({
-			playerId,
-			action,
-			timestamp: Date.now(),
-		});
+		if (sequence !== undefined) {
+			if (sequence <= input.lastReceived) return;
+			input.lastReceived = sequence;
+		}
+
+		input.queue.push({ playerId, action, sequence, timestamp: Date.now() });
+
+		if (input.queue.length > room.maxQueuedActions) {
+			const dropped = input.queue.shift();
+			if (!dropped) return;
+			input.lastProcessed = dropped.sequence ?? input.lastProcessed;
+			this.sendToPlayer(roomId, playerId, {
+				type: "action_result",
+				action: dropped.action.type,
+				sequence: dropped.sequence,
+				success: false,
+				data: { reason: "queue_full" },
+			});
+		}
 	}
 
 	broadcastToRoom(roomId: string, message: ServerMessage) {
@@ -237,23 +311,40 @@ export class RoomManager {
 		const room = this.rooms.get(roomId);
 		if (!room || room.status !== "active") return;
 
-		// Process queued actions
-		for (const queued of room.actionQueue.splice(0)) {
+		// Take at most `actionsPerTick` from each player and leave the rest for
+		// later ticks. Run them in order of arrival, so no player always goes
+		// first. A player with nothing waiting does nothing this tick; if your game
+		// repeats the last held input, do it in the state update below.
+		const batch: QueuedAction[] = [];
+		for (const input of room.inputs.values()) {
+			batch.push(...input.queue.splice(0, room.actionsPerTick));
+		}
+		batch.sort((a, b) => a.timestamp - b.timestamp);
+		for (const queued of batch) {
 			this.processAction(room, queued);
+			// A refused action was processed too.
+			const input = room.inputs.get(queued.playerId);
+			if (input) input.lastProcessed = queued.sequence ?? input.lastProcessed;
 		}
 
 		// Update game state (override this with actual game logic)
 		// room.gameState = updateState(room.gameState, dt);
 
-		// Compute and broadcast delta
+		// Send the delta to everyone, each with their own last processed sequence.
+		// When nothing changed, a player whose sequence moved still gets an update
+		// with an empty delta, or their client would keep replaying those actions.
 		const delta = this.computeDelta(room.previousState, room.gameState);
-		if (delta) {
-			this.broadcastToRoom(roomId, {
+		const serverTime = Date.now();
+		for (const [playerId, input] of room.inputs) {
+			if (!delta && input.lastProcessed === input.lastSent) continue;
+			input.lastSent = input.lastProcessed;
+			this.sendToPlayer(roomId, playerId, {
 				type: "state_update",
 				roomId,
-				state: delta,
+				state: delta ?? {},
 				tick: room.tick,
-				serverTime: Date.now(),
+				lastProcessedSequence: input.lastProcessed || undefined,
+				serverTime,
 			});
 		}
 
@@ -271,6 +362,7 @@ export class RoomManager {
 		//   this.sendToPlayer(room.id, queued.playerId, {
 		//     type: 'action_result',
 		//     action: queued.action.type,
+		//     sequence: queued.sequence,
 		//     success: false,
 		//     data: { reason: result.reason },
 		//   });
@@ -281,6 +373,7 @@ export class RoomManager {
 		this.sendToPlayer(room.id, queued.playerId, {
 			type: "action_result",
 			action: queued.action.type,
+			sequence: queued.sequence,
 			success: true,
 			data: {},
 		});
@@ -337,6 +430,7 @@ export class RoomManager {
 			}
 		}
 		room.players.clear();
+		room.inputs.clear();
 
 		room.status = "closed";
 

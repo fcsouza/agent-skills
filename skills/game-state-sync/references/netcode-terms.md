@@ -49,7 +49,7 @@ What: your avatar (or another) is pulled back to where the server says it is. No
 Apply: find the cause in this order:
 1. Client and server run different movement code, constants or `dt`. Share one module.
 2. The replay differs from the live step: skipped physics on idle ticks, or acknowledged inputs replayed.
-3. The server applies inputs in bursts or drops late ones. Queue them per player, consume one per tick, repeat the last if empty (this skill's rule; cap the queue so it cannot be used to speed up).
+3. The server applies inputs in bursts or drops late ones. Queue them per player, consume one per tick, repeat the last if empty (this skill's rule; cap the queue so it cannot be used to speed up). `RoomManager` in `game-backend-architecture` queues, consumes and caps this way. It does not repeat the last input, because an action may be a purchase or a shot; repeat held movement in your own state update.
 4. The client clock runs ahead. See Clock synchronization.
 5. The client collides with things only the server knows, or with players drawn in the past.
 6. The client replays from a quantized state. Quantize on the server's state too, or ignore errors below one step.

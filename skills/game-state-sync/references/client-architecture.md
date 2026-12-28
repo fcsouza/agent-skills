@@ -22,8 +22,8 @@ sequenceDiagram
     Client->>Client: Apply input locally (predict)
     Client->>Server: Input { tick: N, action: moveRight, seq: 42 }
     Note over Client: Ticks N+1, N+2: client keeps predicting
-    Server->>Server: Validate input, apply at its tick
-    Server->>Client: State { tick, state, lastSeq: 42 }
+    Server->>Server: Queue input, validate and apply one per player per tick
+    Server->>Client: State { tick, state, lastProcessedSequence: 42 }
     Client->>Client: Drop inputs with seq <= 42
     Client->>Client: Replay inputs with seq > 42 on the server state
     alt Replayed state differs from the prediction
@@ -137,7 +137,7 @@ Cap the frame time added to the accumulator. If the simulation cannot keep up, e
 
 ## Wiring `ClientGameLoop`
 
-`boilerplate/game-loop-client.ts` combines the pieces above: fixed timestep, input ring buffer, prediction and reconciliation.
+`boilerplate/game-loop-client.ts` combines the pieces above: fixed timestep, input ring buffer, prediction and reconciliation. The messages below are those of `game-backend-architecture` (`templates/message-types.ts`).
 
 ```typescript
 import { ClientGameLoop } from './game-loop-client';
@@ -152,22 +152,45 @@ const loop = new ClientGameLoop<MyGameState, MyInput>(initialState, {
 loop.captureInput = () => readLocalInput();                // null when idle
 loop.applyInput = (state, input) => applyMovement(state, input);
 loop.onTick = (state, tick) => applyPhysics(state, tick);
-loop.onSendInput = (buffered) => socket.send(JSON.stringify(buffered));
+loop.onSendInput = ({ input, sequence }) =>
+  socket.send(
+    JSON.stringify({
+      type: 'action',
+      roomId,
+      sequence,
+      action: { type: 'input', payload: input },
+    }),
+  );
 loop.onRender = (state, alpha) => renderer.draw(state, alpha);
+
+let serverState = initialState; // the full state; updates carry only changes
+let lastProcessed = 0;
 
 socket.onmessage = (event) => {
   const msg = JSON.parse(event.data);
-  if (msg.type === 'joined') {
+  if (msg.type === 'room_joined') {
+    serverState = msg.gameState;
     // Count ticks from the server's tick, then start.
     loop.syncTick(msg.tick);
     loop.start();
     return;
   }
+  if (msg.type !== 'state_update') return;
+  // Changed top-level keys only; a removed key arrives as null.
+  const next: Record<string, unknown> = { ...serverState, ...msg.state };
+  for (const key of Object.keys(msg.state)) {
+    if (msg.state[key] === null) delete next[key];
+  }
+  serverState = next as MyGameState;
+  // Absent until the server has processed a numbered action on this socket.
+  lastProcessed = msg.lastProcessedSequence ?? lastProcessed;
   // Reconciles: drops acknowledged inputs, then re-runs each tick after
-  // msg.tick on msg.state: that tick's unacknowledged input, then onTick
-  loop.handleServerUpdate(msg.state, msg.tick, msg.lastSeq);
+  // msg.tick on serverState: that tick's unacknowledged input, then onTick
+  loop.handleServerUpdate(serverState, msg.tick, lastProcessed);
 };
 ```
+
+The server runs one action per player per tick, so send one input per tick and put every button of that tick in it. After a stall it drops the oldest waiting inputs and counts them as processed; the correction that follows is expected.
 
 `syncTick` matters: reconciliation replays ticks by number, so the client must count the same ticks as the server. If an update arrives with a tick at or past the client's, or further behind than `inputBufferSize` ticks, the loop takes the server's state and tick instead of replaying.
 
