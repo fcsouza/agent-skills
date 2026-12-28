@@ -17,8 +17,8 @@
 - Simon Clavet, Motion Matching and The Road to Next-Gen Animation (GDC 2016) - https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road - supports: what motion matching is - checked 2026-12-28
 - Unity, Kinematica package registry entry - https://packages.unity.com/com.unity.kinematica - supports: latest version 0.8.0-preview, 2020 - checked 2026-12-28
 - Vicencio-Moreira, Mandryk, Gutwin and Bateman, The effectiveness (or lack thereof) of aim-assist techniques in first-person shooter games (CHI 2014) - https://scottbateman.github.io/publication/2014-01-01-The-effectiveness-or-lack-thereof-of-aim-assist-techniques-in-first-person-shooter-games - supports: magnetism and area cursor held up best - checked 2026-12-28
-- Phaser 4.2.1, Camera.js and Shake.js - https://github.com/phaserjs/phaser/tree/v4.2.1/src/cameras/2d - supports: shake signature and Math.random offsets; follow lerp applied per frame - checked 2026-12-28
-- Phaser, Arcade Physics guide - https://docs.phaser.io/phaser/concepts/physics/arcade - supports: bodies are rectangles or circles - checked 2026-12-28
+- Phaser 4.3.0, Camera.js and Shake.js - https://github.com/phaserjs/phaser/tree/v4.3.0/src/cameras/2d - supports: shake signature and Math.random offsets; follow lerp scaled by the frame delta (per rendered frame in v4.2.1) - checked 2026-12-28
+- Phaser, Arcade Physics guide - https://phaser.io/oss/docs/phaser/concepts/physics/arcade - supports: bodies are rectangles or circles - checked 2026-12-28
 - three.js 0.188.0, animation and MathUtils sources - https://github.com/mrdoob/three.js/tree/r188/src - supports: crossFadeTo, makeClipAdditive, MathUtils.damp - checked 2026-12-28
 - three.js, CCDIKSolver addon - https://github.com/mrdoob/three.js/blob/r188/examples/jsm/animation/CCDIKSolver.js - supports: CCD IK for SkinnedMesh - checked 2026-12-28
 - Rapier, JavaScript character controller - https://rapier.rs/docs/user_guides/javascript/character_controller - supports: autostep, slope angles, snap to ground - checked 2026-12-28

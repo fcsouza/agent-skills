@@ -8,7 +8,7 @@ description: >-
 
 The client draws the world and collects input. In a multiplayer game the server owns the state (`game-backend-architecture`) and `game-state-sync` owns prediction, reconciliation and interpolation. This skill owns everything between those and the screen.
 
-Checked against `phaser` 4.2.1 and `pixi.js` 8.23.0 on 2026-11-14, and `three` 0.188.0 and `@react-three/fiber` 9.8.2 on 2026-12-28 (`bun pm view <pkg> version`). An agent trained on an older major writes code that no longer runs; each stack's reference file lists those traps.
+Checked against `phaser` 4.3.0, `pixi.js` 8.24.0, `three` 0.188.0 and `@react-three/fiber` 9.8.2 on 2026-12-28 (`bun pm view <pkg> version`). An agent trained on an older major writes code that no longer runs; each stack's reference file lists those traps.
 
 ## Choose the stack
 
@@ -17,8 +17,8 @@ The "what it is" column uses each project's own words. The "fits" and "avoid" co
 | Stack | What it is | Fits when | Avoid when |
 |---|---|---|---|
 | Plain web (Canvas 2D, WebGL2, WebGPU) | Browser APIs; you write the loop, input, loader and batcher | Few sprites, a custom renderer, a tool, a tight bundle | You find yourself writing a sprite batcher or scene graph |
-| Phaser 4 | "A fast, free, and fun open source HTML5 game framework" with scenes, a loader, Arcade and Matter physics, input, cameras, tilemaps, tweens | A 2D game where you want the engine to own scenes, input and physics | You need 3D (v4 removed `Mesh` and `Plane`), or only a renderer under your own loop |
-| PixiJS 8 | "Just a rendering engine" for 2D; sound, UI and layout are add-ons | A 2D game where you own the structure and want a fast batched renderer | You want scenes, physics and gamepad input built in |
+| Phaser 4 | "A fast, free, and fun open source HTML5 game framework" with scenes, a loader, Arcade and Matter physics, input, cameras, tilemaps, tweens | A 2D game where you want the engine to own scenes, input and physics | You need 3D beyond a small retro scene (`World3D` has no model loader, skeletal animation or physics), or only a renderer under your own loop |
+| PixiJS 8 | "A 2D and 3D engine"; 3D (`@pixi/3d`), sound, UI and layout are separate packages | A 2D game where you own the structure and want a fast batched renderer | You want scenes, physics and gamepad input built in |
 | Three.js | "An easy-to-use, lightweight, cross-browser, general-purpose 3D library" | 3D with many server entities updated every snapshot | A 2D game |
 | React Three Fiber | "A React renderer for three.js" | 3D inside an existing React app, mostly long-lived objects | Entities that spawn and despawn every snapshot (mounting compiles materials) |
 
@@ -47,7 +47,7 @@ Most browsers stop `requestAnimationFrame` in a background tab, while the server
 1. On `visibilitychange` to hidden: stop the client loop, clear held input, suspend audio.
 2. On visible: do not replay the gap. Drop stale interpolation snapshots, request a full snapshot, then restart the loop. When the snapshot carrying the server tick arrives, align the tick with `syncTick`; `handleServerUpdate` already adopts the server's tick when the client is behind. `ClientGameLoop.start()` resets the frame clock and the accumulator, so the first frame back runs no burst of ticks.
 
-`boilerplate/visibility-resync.ts` does this for any loop with `start()` and `stop()`. In engine-driven mode, pass it `gate = engineDrivenLoop(loop)` from the same file and write the engine callback as `if (!gate.paused) loop.step(now)`. The gate pauses stepping while the tab is hidden and during the resync, and resets the clock both ways, so the first `step()` back runs no catch-up ticks. The pause matters because Phaser resumes its loop, and the PixiJS ticker never stops, before the full snapshot arrives. Engine loops handle their own clocks: Phaser pauses its loop and emits `RESUME`, PixiJS does not pause its ticker itself (the browser throttles its frames), three.js `Timer.connect(document)` avoids the big delta. They do not resync with your server.
+`boilerplate/visibility-resync.ts` does this for any loop with `start()` and `stop()`. In engine-driven mode, pass it `gate = engineDrivenLoop(loop)` from the same file and write the engine callback as `if (!gate.paused) loop.step(now)`. The gate pauses stepping while the tab is hidden and during the resync, and resets the clock both ways, so the first `step()` back runs no catch-up ticks. The pause matters because Phaser and PixiJS run frames again as soon as the tab shows, before the full snapshot arrives. Engine loops handle their own clocks: Phaser resets its delta on return and emits `RESUME`, PixiJS caps the first delta (neither stops its loop; the browser stops `requestAnimationFrame`), three.js `Timer.connect(document)` avoids the big delta. They do not resync with your server.
 
 ## Input
 
@@ -102,7 +102,7 @@ You own the loop, scenes and batching. Read `references/web.md` for Bun's HTML s
 
 ## Phaser
 
-Use the matching skill in `node_modules/phaser/skills/<topic>/SKILL.md` if it is installed, otherwise https://docs.phaser.io. What differs: `delta` is smoothed and clamped, scene operations are queued, caches are global, and listeners survive scene restarts. The official Bun template phones home through `log.js`. Read `references/phaser.md` for timing, cleanup, the interpolation hook and Phaser 3 traps.
+Start with `node_modules/phaser/skills/phaser4-core/SKILL.md` if it is installed, otherwise https://phaser.io/oss/docs. What differs: `delta` is smoothed and clamped, scene operations are queued, caches are global, listeners survive scene restarts, and `Phaser.AUTO` can end up on Canvas. The official Bun template phones home through `log.js`. Read `references/phaser.md` for timing, cleanup, the interpolation hook and Phaser 3 traps.
 
 ## PixiJS
 

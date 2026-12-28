@@ -51,7 +51,7 @@ Check: run, turn repeatedly: the view must not swing each time.
 
 ### Camera damping / smoothing
 What: the camera closes on its target over time instead of being glued to it.
-Apply: `lerp(a, b, 0.1)` per frame runs faster at higher frame rates. Use `b + (a - b) * exp(-lambda * dt)`, or with a half-life `h`, `2^(-dt/h)` (`damp`). three.js: `MathUtils.damp(x, y, lambda, dt)`. Godot: `position_smoothing_enabled`, `position_smoothing_speed`. Unity: Cinemachine damping or `Mathf.SmoothDamp`. Phaser `setLerp` moves a fixed fraction per rendered frame: set it from delta yourself or follow with `damp`. Damp after interpolation, never on top of raw server snapshots.
+Apply: `lerp(a, b, 0.1)` per frame runs faster at higher frame rates. Use `b + (a - b) * exp(-lambda * dt)`, or with a half-life `h`, `2^(-dt/h)` (`damp`). three.js: `MathUtils.damp(x, y, lambda, dt)`. Godot: `position_smoothing_enabled`, `position_smoothing_speed`. Unity: Cinemachine damping or `Mathf.SmoothDamp`. Phaser 4.3 and later scale the follow `lerp` by the frame delta (the value is the share moved per frame at 60 fps), so pass it as is; up to 4.2.1 it was a fixed fraction per rendered frame, so set it from delta yourself or follow with `damp`. Damp after interpolation, never on top of raw server snapshots.
 Best on: third-person and side-scroll follow. Skip on first-person aim: any lag on look input feels broken.
 Check: same path at 30 and 144 fps lands on the same frames.
 

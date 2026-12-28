@@ -52,7 +52,7 @@
 - MDN, "Debounce" - https://developer.mozilla.org/en-US/docs/Glossary/Debounce - supports: one call after input stops; leading or trailing edge - checked 2026-12-28
 - MDN, "Throttle" - https://developer.mozilla.org/en-US/docs/Glossary/Throttle - supports: at most one call per interval - checked 2026-12-28
 - MDN, "rel=prefetch" - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/prefetch - supports: fetch for a likely next step; cache partitioning across sites - checked 2026-12-28
-- Phaser docs, "Loader" - https://docs.phaser.io/phaser/concepts/loader - supports: progress events; progress decreases when files are added - checked 2026-12-28
+- Phaser docs, "Loader" - https://phaser.io/oss/docs/phaser/concepts/loader - supports: progress events; progress decreases when files are added - checked 2026-12-28
 - PixiJS guides, "Assets" - https://pixijs.com/8.x/guides/components/assets - supports: Assets.backgroundLoad and onProgress - checked 2026-12-28
 - three.js docs, "LoadingManager" - https://threejs.org/docs/pages/LoadingManager.html - supports: onProgress and onLoad across loaders - checked 2026-12-28
 - Godot, "Background loading" - https://docs.godotengine.org/en/stable/tutorials/io/background_loading.html - supports: load_threaded_request and load_threaded_get - checked 2026-12-28
