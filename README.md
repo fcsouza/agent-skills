@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://claude.ai/artifact/Pm5kBghHe6gFsXWC3j3Y1V"><img src="examples/media/banner.gif" width="920" alt="Agent Skills. Below the title, a pixel-art hero fights a giant straw man at dusk"></a>
+  <a href="https://claude.ai/artifact/Pm5kBghHe6gFsXWC3j3Y1V"><img src="examples/media/banner.gif" width="920" alt="Agent Skills. Below the title, a pixel-art hero fights a giant straw man at dusk. Opens the game in your browser"></a>
 </h1>
 
 <p align="center">
