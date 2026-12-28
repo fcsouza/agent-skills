@@ -1,7 +1,9 @@
-/** The rules, played headless with the harness of game-testing. */
+/** The example game: its rules, played headless with the harness of game-testing, and its hero file. */
 
 import { describe, expect, test } from 'bun:test';
+import { type AnimFile, validateAnim } from '../../skills/game-sprites/boilerplate/anim-types';
 import { createRng, runSim } from '../../skills/game-testing/boilerplate/sim-harness';
+import anim from '../../examples/hero/lia.anim.json';
 import { createRobot, type Skill, SKILLS } from '../../examples/play/robot';
 import { create, type Input, NOTHING, POWERS, type State, step, TUNING } from '../../examples/play/rules';
 
@@ -54,6 +56,48 @@ describe('rules', () => {
 		expect(state.hero.t).toBeLessThan(first);
 	});
 
+	/** A game with one straw man in front of her, ready to be hit. */
+	const duel = () => {
+		let state = create(1);
+		while (!state.foes.length) state = step(state, NOTHING);
+		const [foe] = state.foes;
+		Object.assign(foe!, { mode: 'stun', t: -200, x: state.hero.x + 40, hp: 9, max: 9 });
+		state.foes = [foe!];
+		state.hero.face = 1;
+		return state;
+	};
+
+	test.each(['strike', 'parry'] as const)('a %s pressed as the blow lands still comes', (what) => {
+		let state = step(duel(), { ...NOTHING, strike: true });
+		while (!state.freeze) state = step(state, NOTHING);
+		state = step(state, { ...NOTHING, [what]: true });
+		const seen = new Set<string>();
+		for (let i = 0; i < 20; i++) {
+			state = step(state, NOTHING);
+			if (state.hero.t === 0) seen.add(state.hero.mode);
+		}
+		expect([...seen]).toContain(what === 'strike' ? 'attack' : 'parry');
+	});
+
+	test('a power pressed during a swing still comes', () => {
+		let state = step(duel(), { ...NOTHING, strike: true });
+		for (let i = 0; i < 14; i++) state = step(state, NOTHING);
+		state = step(state, { ...NOTHING, power: 1 });
+		expect(state.hero.embers).toBe(1);
+		for (let i = 0; i < 20; i++) state = step(state, NOTHING);
+		expect(state.hero.embers).toBe(0);
+	});
+
+	test('nothing touches a straw man that is still coming out of the ground', () => {
+		let state = create(1);
+		while (!state.foes.length) state = step(state, NOTHING);
+		state.hero.embers = TUNING.embers;
+		for (const foe of state.foes) foe.x = state.hero.x + 30;
+		state = step(state, { ...NOTHING, power: 2 });
+		for (let i = 0; i < 12; i++) state = step(state, NOTHING);
+		expect(state.foes.map((foe) => [foe.mode, foe.hp])).toEqual([['rise', TUNING.straw.hp], ['rise', TUNING.straw.hp]]);
+	});
+
 	test('the first night takes no heart', () => {
 		let state = create(4);
 		while (state.night < 2 && state.tick < 2400) state = step(state, NOTHING);
@@ -69,4 +113,8 @@ describe('rules', () => {
 		expect(expert).toBeGreaterThan(average);
 		expect(POWERS.every((power) => power.cost <= TUNING.embers)).toBe(true);
 	}, 30_000);
+});
+
+test('the hero file is valid', () => {
+	expect(validateAnim(anim as unknown as AnimFile)).toEqual([]);
 });

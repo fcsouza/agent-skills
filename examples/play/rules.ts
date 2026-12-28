@@ -1,7 +1,7 @@
 /**
  * The rules, with no screen, no clock and no Math.random: the same seed and the
  * same presses always give the same game. That is what lets a robot play it
- * hundreds of times (robot.ts) and a second screen follow it (online.ts).
+ * hundreds of times (robot.ts).
  *
  * Units: pixels, ticks of 1/60 s. y is height above the path.
  */
@@ -12,13 +12,13 @@ import combat from '../hero/lia.combat.json';
 const SWING = combat.clips.attack;
 const HIT = SWING.boxes.find((box) => box.kind === 'hit')!;
 
-/** Everything that was tuned, in one place. */
+/** The numbers that were tuned, and those the screen needs too. */
 export const TUNING = {
 	/** The speed motion.ts measured in the drawn run, so the feet do not slide. */
 	run: 3.5,
 	hearts: 5,
 	embers: 6,
-	/** A press this early still counts (game-feel, input buffering). */
+	/** A press this many ticks early still counts (game-feel, input buffering). */
 	buffer: 12,
 	/** From this tick of the swing a new strike or a parry may cut it short. */
 	cancel: 21,
@@ -27,9 +27,17 @@ export const TUNING = {
 	/** Safe time after a blow. */
 	safe: 70,
 	comboTime: 170,
-	straw: { hp: 3, speed: 1.05, wind: 40, reach: 46, rest: 58 },
-	thrower: { hp: 2, speed: 0.8, wind: 46, reach: 150, rest: 96 },
-	boss: { hp: 20, speed: 0.75, wind: 58, reach: 84, rest: 74 },
+	/** The strike also reaches a straw man that stands against her, this much short of the box in the file. */
+	close: 14,
+	/** `half`: half its width. `stand`: how near it comes. `shove`: how far a blow moves it. */
+	straw: { hp: 3, speed: 1.05, wind: 40, reach: 46, rest: 58, half: 13, stand: 34, shove: 1, score: 50, stars: 1 },
+	thrower: { hp: 2, speed: 0.8, wind: 46, reach: 150, rest: 96, half: 13, stand: 112, shove: 1, score: 80, stars: 1 },
+	boss: { hp: 20, speed: 0.75, wind: 58, reach: 84, rest: 74, half: 26, stand: 58, shove: 0.3, score: 500, stars: 6 },
+	/** Ticks: a hop, the part of it in the air, the way out of the ground, a daze. */
+	hop: 34,
+	air: 22,
+	rise: 44,
+	stun: 46,
 	/** A little quicker each night, up to a cap. */
 	pace: 0.035,
 	paceCap: 1.5,
@@ -79,7 +87,7 @@ export interface Shot { id: number; x: number; dir: number; mine: boolean; fire:
 interface Pending { at: number; what: 'quake' | 'bolt' | 'ice' | 'heal' | 'slam'; x: number; foe?: number }
 
 /** What the screen and the speaker react to. The shape is the one a server sends. */
-export interface GameEvent extends EffectEvent { power?: number }
+export type GameEvent = EffectEvent;
 
 export interface State {
 	seed: number;
@@ -90,10 +98,10 @@ export interface State {
 	calm: number;
 	/** Ticks the bodies stand still after a blow. */
 	freeze: number;
-	hero: { x: number; face: number; mode: HeroMode; t: number; hp: number; embers: number; safe: number; push: number; struck: boolean; chain: number; want: 'strike' | 'parry' | ''; wantFor: number };
+	hero: { x: number; face: number; mode: HeroMode; t: number; hp: number; embers: number; safe: number; push: number; struck: boolean; chain: number; /** The last press, until it can be done: a power by its number. */ want: 'strike' | 'parry' | number | ''; wantFor: number };
 	foes: Foe[];
 	shots: Shot[];
-	drops: Array<{ id: number; x: number; up: number; t: number }>;
+	drops: Array<{ x: number; up: number; t: number }>;
 	pending: Pending[];
 	score: number;
 	combo: number;
@@ -128,7 +136,7 @@ function random(s: State): number {
  * then two at once, then one that throws, a breather, a boss. After that a
  * budget grows and every third night is a rest (level-design, sawtooth).
  */
-export function nightOf(s: State, night: number): FoeKind[] {
+function nightOf(s: State, night: number): FoeKind[] {
 	const written: FoeKind[][] = [['straw', 'straw'], ['straw', 'straw', 'straw'], ['straw', 'thrower', 'straw', 'straw'], ['straw', 'straw', 'straw'], ['boss']];
 	const first = written[night - 1];
 	if (first) return first;
@@ -148,102 +156,90 @@ const STAGGER = 26;
 
 const paceOf = (s: State) => Math.min(TUNING.paceCap, 1 + TUNING.pace * Math.max(0, s.night - 1));
 
-export function step(s: State, input: Input): State {
-	s.tick += 1;
-	s.events = [];
+const say = (s: State, kind: string, x: number, y = 0, dir = 1, more: Partial<GameEvent> = {}) =>
+	s.events.push({ id: `${s.tick}:${s.nextId++}`, kind, tick: s.tick, seed: (Math.imul(s.seed, 31) + s.nextId * 7919) >>> 0, pos: { x, y }, dir: { x: dir, y: 0 }, sourceId: 'game', ...more });
+
+const stop = (s: State, ticks: number) => {
+	s.freeze = Math.max(s.freeze, ticks);
+};
+
+// ---- blows on the straw men
+
+const hurt = (s: State, foe: Foe, amount: number, from: number, shove: number) => {
+	if (foe.hp <= 0) return;
+	foe.hp -= amount;
+	foe.flash = 5;
+	foe.push = shove * from * TUNING[foe.kind].shove;
+	s.combo += 1;
+	s.comboFor = TUNING.comboTime;
+	s.score += 10 * amount;
+	if (foe.hp > 0) return;
+	s.kills += 1;
+	s.score += TUNING[foe.kind].score * Math.max(1, Math.min(9, Math.floor(s.combo / 4) + 1));
+	say(s, 'poof', foe.x, 0, 1, { scale: foe.kind === 'boss' ? 2 : 1 });
+	for (let i = 0; i < TUNING[foe.kind].stars; i++) s.drops.push({ x: foe.x + (i - 2) * (i ? 9 : 0), up: 30, t: -i * 4 });
+};
+/** Who can be hit: not while it comes out of the ground. */
+const standing = (s: State) => s.foes.filter((foe) => foe.hp > 0 && foe.mode !== 'rise');
+const near = (s: State, x: number, reach: number) => standing(s).filter((foe) => Math.abs(foe.x - x) <= reach + TUNING[foe.kind].half);
+
+// ---- blows on the hero
+
+const wound = (s: State, x: number): 'parried' | 'missed' | 'hit' => {
 	const { hero } = s;
-	const say = (kind: string, x: number, y = 0, dir = 1, more: Partial<GameEvent> = {}) =>
-		s.events.push({ id: `${s.tick}:${s.nextId++}`, kind, tick: s.tick, seed: (Math.imul(s.seed, 31) + s.nextId * 7919) >>> 0, pos: { x, y }, dir: { x: dir, y: 0 }, sourceId: 'game', ...more });
+	if (hero.mode === 'parry' && hero.t <= TUNING.parry && (x - hero.x) * hero.face >= -10) return 'parried';
+	if (hero.safe > 0 || hero.mode === 'down') return 'missed';
+	const from = Math.sign(hero.x - x) || 1;
+	// The first night teaches: its blows push, and cost nothing.
+	if (s.night > 1) hero.hp -= 1;
+	hero.safe = TUNING.safe;
+	hero.push = 4 * from;
+	s.combo = 0;
+	say(s, 'hurt', hero.x, 56, from);
+	stop(s, 6);
+	if (hero.hp <= 0) {
+		hero.mode = 'down';
+		hero.t = 0;
+		s.over = 1;
+		say(s, 'poof', hero.x);
+	} else Object.assign(hero, { mode: 'idle', t: 0, want: '' });
+	return 'hit';
+};
+const deflect = (s: State, x: number) => {
+	const { hero } = s;
+	s.parries += 1;
+	s.score += 25;
+	hero.embers = Math.min(TUNING.embers, hero.embers + 1);
+	hero.t = Math.max(0, hero.t - 6);
+	say(s, 'parry', hero.x + 20 * hero.face, 58, Math.sign(x - hero.x) || hero.face);
+	stop(s, 8);
+};
 
-	if (s.over) {
-		s.over += 1;
-		hero.t += 1;
-		return s;
-	}
-	// A press during a freeze or a swing is kept for a moment, not lost.
-	if (input.strike || input.parry) {
-		hero.want = input.parry ? 'parry' : 'strike';
-		hero.wantFor = TUNING.buffer;
-	} else if (hero.wantFor > 0 && --hero.wantFor === 0) hero.want = '';
+// ---- the hero
 
-	if (s.freeze > 0) {
-		s.freeze -= 1;
-		for (const item of s.pending) item.at += 1;
-		return s;
-	}
-	const stop = (ticks: number) => {
-		s.freeze = Math.max(s.freeze, ticks);
-	};
-
-	// ---- blows on the straw men
-
-	const hurt = (foe: Foe, amount: number, from: number, shove: number) => {
-		if (foe.hp <= 0 || foe.mode === 'rise') return;
-		foe.hp -= amount;
-		foe.flash = 5;
-		foe.push = shove * from * (foe.kind === 'boss' ? 0.3 : 1);
-		s.combo += 1;
-		s.comboFor = TUNING.comboTime;
-		s.score += 10 * amount;
-		if (foe.hp > 0) return;
-		s.kills += 1;
-		s.score += (foe.kind === 'boss' ? 500 : foe.kind === 'thrower' ? 80 : 50) * Math.max(1, Math.min(9, Math.floor(s.combo / 4) + 1));
-		say('poof', foe.x, 0, 1, { scale: foe.kind === 'boss' ? 2 : 1 });
-		for (let i = 0; i < (foe.kind === 'boss' ? 6 : 1); i++) s.drops.push({ id: s.nextId++, x: foe.x + (i - 2) * (i ? 9 : 0), up: 30, t: -i * 4 });
-	};
-	const near = (x: number, reach: number) => s.foes.filter((foe) => foe.hp > 0 && Math.abs(foe.x - x) <= reach + (foe.kind === 'boss' ? 26 : 12));
-
-	// ---- blows on the hero
-
-	const wound = (x: number, amount: number): 'parried' | 'missed' | 'hit' => {
-		if (hero.mode === 'parry' && hero.t <= TUNING.parry && (x - hero.x) * hero.face >= -10) return 'parried';
-		if (hero.safe > 0 || hero.mode === 'down') return 'missed';
-		const from = Math.sign(hero.x - x) || 1;
-		// The first night teaches: its blows push, and cost nothing.
-		if (s.night > 1) hero.hp -= amount;
-		hero.safe = TUNING.safe;
-		hero.push = 4 * from;
-		s.combo = 0;
-		say('hurt', hero.x, 56, from);
-		stop(6);
-		if (hero.hp <= 0) {
-			hero.mode = 'down';
-			hero.t = 0;
-			s.over = 1;
-			say('poof', hero.x);
-		} else Object.assign(hero, { mode: 'idle', t: 0, want: '' });
-		return 'hit';
-	};
-	const deflect = (x: number) => {
-		s.parries += 1;
-		s.score += 25;
-		hero.embers = Math.min(TUNING.embers, hero.embers + 1);
-		hero.t = Math.max(0, hero.t - 6);
-		say('parry', hero.x + 20 * hero.face, 58, Math.sign(x - hero.x) || hero.face);
-		stop(8);
-	};
-
-	// ---- the hero
-
+function stepHero(s: State, input: Input) {
+	const { hero } = s;
 	hero.t += 1;
 	if (hero.safe > 0) hero.safe -= 1;
 	const busy = hero.mode === 'attack' ? hero.t < TUNING.cancel : hero.mode === 'parry' ? hero.t < TUNING.parry + TUNING.parryRest : hero.mode === 'cast' ? hero.t < 16 : false;
 	const way = Number(input.right) - Number(input.left);
-	const power = POWERS[input.power - 1];
+	const power = typeof hero.want === 'number' ? POWERS[hero.want - 1] : undefined;
+	if (power && hero.embers < power.cost) hero.want = '';
 	if (!busy && hero.want) {
 		if (way) hero.face = way;
-		if (hero.want === 'strike') {
-			Object.assign(hero, { mode: 'attack', t: 0, struck: false });
-			// Sent ahead: the slash lands at its tick 4, the blow at tick 12.
-			say('slash', hero.x + 18 * hero.face, 60, hero.face, { tick: s.tick + HIT.from - 4 });
-		} else Object.assign(hero, { mode: 'parry', t: 0 });
+		const { want } = hero;
 		hero.want = '';
 		hero.wantFor = 0;
-	} else if (!busy && power && hero.embers >= power.cost) {
-		hero.embers -= power.cost;
-		if (way) hero.face = way;
-		Object.assign(hero, { mode: 'cast', t: 0 });
-		cast(input.power);
+		if (want === 'strike') {
+			Object.assign(hero, { mode: 'attack', t: 0, struck: false });
+			// Sent ahead: the slash lands at its tick 4, the blow at tick 12.
+			say(s, 'slash', hero.x + 18 * hero.face, 60, hero.face, { tick: s.tick + HIT.from - 4 });
+		} else if (want === 'parry') Object.assign(hero, { mode: 'parry', t: 0 });
+		else {
+			hero.embers -= POWERS[want - 1]!.cost;
+			Object.assign(hero, { mode: 'cast', t: 0 });
+			cast(s, want);
+		}
 	} else if (!busy || (hero.mode === 'attack' && hero.t >= SWING.length)) {
 		if (hero.mode !== 'attack' || way || hero.t >= SWING.length) {
 			if (way) hero.face = way;
@@ -257,77 +253,85 @@ export function step(s: State, input: Input): State {
 
 	if (hero.mode === 'attack' && !hero.struck && hero.t >= HIT.from) {
 		hero.struck = true;
-		const left = hero.x + (hero.face > 0 ? HIT.x - 14 : -(HIT.x + HIT.w));
-		const struck = s.foes.filter((foe) => foe.hp > 0 && foe.mode !== 'rise' && foe.x + (foe.kind === 'boss' ? 26 : 13) >= left && foe.x - (foe.kind === 'boss' ? 26 : 13) <= left + HIT.w + 14);
+		const [from, to] = [HIT.x - TUNING.close, HIT.x + HIT.w].map((x) => x * hero.face).sort((a, b) => a - b) as [number, number];
+		const struck = near(s, hero.x + (from + to) / 2, (to - from) / 2);
 		if (struck.length) {
 			hero.chain = (hero.chain + 1) % 3;
 			const strong = hero.chain === 0;
 			for (const foe of struck) {
-				say(strong ? 'crit' : 'hit', foe.x - 8 * hero.face, 58, hero.face);
-				hurt(foe, strong ? 2 : 1, hero.face, strong ? 6 : 3);
+				say(s, strong ? 'crit' : 'hit', foe.x - 8 * hero.face, 58, hero.face);
+				hurt(s, foe, strong ? 2 : 1, hero.face, strong ? 6 : 3);
 				// A blow breaks a wind-up, but not a boss's.
 				if (foe.kind !== 'boss' && foe.mode === 'wind') Object.assign(foe, { mode: 'stun', t: 0 });
 			}
-			stop(strong ? 9 : 4);
+			stop(s, strong ? 9 : 4);
 		}
 		const shot = s.shots.find((item) => !item.mine && Math.abs(item.x - (hero.x + 34 * hero.face)) < 30);
 		if (shot) Object.assign(shot, { mine: true, dir: hero.face });
 	}
+}
 
-	function cast(which: number) {
-		if (which === 1) {
-			s.shots.push({ id: s.nextId++, x: hero.x + 34 * hero.face, dir: hero.face, mine: true, fire: true, since: s.tick });
-			say('fire', hero.x + 30 * hero.face, 56, hero.face);
-		} else if (which === 2) {
-			s.pending.push({ at: s.tick + 4, what: 'quake', x: hero.x });
-			say('quake', hero.x);
-		} else if (which === 3) {
-			const target = s.foes.filter((foe) => foe.hp > 0 && Math.abs(foe.x - hero.x) < 260).sort((a, b) => b.hp - a.hp || Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x))[0];
-			const x = target?.x ?? hero.x + 80 * hero.face;
-			s.pending.push({ at: s.tick + 5, what: 'bolt', x, foe: target?.id });
-			say('bolt', x);
-		} else if (which === 4) {
-			s.pending.push({ at: s.tick + 20, what: 'ice', x: hero.x });
-			say('ice', hero.x);
-		} else {
-			s.pending.push({ at: s.tick + 8, what: 'heal', x: hero.x });
-			say('heal', hero.x);
-		}
+function cast(s: State, which: number) {
+	const { hero } = s;
+	if (which === 1) {
+		s.shots.push({ id: s.nextId++, x: hero.x + 34 * hero.face, dir: hero.face, mine: true, fire: true, since: s.tick });
+		say(s, 'fire', hero.x + 30 * hero.face, 56, hero.face);
+	} else if (which === 2) {
+		s.pending.push({ at: s.tick + 4, what: 'quake', x: hero.x });
+		say(s, 'quake', hero.x);
+	} else if (which === 3) {
+		const target = standing(s).filter((foe) => Math.abs(foe.x - hero.x) < 260).sort((a, b) => b.hp - a.hp || Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x))[0];
+		const x = target?.x ?? hero.x + 80 * hero.face;
+		s.pending.push({ at: s.tick + 5, what: 'bolt', x, foe: target?.id });
+		say(s, 'bolt', x);
+	} else if (which === 4) {
+		s.pending.push({ at: s.tick + 20, what: 'ice', x: hero.x });
+		say(s, 'ice', hero.x);
+	} else {
+		s.pending.push({ at: s.tick + 8, what: 'heal', x: hero.x });
+		say(s, 'heal', hero.x);
 	}
+}
 
+/** Powers and slams land a few ticks after they begin. */
+function stepPending(s: State) {
+	const { hero } = s;
 	const due = s.pending.filter((item) => item.at <= s.tick);
 	s.pending = s.pending.filter((item) => item.at > s.tick);
 	for (const { what, x, foe: id } of due) {
 		if (what === 'quake') {
-			for (const foe of near(x, 78)) {
-				hurt(foe, 3, Math.sign(foe.x - x) || 1, 7);
+			for (const foe of near(s, x, 78)) {
+				hurt(s, foe, 3, Math.sign(foe.x - x) || 1, 7);
 				if (foe.kind !== 'boss') Object.assign(foe, { mode: 'stun', t: 0 });
 			}
-			stop(6);
+			stop(s, 6);
 		} else if (what === 'bolt') {
-			for (const foe of near(x, 16)) hurt(foe, foe.id === id ? 5 : 2, 0, 0);
-			stop(6);
+			for (const foe of near(s, x, 16)) hurt(s, foe, foe.id === id ? 5 : 2, 0, 0);
+			stop(s, 6);
 		} else if (what === 'ice') {
-			for (const foe of near(x, 104)) {
-				hurt(foe, 1, 0, 0);
+			for (const foe of near(s, x, 104)) {
+				hurt(s, foe, 1, 0, 0);
 				foe.frozen = foe.kind === 'boss' ? 90 : 190;
 			}
-			stop(3);
+			stop(s, 3);
 		} else if (what === 'heal') hero.hp = Math.min(TUNING.hearts, hero.hp + 2);
 		else {
 			const boss = s.foes.find((foe) => foe.id === id);
 			if (!boss || boss.hp <= 0) continue;
-			say('slam', x);
-			stop(4);
-			if (Math.abs(hero.x - x) < TUNING.boss.reach && wound(x, 1) === 'parried') {
-				deflect(x);
+			say(s, 'slam', x);
+			stop(s, 4);
+			if (Math.abs(hero.x - x) < TUNING.boss.reach && wound(s, x) === 'parried') {
+				deflect(s, x);
 				Object.assign(boss, { mode: 'stun', t: -50 });
 			}
 		}
 	}
+}
 
-	// ---- the straw men
+// ---- the straw men
 
+function stepFoes(s: State) {
+	const { hero } = s;
 	const pace = paceOf(s);
 	for (const foe of s.foes) {
 		if (foe.hp <= 0) continue;
@@ -335,7 +339,7 @@ export function step(s: State, input: Input): State {
 		if (foe.flash > 0) foe.flash -= 1;
 		foe.x += foe.push;
 		foe.push = Math.abs(foe.push) < 0.2 ? 0 : foe.push * 0.84;
-		if (foe.burn > 0 && --foe.burn % 45 === 0) hurt(foe, 1, 0, 0);
+		if (foe.burn > 0 && --foe.burn % 45 === 0) hurt(s, foe, 1, 0, 0);
 		if (foe.hp <= 0) continue;
 		if (foe.frozen > 0) {
 			foe.frozen -= 1;
@@ -344,44 +348,46 @@ export function step(s: State, input: Input): State {
 		foe.t += foe.mode === 'wind' || foe.mode === 'rest' ? pace : 1;
 		const gap = hero.x - foe.x;
 		if (foe.mode === 'rise') {
-			if (foe.t >= 44) Object.assign(foe, { mode: 'walk', t: 0 });
+			if (foe.t >= TUNING.rise) Object.assign(foe, { mode: 'walk', t: 0 });
 		} else if (foe.mode === 'stun') {
-			if (foe.t >= 46) Object.assign(foe, { mode: 'walk', t: 0 });
+			if (foe.t >= TUNING.stun) Object.assign(foe, { mode: 'walk', t: 0 });
 		} else if (foe.mode === 'walk') {
 			foe.face = Math.sign(gap) || 1;
-			const want = foe.kind === 'thrower' ? 112 : foe.kind === 'boss' ? 58 : 34;
-			const reach = foe.kind === 'thrower' ? rules.reach : want + 8;
+			const reach = foe.kind === 'thrower' ? rules.reach : rules.stand + 8;
 			// It moves in hops, and only while it is in the air.
-			foe.hop = (foe.hop + pace) % 34;
-			const go = Math.abs(gap) > want ? 1 : foe.kind === 'thrower' && Math.abs(gap) < 74 ? -0.8 : 0;
-			if (foe.hop < 22) foe.x += foe.face * go * rules.speed * pace * 1.55;
+			foe.hop = (foe.hop + pace) % TUNING.hop;
+			const go = Math.abs(gap) > rules.stand ? 1 : foe.kind === 'thrower' && Math.abs(gap) < 74 ? -0.8 : 0;
+			if (foe.hop < TUNING.air) foe.x += foe.face * go * rules.speed * pace * 1.55;
 			// Never more than two at once: the others wait their turn.
 			const winding = s.foes.filter((other) => other.mode === 'wind').length;
-			if (Math.abs(gap) <= reach && foe.t > 24 && foe.hop >= 22 && winding < 2) {
+			if (Math.abs(gap) <= reach && foe.t > 24 && foe.hop >= TUNING.air && winding < 2) {
 				Object.assign(foe, { mode: 'wind', t: 0 });
-				say('warn', foe.x, foe.kind === 'boss' ? 150 : 100, foe.face);
+				say(s, 'warn', foe.x, foe.kind === 'boss' ? 150 : 100, foe.face);
 			}
 		} else if (foe.mode === 'wind') {
 			if (foe.t < rules.wind) continue;
 			Object.assign(foe, { mode: 'rest', t: 0 });
 			if (foe.kind === 'thrower') {
 				s.shots.push({ id: s.nextId++, x: foe.x + 22 * foe.face, dir: foe.face, mine: false, fire: false, since: s.tick });
-				say('throw', foe.x, 56, foe.face);
+				say(s, 'throw', foe.x, 56, foe.face);
 			} else if (foe.kind === 'boss') s.pending.push({ at: s.tick + 1, what: 'slam', x: foe.x, foe: foe.id });
 			else {
-				say('swipe', foe.x, 56, foe.face);
-				if (gap * foe.face > -14 && Math.abs(gap) <= rules.reach && wound(foe.x, 1) === 'parried') {
-					deflect(foe.x);
+				say(s, 'swipe', foe.x, 56, foe.face);
+				if (gap * foe.face > -14 && Math.abs(gap) <= rules.reach && wound(s, foe.x) === 'parried') {
+					deflect(s, foe.x);
 					foe.push = -5 * foe.face;
 					Object.assign(foe, { mode: 'stun', t: -30 });
 				}
 			}
 		} else if (foe.t >= rules.rest) Object.assign(foe, { mode: 'walk', t: 0 });
 	}
-	// They do not stand in one another.
-	const standing = s.foes.filter((foe) => foe.hp > 0 && foe.mode !== 'rise');
-	for (const [i, a] of standing.entries()) {
-		for (const b of standing.slice(i + 1)) {
+}
+
+/** They do not stand in one another. */
+function stepApart(s: State) {
+	const all = standing(s);
+	for (const [i, a] of all.entries()) {
+		for (const b of all.slice(i + 1)) {
 			const room = a.kind === 'boss' || b.kind === 'boss' ? 44 : 26;
 			const gap = b.x - a.x;
 			if (Math.abs(gap) >= room) continue;
@@ -390,37 +396,45 @@ export function step(s: State, input: Input): State {
 			b.x += move;
 		}
 	}
+}
 
-	// ---- shots and stars
+// ---- shots, stars and nights
 
+function stepShots(s: State) {
+	const { hero } = s;
+	const pace = paceOf(s);
 	for (const shot of [...s.shots]) {
 		shot.x += shot.dir * (shot.fire ? 5.5 : shot.mine ? 5 : 2.5 * Math.min(1.3, pace));
 		const drop = () => (s.shots = s.shots.filter((other) => other !== shot));
 		if (Math.abs(shot.x - hero.x) > 420) drop();
 		else if (shot.mine) {
-			const foe = near(shot.x, 6)[0];
-			if (!foe || foe.mode === 'rise') continue;
+			const foe = near(s, shot.x, 6)[0];
+			if (!foe) continue;
 			drop();
 			if (shot.fire) {
-				say('boom', foe.x, 0, shot.dir);
-				for (const other of near(foe.x, 34)) {
-					hurt(other, 2, shot.dir, 4);
+				say(s, 'boom', foe.x, 0, shot.dir);
+				for (const other of near(s, foe.x, 34)) {
+					hurt(s, other, 2, shot.dir, 4);
 					Object.assign(other, { burn: 136, burnSince: s.tick });
 				}
-				stop(4);
+				stop(s, 4);
 			} else {
-				say('hit', foe.x, 56, shot.dir);
-				hurt(foe, 3, shot.dir, 5);
-				stop(4);
+				say(s, 'hit', foe.x, 56, shot.dir);
+				hurt(s, foe, 3, shot.dir, 5);
+				stop(s, 4);
 			}
 		} else if (Math.abs(shot.x - hero.x) < 15) {
-			const end = wound(shot.x - shot.dir * 20, 1);
+			const end = wound(s, shot.x - shot.dir * 20);
 			if (end === 'parried') {
-				deflect(shot.x);
+				deflect(s, shot.x);
 				Object.assign(shot, { mine: true, dir: -shot.dir });
 			} else if (end === 'hit') drop();
 		}
 	}
+}
+
+function stepDrops(s: State) {
+	const { hero } = s;
 	for (const item of [...s.drops]) {
 		item.t += 1;
 		if (item.t < 0) continue;
@@ -433,13 +447,12 @@ export function step(s: State, input: Input): State {
 		if (item.t < 26 || Math.abs(item.x - hero.x) > 9) continue;
 		s.drops = s.drops.filter((other) => other !== item);
 		hero.embers = Math.min(TUNING.embers, hero.embers + 1);
-		say('ember', hero.x, 54);
+		say(s, 'ember', hero.x, 54);
 	}
+}
 
-	if (s.comboFor > 0 && --s.comboFor === 0) s.combo = 0;
-
-	// ---- the nights
-
+function stepNight(s: State) {
+	const { hero } = s;
 	s.foes = s.foes.filter((foe) => foe.hp > 0);
 	if (s.foes.length === 0 && s.calm === 0) {
 		s.calm = s.night % 5 === 0 ? 150 : 84;
@@ -447,19 +460,51 @@ export function step(s: State, input: Input): State {
 			s.score += 100 * s.night;
 			// A little back each morning, so one bad night does not end the run.
 			hero.hp = Math.min(TUNING.hearts, hero.hp + 1);
-			say('dawn', hero.x);
+			say(s, 'dawn', hero.x);
 		}
 	}
 	if (s.calm > 0 && --s.calm === 0) {
 		s.night += 1;
-		say('night', hero.x, 0, 1, { power: s.night });
+		say(s, 'night', hero.x);
 		for (const [i, kind] of nightOf(s, s.night).entries()) {
 			const side = i % 2 ? -hero.face : hero.face;
 			const x = hero.x + side * (118 + Math.floor(i / 2) * 40 + random(s) * 16);
 			const hp = kind === 'boss' ? TUNING.boss.hp + (s.night / 5 - 1) * 8 : TUNING[kind].hp + Math.floor(s.night / 7);
-			s.foes.push({ id: s.nextId++, kind, x, face: -side, hp, max: hp, mode: 'rise', t: -i * STAGGER, push: 0, frozen: 0, burn: 0, burnSince: 0, flash: 0, hop: Math.floor(random(s) * 34) });
-			say('rise', x, 0, 1, { tick: s.tick + i * STAGGER, scale: kind === 'boss' ? 2 : 1 });
+			s.foes.push({ id: s.nextId++, kind, x, face: -side, hp, max: hp, mode: 'rise', t: -i * STAGGER, push: 0, frozen: 0, burn: 0, burnSince: 0, flash: 0, hop: Math.floor(random(s) * TUNING.hop) });
+			say(s, 'rise', x, 0, 1, { tick: s.tick + i * STAGGER, scale: kind === 'boss' ? 2 : 1 });
 		}
 	}
+}
+
+/** One tick. It changes the state it gets, and returns it. */
+export function step(s: State, input: Input): State {
+	s.tick += 1;
+	s.events = [];
+	const { hero } = s;
+	if (s.over) {
+		s.over += 1;
+		hero.t += 1;
+		return s;
+	}
+	// A press during a freeze, or late in a swing, waits for its turn. A freeze does not use up the wait.
+	if (input.strike || input.parry || input.power) {
+		hero.want = input.parry ? 'parry' : input.strike ? 'strike' : input.power;
+		hero.wantFor = TUNING.buffer;
+	} else if (s.freeze === 0 && hero.wantFor > 0 && --hero.wantFor === 0) hero.want = '';
+
+	if (s.freeze > 0) {
+		s.freeze -= 1;
+		for (const item of s.pending) item.at += 1;
+		return s;
+	}
+
+	stepHero(s, input);
+	stepPending(s);
+	stepFoes(s);
+	stepApart(s);
+	stepShots(s);
+	stepDrops(s);
+	if (s.comboFor > 0 && --s.comboFor === 0) s.combo = 0;
+	stepNight(s);
 	return s;
 }

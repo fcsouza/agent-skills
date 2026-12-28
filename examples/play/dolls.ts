@@ -6,9 +6,22 @@ export interface Doll { canvas: HTMLCanvasElement; white: HTMLCanvasElement; ice
 
 const INK = '#2a1828';
 
+export const sheet = (w: number, h: number) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+
+/** A copy with a colour laid over what is drawn. */
+export function tint(source: HTMLCanvasElement | HTMLImageElement, colour: string, share: number) {
+	const copy = sheet(source.width, source.height);
+	const pen = copy.getContext('2d')!;
+	pen.drawImage(source, 0, 0);
+	pen.globalCompositeOperation = 'source-atop';
+	pen.globalAlpha = share;
+	pen.fillStyle = colour;
+	pen.fillRect(0, 0, copy.width, copy.height);
+	return copy;
+}
+
 function make(w: number, h: number, draw: (box: (colour: string, x: number, y: number, bw: number, bh: number) => void, cut: (x: number, y: number) => void) => void): Doll {
-	const sheet = () => Object.assign(document.createElement('canvas'), { width: w, height: h });
-	const canvas = sheet();
+	const canvas = sheet(w, h);
 	const pen = canvas.getContext('2d')!;
 	draw(
 		(colour, x, y, bw, bh) => {
@@ -17,17 +30,7 @@ function make(w: number, h: number, draw: (box: (colour: string, x: number, y: n
 		},
 		(x, y) => pen.clearRect(Math.round(x), Math.round(y), 1, 1),
 	);
-	const tint = (colour: string, share: number) => {
-		const copy = sheet();
-		const over = copy.getContext('2d')!;
-		over.drawImage(canvas, 0, 0);
-		over.globalCompositeOperation = 'source-atop';
-		over.globalAlpha = share;
-		over.fillStyle = colour;
-		over.fillRect(0, 0, w, h);
-		return copy;
-	};
-	return { canvas, white: tint('#fff6e0', 1), ice: tint('#4aa8e8', 0.62), w, h };
+	return { canvas, white: tint(canvas, '#fff6e0', 1), ice: tint(canvas, '#4aa8e8', 0.62), w, h };
 }
 
 /** `cloth` is the scarf and belt, `hat` the brim and crown. `k` stretches the body, not the pixels. */
@@ -46,7 +49,7 @@ const doll = (k: number, cloth: [string, string], hat: [string, string], mood: '
 		part(INK, 20, 12, 24, 23); part('#dcb87f', 21, 13, 22, 21); part('#b98f58', 21, 13, 6, 21); part('#f1d7a4', 39, 14, 4, 18);
 		for (const x of [27, 36]) {
 			part(INK, x, 20, 3, 3);
-			box(mood === 'angry' ? '#e8432e' : '#f1d7a4', at(x), at(20), Math.max(1, k > 1 ? 2 : 1), Math.max(1, k > 1 ? 2 : 1));
+			box(mood === 'angry' ? '#e8432e' : '#f1d7a4', at(x), at(20), k > 1 ? 2 : 1, k > 1 ? 2 : 1);
 		}
 		if (mood === 'angry') for (let i = 0; i < 6 * k; i++) {
 			box(INK, at(24) + i, at(16) + Math.floor(i / 2), 1, 2);

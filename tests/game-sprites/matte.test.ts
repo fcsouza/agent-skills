@@ -90,6 +90,15 @@ describe('softMatte', () => {
 		for (const x of [74, 77, 80]) expect(pinkness(out, x, 50)).toBeGreaterThan(100);
 	});
 
+	test('purple trim on the rim of a body keeps its colour past the soft edge', () => {
+		const image = blank(100, 100);
+		rect(image, 0, 0, 100, 100, MAGENTA);
+		rect(image, 20, 20, 40, 60, [90, 62, 40]);
+		rect(image, 53, 30, 7, 40, [190, 70, 170]);
+		const out = softMatte(image);
+		for (const x of [53, 54, 55]) expect([...out.data.subarray((50 * 100 + x) * 4, (50 * 100 + x) * 4 + 3)]).toEqual([190, 70, 170]);
+	});
+
 	test('a large pink part around a hole stays', () => {
 		const image = blank(100, 100);
 		rect(image, 0, 0, 100, 100, MAGENTA);

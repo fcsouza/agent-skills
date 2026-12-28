@@ -34,6 +34,11 @@ export function createSound() {
 	let on = true;
 	let timer: ReturnType<typeof setInterval> | undefined;
 	const rested = new Map<string, number>();
+	const level = () => (on ? { music: 0.55, effects: 0.6 } : { music: 0, effects: 0 });
+	const startBars = () => {
+		next = audio!.currentTime + 0.08;
+		timer = setInterval(bar, 40);
+	};
 
 	const envelope = (out: AudioNode, at: number, peak: number, attack: number, fall: number) => {
 		const gain = audio!.createGain();
@@ -130,8 +135,8 @@ export function createSound() {
 				squeeze.connect(audio.destination);
 				music = audio.createGain();
 				effects = audio.createGain();
-				music.gain.value = 0.55;
-				effects.gain.value = on ? 0.6 : 0;
+				music.gain.value = level().music;
+				effects.gain.value = level().effects;
 				music.connect(squeeze);
 				effects.connect(squeeze);
 				layers = { drum: audio.createGain(), tune: audio.createGain() };
@@ -139,12 +144,10 @@ export function createSound() {
 				layers.tune.gain.value = 0.0001;
 				layers.drum.connect(music);
 				layers.tune.connect(music);
-				if (!on) music.gain.value = 0;
 				noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
 				const data = noise.getChannelData(0);
 				for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-				next = audio.currentTime + 0.08;
-				timer = setInterval(bar, 40);
+				startBars();
 			}
 			void audio.resume();
 		},
@@ -167,8 +170,8 @@ export function createSound() {
 		set(value: boolean) {
 			on = value;
 			if (!audio) return;
-			music.gain.setTargetAtTime(on ? 0.55 : 0, audio.currentTime, 0.05);
-			effects.gain.setTargetAtTime(on ? 0.6 : 0, audio.currentTime, 0.05);
+			music.gain.setTargetAtTime(level().music, audio.currentTime, 0.05);
+			effects.gain.setTargetAtTime(level().effects, audio.currentTime, 0.05);
 		},
 		/** Hidden tab or off screen. */
 		pause(still: boolean) {
@@ -179,8 +182,7 @@ export function createSound() {
 				void audio.suspend();
 			} else if (!timer) {
 				void audio.resume();
-				next = audio.currentTime + 0.08;
-				timer = setInterval(bar, 40);
+				startBars();
 			}
 		},
 	};

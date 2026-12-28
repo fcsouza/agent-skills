@@ -80,9 +80,11 @@ const sound = createSound();
 sound.set(saved.read('sound') !== 'off');
 const tool = (label: () => string, press: () => void) => {
 	const node = make('button', { type: 'button', textContent: label() });
-	node.addEventListener('click', () => {
+	node.addEventListener('click', (event) => {
 		press();
 		node.textContent = label();
+		// After a click the keys go back to the game. A press by keyboard keeps the focus here.
+		if (event.detail > 0) node.blur();
 	});
 	tools.append(node);
 };
@@ -105,8 +107,9 @@ let seen = true;
 
 document.addEventListener('keydown', (event) => {
 	if (!seen || event.metaKey || event.ctrlKey || event.altKey) return;
-	// A key pressed on a link or a field of the page around stays theirs.
+	// A key pressed on a link or a field of the page around stays theirs, and Enter presses the button in focus.
 	const on = event.target;
+	if (on instanceof Element && nav.contains(on) && event.code === 'Enter') return;
 	if (on instanceof Element && on !== document.body && !nav.contains(on) && !(on === start && event.code !== 'Space' && event.code !== 'Enter')) return;
 	const does = CODES[event.code];
 	const power = /^Digit[1-5]$/.test(event.code) ? Number(event.code.at(-1)) : 0;
@@ -138,8 +141,11 @@ const press = (name: string, key: string, className: string, down: () => void, u
 	for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) node.addEventListener(end, () => up?.());
 	node.addEventListener('click', (event) => {
 		if (mode !== 'play') begin();
-		// A click without a pointer comes from the keyboard or a screen reader.
-		else if (event.detail === 0) down();
+		// A click without a pointer comes from the keyboard or a screen reader. It has no release, so it ends by itself.
+		else if (event.detail === 0) {
+			down();
+			if (up) setTimeout(up, 300);
+		}
 	});
 	nav.append(node);
 	return node;
@@ -192,9 +198,10 @@ function showPad(names: string[]) {
 // A pad press does not count as a gesture for sound, so any touch or key later turns it on.
 for (const kind of ['pointerdown', 'keydown']) document.addEventListener(kind, () => mode === 'play' && sound.unlock());
 
-// ---- the game's clock
+// ---- the game's clock: a fixed step. ClientGameLoop of game-state-sync does this and predicts
+// against a server; there is no server here.
 
-const view = createView(stage, { calm: () => calm, below: () => nav.offsetHeight });
+const view = createView(stage, { calm: () => calm, below: () => nav.offsetHeight, tall: 226, wide: 262 });
 let mode: 'show' | 'play' | 'over' = 'show';
 let state: State = create(11);
 let robot = createRobot(SKILLS.average, Math.random);
@@ -292,9 +299,10 @@ function panel() {
 
 function tick() {
 	const input: Input = { ...NOTHING };
+	// Asked before the pad is read: the press that starts the game is not a strike too.
 	const playing = mode === 'play';
 	readPad(input);
-	if (playing && mode === 'play') {
+	if (playing) {
 		input.left ||= held.has('left');
 		input.right ||= held.has('right');
 		input.strike ||= pressed.strike;

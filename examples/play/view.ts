@@ -1,5 +1,5 @@
 /**
- * Draws a State. It never changes one: several views can follow the same game.
+ * Draws a State, and never changes one.
  * Effects come from events with a start tick and a seed (EffectTimeline of
  * game-vfx), loops such as fire from the state itself.
  */
@@ -25,26 +25,18 @@ import { createEffect, type Effect, type EffectModule, type EffectOptions } from
 import animJson from '../hero/lia.anim.json';
 import atlasJson from '../hero/lia.json';
 import atlasUrl from '../hero/lia.png';
-import { DOLLS } from './dolls';
-import type { Foe, State } from './rules';
-import { TUNING } from './rules';
+import { DOLLS, sheet, tint } from './dolls';
+import { type Foe, type State, TUNING } from './rules';
 import { type Backdrop, createBackdrop } from './scene';
 
+// JSON types a socket's [x, y] as number[]. validateAnim checks this file in tests/examples.
 const anim = animJson as unknown as AnimFile;
 const cells = atlasJson.frames as Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
 const atlas = new Image();
 atlas.src = atlasUrl;
 await atlas.decode();
 
-const sheet = (w: number, h: number) => Object.assign(document.createElement('canvas'), { width: w, height: h });
-const heroWhite = sheet(atlas.width, atlas.height);
-{
-	const pen = heroWhite.getContext('2d')!;
-	pen.drawImage(atlas, 0, 0);
-	pen.globalCompositeOperation = 'source-in';
-	pen.fillStyle = '#fff6e0';
-	pen.fillRect(0, 0, atlas.width, atlas.height);
-}
+const heroWhite = tint(atlas, '#fff6e0', 1);
 
 /** Event kind to effect. `trauma` shakes the camera, `under` goes below the bodies. */
 interface Look { module: EffectModule; options?: EffectOptions; trauma?: number; under?: boolean; turn?: boolean }
@@ -72,19 +64,18 @@ interface Playing { effect: Effect; canvas: HTMLCanvasElement }
 export interface ViewOptions {
 	/** No shake, no white flashes, dimmer light. */
 	calm: () => boolean;
-	/** Art pixels per screen pixel is chosen from this height. */
-	tall?: number;
-	wide?: number;
+	/** Art pixels that must fit, up and across. The scale follows from them. */
+	tall: number;
+	wide: number;
 	/** Pixels kept free under the path, for the controls. */
 	below: () => number;
-	/** Every effect starts from zero when its event arrives: the common mistake, for the online demo. */
-	naive?: () => boolean;
 }
 
 export function createView(stage: HTMLCanvasElement, options: ViewOptions) {
 	const host = stage.parentElement!;
 	const g = stage.getContext('2d')!;
-	const timeline = new EffectTimeline({ tickRate: 60, durationSeconds: (event) => Math.max(...(LOOKS[event.kind] ?? []).map((look) => look.module.timeline.durationTicks), 0) / 60 });
+	const newTimeline = () => new EffectTimeline({ tickRate: 60, durationSeconds: (event) => Math.max(...(LOOKS[event.kind] ?? []).map((look) => look.module.timeline.durationTicks), 0) / 60 });
+	let timeline = newTimeline();
 	const playing = new Map<string, Playing>();
 	let view = { w: 1, h: 1, ground: 1 };
 	let backdrop: Backdrop = () => {};
@@ -97,7 +88,7 @@ export function createView(stage: HTMLCanvasElement, options: ViewOptions) {
 		const [w, h] = [host.clientWidth * ratio, host.clientHeight * ratio];
 		if (!w || !h) return;
 		// Whole-number scale only, or the pixels turn uneven.
-		const scale = Math.max(1, Math.floor(Math.min(h / (options.tall ?? 226), w / (options.wide ?? 262))));
+		const scale = Math.max(1, Math.floor(Math.min(h / options.tall, w / options.wide)));
 		view = { w: Math.ceil(w / scale), h: Math.ceil(h / scale), ground: 0 };
 		view.ground = view.h - Math.round(Math.max(30, (options.below() * ratio) / scale + 22));
 		stage.width = view.w;
@@ -133,19 +124,19 @@ export function createView(stage: HTMLCanvasElement, options: ViewOptions) {
 	}
 
 	function drawFoe(foe: Foe, eye: number, tick: number) {
-		if (foe.mode === 'rise' && foe.t < 22) return;
+		if (foe.mode === 'rise' && foe.t < TUNING.rise / 2) return;
 		const doll = DOLLS[foe.kind];
 		const x = Math.round(foe.x) - eye;
 		const moving = foe.mode === 'walk' && foe.frozen <= 0;
-		const jump = moving && foe.hop < 22 ? Math.sin((foe.hop / 22) * Math.PI) : 0;
+		const jump = moving && foe.hop < TUNING.air ? Math.sin((foe.hop / TUNING.air) * Math.PI) : 0;
 		const up = jump * (foe.kind === 'boss' ? 9 : 13);
 		// Squash on landing and before a jump, stretch in the air: the weight of straw.
-		const landed = moving && foe.hop >= 22 ? Math.sin(((foe.hop - 22) / 12) * Math.PI) : 0;
+		const landed = moving && foe.hop >= TUNING.air ? Math.sin(((foe.hop - TUNING.air) / (TUNING.hop - TUNING.air)) * Math.PI) : 0;
 		const rules = TUNING[foe.kind];
 		const wind = foe.mode === 'wind' ? Math.min(1, foe.t / rules.wind) : 0;
 		const swipe = foe.mode === 'rest' && foe.t < 12 ? 1 - foe.t / 12 : 0;
 		const tall = 1 + jump * 0.06 - landed * 0.1 + (foe.kind === 'boss' ? wind * 0.12 : 0);
-		const lean = (foe.mode === 'stun' ? Math.sin(foe.t * 0.7) * 7 * Math.max(0, 1 - foe.t / 46) : -wind * 13 + swipe * 17) * foe.face + foe.push * 1.6;
+		const lean = (foe.mode === 'stun' ? Math.sin(foe.t * 0.7) * 7 * Math.max(0, 1 - foe.t / TUNING.stun) : -wind * 13 + swipe * 17) * foe.face + foe.push * 1.6;
 		const image = foe.flash > 0 && !options.calm() ? doll.white : foe.frozen > 0 ? doll.ice : doll.canvas;
 		g.fillStyle = '#3b2140';
 		const wide = (doll.w * 0.52 * (1 - jump * 0.35)) | 0;
@@ -188,7 +179,7 @@ export function createView(stage: HTMLCanvasElement, options: ViewOptions) {
 		if (hero.mode === 'down') return;
 		// Poses the hero has no drawing for borrow the closest one.
 		const held = hero.mode === 'parry' ? 'lia/attack/04' : hero.mode === 'cast' ? 'lia/attack/02' : '';
-		const frame = held || sampleAt(anim, hero.mode, hero.mode === 'attack' ? hero.t : hero.t).frame;
+		const frame = held || sampleAt(anim, hero.mode, hero.t).frame;
 		// Safe for a moment after a blow: she fades in and out, and never leaves the screen.
 		const faint = hero.safe > 0 && hero.safe < TUNING.safe - 6 && Math.floor(hero.safe / 5) % 2 && !options.calm();
 		const cell = cells[frame]!.frame;
@@ -204,11 +195,8 @@ export function createView(stage: HTMLCanvasElement, options: ViewOptions) {
 	}
 
 	return {
-		get size() {
-			return view;
-		},
-		receive(events: readonly EffectEvent[], at?: number) {
-			for (const event of events) if (LOOKS[event.kind]) timeline.receive(at === undefined ? event : { ...event, tick: Math.max(at, event.tick) });
+		receive(events: readonly EffectEvent[]) {
+			for (const event of events) if (LOOKS[event.kind]) timeline.receive(event);
 		},
 		/** `now` is the tick to show, fractions allowed. `dt` in seconds. */
 		draw(s: State, now: number, dt: number) {
@@ -240,8 +228,10 @@ export function createView(stage: HTMLCanvasElement, options: ViewOptions) {
 						// The heal stays with her; the rest stays where it happened.
 						const x = event.kind === 'heal' ? hero.x : event.pos.x;
 						paint(id, look.module, { seed: event.seed, flip: look.turn && event.dir.x < 0, ...look.options }, ageSeconds * 60, x - eye, view.ground - event.pos.y);
-						if (event.kind === 'poof' && event.scale === 2) paint(`${id}b`, look.module, { seed: event.seed + 1 }, ageSeconds * 60, x - eye + 30, view.ground - 34);
-						if (event.scale === 2) seen.add(`${id}b`);
+						if (event.kind === 'poof' && event.scale === 2) {
+							seen.add(`${id}b`);
+							paint(`${id}b`, look.module, { seed: event.seed + 1 }, ageSeconds * 60, x - eye + 30, view.ground - 34);
+						}
 					}
 				}
 			};
@@ -273,11 +263,12 @@ export function createView(stage: HTMLCanvasElement, options: ViewOptions) {
 			for (const key of playing.keys()) if (!seen.has(key)) playing.delete(key);
 			g.setTransform(1, 0, 0, 1, 0, 0);
 		},
-		/** Jump instead of glide, for a new game. */
+		/** For a new game: its ticks and event ids start over, so nothing of the old one may stay. */
 		cut() {
+			timeline = newTimeline();
+			playing.clear();
 			camera = Number.NaN;
 			trauma = 0;
 		},
 	};
 }
-export type View = ReturnType<typeof createView>;

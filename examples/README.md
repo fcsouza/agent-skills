@@ -29,12 +29,12 @@ Straw men drop stars, and stars pay for the powers. A parry in time stuns a stra
 |---|---|
 | [game-design-fundamentals](../skills/game-design-fundamentals/) | The loop: strike, earn stars, choose one of five powers |
 | [game-sprites](../skills/game-sprites/) | Lia, from the first painting to the atlas and the hit boxes |
-| [game-vfx](../skills/game-vfx/) | Every slash, bolt and fire, drawn live from a seed. There is no effect picture in this folder |
-| [game-feel](../skills/game-feel/) | The freeze on a hit, the shake, and the press that is kept during a swing |
+| [game-vfx](../skills/game-vfx/) | Every slash, bolt and fire, drawn live from a seed. The game loads no effect pictures |
+| [game-feel](../skills/game-feel/) | The freeze on a hit, the shake, and the press that waits its turn when it comes late in a swing |
 | [level-design](../skills/level-design/) | Five nights written by hand, then a budget that grows, with an easier night every third |
 | [ui-ux-game](../skills/ui-ux-game/) | One hint at a time, warnings with a shape, touch buttons of 44 pixels or more |
 | [elevenlabs-sound-music](../skills/elevenlabs-sound-music/) | The mixing rules. The browser makes the notes, so there are no sound files |
-| [game-client](../skills/game-client/) | Fixed step, keys by place, gamepad, and a pause when the tab is hidden |
+| [game-client](../skills/game-client/) | Keys by place, touch, gamepad, and a pause when the tab is hidden |
 | [game-testing](../skills/game-testing/) | A robot that plays without a screen, and the tests in `tests/examples/` |
 
 ## The robot
@@ -45,11 +45,11 @@ Straw men drop stars, and stars pay for the powers. A parry in time stuns a stra
 bun examples/play/tune.ts 200
 ```
 
-The first version ended after about 30 seconds for the beginner robot, and 73 of 100 beginner runs died at the first big one. Now the middle beginner run lasts 97 seconds, the average one 134 and the expert one 189.
+The first version ended after about 30 seconds for the beginner robot, and 73 of 100 beginner runs died at the first big one. Over 200 runs of each robot, the middle run now lasts 131 seconds for the beginner, 180 for the average player and 242 for the expert.
 
 | File in `play/` | What it does |
 |---|---|
-| `rules.ts` | Decides everything, from a seed. The strike reads its box from `hero/lia.combat.json`, the file a game server would read |
+| `rules.ts` | Decides everything, from a seed. The strike takes its box from `hero/lia.combat.json`, the file a game server would read, and reaches 14 pixels closer in |
 | `view.ts`, `scene.ts`, `dolls.ts` | Draw the state, the backdrop and the straw men |
 | `sound.ts` | Music and sounds |
 | `main.ts` | Keys, clock and panel |

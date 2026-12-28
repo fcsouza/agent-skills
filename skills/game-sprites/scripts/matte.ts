@@ -59,8 +59,10 @@ const TUNING = {
 	alphaLow: 0.04,
 	alphaHigh: 0.96,
 	excessSlack: 3,
-	/** Width of the band whose colour is cleaned of key. Video compression spreads the key past the soft edge. */
+	/** Width of the band whose colour is cleaned of key, at most edge + radius. Video compression spreads a weak key tint past the soft edge ... */
 	spill: 7,
+	/** ... so past it only pixels under this share of the key's dominance are cleaned: stronger is pink or purple paint. */
+	spillShare: 0.3,
 	referenceRadius: 10,
 	speckSteps: 3,
 };
@@ -368,6 +370,7 @@ export const softMatte = (image: Raster, options: MatteOptions = {}): Raster & {
 	const sumDen = boxSum(den, w, h, t.referenceRadius);
 	for (let i = 0; i < n; i++) {
 		if (!(alpha[i]! > 0 && depth[i]! <= t.spill)) continue;
+		if (depth[i]! > t.edge && keyness[i]! >= t.spillShare * keyKeyness) continue;
 		const cut = Math.max(0, dom(out, i * 3) - (sumNum[i]! / Math.max(sumDen[i]!, 1) + t.excessSlack));
 		if (cut === 0) continue;
 		for (const c of high) out[i * 3 + c] = out[i * 3 + c]! - cut;

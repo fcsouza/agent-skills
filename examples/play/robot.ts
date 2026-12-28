@@ -1,7 +1,6 @@
 /**
  * A robot that plays by the same presses a person has. It shows the game while
- * nobody plays, drives the online demo, and played the runs that set the
- * numbers in rules.ts.
+ * nobody plays, and played the runs that set the numbers in rules.ts.
  */
 
 import { type Input, NOTHING, POWERS, type State, TUNING } from './rules';

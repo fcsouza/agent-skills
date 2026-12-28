@@ -66,17 +66,15 @@
 	.tally b { font-size: 26px; }
 	.boss { top: 126px; width: 70%; }
 	.combo { top: 70px; right: auto; left: 12px; }
+	/* A pad in hand: the buttons show its names. */
+	.pad kbd { display: grid; height: 22px; background: var(--earth); color: var(--cloth); box-shadow: none; font-size: 14px; }
+	.pad nav .main kbd { background: var(--earth); box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) { .game * { transition: none !important; } }
 .game:not(.playing) .combo, .game:not(.playing) .boss { display: none; }
 @media (min-width: 500px) and (max-width: 760px) and (min-height: 501px) {
 	.start { top: 21%; }
 	.hint { top: 24%; }
-}
-/* A pad in hand: the touch buttons shrink to their names. */
-@media (pointer: coarse), (max-width: 760px) {
-	.pad kbd { display: grid; height: 22px; background: var(--earth); color: var(--cloth); box-shadow: none; font-size: 14px; }
-	.pad nav .main kbd { background: var(--earth); box-shadow: none; }
 }
 /* A phone on its side: walk with the left thumb, act with the right one, and see the fight between. */
 @media (pointer: coarse) and (max-height: 500px) {
