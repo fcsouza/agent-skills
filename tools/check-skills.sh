@@ -5,7 +5,7 @@
 #
 # With no skill directory it checks every skill listed in the marketplace
 # `game-dev` entry, plus the repo-level checks (R1 on README and marketplace,
-# R2, M1, M2, P1, V1, Z1). With directories it runs only the per-skill checks on
+# R2, M1, M2, P1, V1, K1, Z1). With directories it runs only the per-skill checks on
 # them. Each failure prints `FAIL <ID> <path>: <message>`. Exit 1 on any
 # failure, 0 otherwise.
 #
@@ -40,8 +40,9 @@
 #      names every marketplace skill, game-dev included, in its input_match
 #   V1 every row of skills/game-dev/references/vocabulary.md points at a file
 #      with a heading that names the term; no term is listed twice
+#   K1 files that two skills carry as copies are identical
 #   Z1 with --final, no .content-pending file remains
-ALL_IDS="N1 N2 N3 S1 R1 R2 L1 L2 M1 M2 X1 P1 C1 C2 C3 C4 C5 O1 E1 V1 Z1"
+ALL_IDS="N1 N2 N3 S1 R1 R2 L1 L2 M1 M2 X1 P1 C1 C2 C3 C4 C5 O1 E1 V1 K1 Z1"
 MARKETPLACE=".claude-plugin/marketplace.json"
 # Directories under skills/ that the game-dev set leaves out.
 EXCLUDED="asaas bombadil claude-agent-sdk database-performance-tuning domain-email-in-gmail encode-corrections formal-verification foundry-vtt-dev judge meta-ads nano-banana-3 nuvemshop-sdk openclaw-genie react-animations runtime-verification"
@@ -663,6 +664,19 @@ check_v1() {
   ((rows)) || fail V1 "$rel" "has no vocabulary rows"
 }
 
+# K1: a skill must run when it is installed alone, so a few files exist twice.
+# Each line is `<original> <copy>`, from the repo root.
+COPIES="skills/nano-banana-3/scripts/image.ts skills/game-sprites/scripts/image.ts"
+
+check_k1() {
+  local original copy
+  while read -r original copy; do
+    [[ -f $ROOT/$original && -f $ROOT/$copy ]] || continue
+    cmp -s "$ROOT/$original" "$ROOT/$copy" ||
+      fail K1 "$copy" "differs from '$original'; edit the original, then copy it"
+  done <<<"$COPIES"
+}
+
 check_z1() {
   local file
   ((FINAL)) || return 0
@@ -739,6 +753,7 @@ if ((REPO_LEVEL)); then
   check_p1
   check_e1
   check_v1
+  check_k1
   check_z1
 fi
 

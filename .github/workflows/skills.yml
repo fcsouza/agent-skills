@@ -31,3 +31,5 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun run typecheck
+      - name: Script tests
+        run: bun test --parallel tests

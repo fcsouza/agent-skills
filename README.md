@@ -119,6 +119,7 @@ Start with `game-dev`. It routes a game task to the right skill below, states th
 | [elevenlabs-sound-music](skills/elevenlabs-sound-music/) | SFX generation, adaptive music, voice acting |
 | [game-blender](skills/game-blender/) | Blender in a game asset pipeline: headless export, glTF and FBX, LODs, collision, baking |
 | [game-rendering](skills/game-rendering/) | Light, shadow, materials, reflections, sky, water, post effects, anti-aliasing and foliage, with what each renderer supports |
+| [game-sprites](skills/game-sprites/) | 2D characters, animation, tilesets and lit 2.5D sprites: painted with Nano Banana 3, cleaned, checked and packed for Phaser, PixiJS, Godot and Unity |
 
 #### Engineering
 
@@ -301,7 +302,13 @@ tools/check-skills.sh --final
 bun install --frozen-lockfile && bun run typecheck
 ```
 
-- `tools/check-skills.sh` checks names, that each frontmatter is valid YAML, links, the marketplace list, the index and this README against each other, that each vocabulary row points at a file with an entry for the term, banned strings, and that each skill keeps its citations in `references/sources.md`. `.github/workflows/skills.yml` runs all three commands on every pull request and on `main`.
+```bash
+bun test --parallel tests
+```
+
+- `tools/check-skills.sh` checks names, that each frontmatter is valid YAML, links, the marketplace list, the index and this README against each other, that each vocabulary row points at a file with an entry for the term, banned strings, and that each skill keeps its citations in `references/sources.md`. `.github/workflows/skills.yml` runs all four commands on every pull request and on `main`.
+- `tests/` holds the tests of the scripts in `game-sprites`. No test calls a paid API.
+- A few files exist in two skills, because each skill must run when it is installed alone. Lint check K1 fails when a copy drifts from its original.
 - The skill plugins in `.claude-plugin/marketplace.json` use `"source": "./skills"`, and their skill paths are relative to that folder. Keep it that way. Claude Code installs dependencies into each cached plugin version when the plugin root has a `package.json` and a lockfile, so a `./` source would copy the typecheck's `node_modules` into every install.
 - The typecheck compiles every `boilerplate/` and `templates/` file against the versions pinned in `package.json`. Each file that imports a package starts with a `// Verified against: <pkg> <version> (<date>)` line. When you bump a version, rerun the typecheck and update that line.
 - To re-verify a source, open the URL in its `references/sources.md` line and check that the page still supports the claim after `supports:`. If it does not, fix or remove the claim and the line, and update the `checked` date.

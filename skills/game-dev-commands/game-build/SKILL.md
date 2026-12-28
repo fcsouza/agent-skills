@@ -29,6 +29,7 @@ This command skips the `game-dev` index. The skill table in Phase 3 picks the sk
 - `game-rendering`
 - `game-performance`
 - `game-testing`
+- `game-sprites`
 
 Load a skill from this list only when the Phase 3 table picks it. Before you apply one, check that it appears in your available skills list. If it is not, name it, give this install line, and stop: `bunx skills add fcsouza/agent-skills --skill <name>`.
 
@@ -104,6 +105,7 @@ Skill table:
 | Browser client, input, render loop | `game-client` |
 | Player movement, camera, hit feedback | `game-feel` |
 | Lighting, materials, post effects | `game-rendering` |
+| 2D characters, animation, tilesets | `game-sprites` |
 | A frame budget the plan states | `game-performance` |
 | Simulation rules that must always hold | `game-testing` |
 
