@@ -223,8 +223,6 @@ function stepHero(s: State, input: Input) {
 	if (hero.safe > 0) hero.safe -= 1;
 	const busy = hero.mode === 'attack' ? hero.t < TUNING.cancel : hero.mode === 'parry' ? hero.t < TUNING.parry + TUNING.parryRest : hero.mode === 'cast' ? hero.t < 16 : false;
 	const way = Number(input.right) - Number(input.left);
-	const power = typeof hero.want === 'number' ? POWERS[hero.want - 1] : undefined;
-	if (power && hero.embers < power.cost) hero.want = '';
 	if (!busy && hero.want) {
 		if (way) hero.face = way;
 		const { want } = hero;
@@ -487,8 +485,10 @@ export function step(s: State, input: Input): State {
 		return s;
 	}
 	// A press during a freeze, or late in a swing, waits for its turn. A freeze does not use up the wait.
-	if (input.strike || input.parry || input.power) {
-		hero.want = input.parry ? 'parry' : input.strike ? 'strike' : input.power;
+	// A power she cannot pay for is no press at all, so it does not push out a parry that waits.
+	const power = hero.embers >= (POWERS[input.power - 1]?.cost ?? Infinity) ? input.power : 0;
+	if (input.strike || input.parry || power) {
+		hero.want = input.parry ? 'parry' : input.strike ? 'strike' : power;
 		hero.wantFor = TUNING.buffer;
 	} else if (s.freeze === 0 && hero.wantFor > 0 && --hero.wantFor === 0) hero.want = '';
 

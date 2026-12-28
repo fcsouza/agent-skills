@@ -88,6 +88,17 @@ describe('rules', () => {
 		expect(state.hero.embers).toBe(0);
 	});
 
+	test('a power she cannot pay for does not push out a parry that waits', () => {
+		let state = duel();
+		state.hero.embers = 0;
+		state = step(state, { ...NOTHING, strike: true });
+		while (state.hero.t < 15) state = step(state, NOTHING);
+		state = step(state, { ...NOTHING, parry: true });
+		state = step(state, { ...NOTHING, power: 5 });
+		for (let i = 0; i < 8; i++) state = step(state, NOTHING);
+		expect(state.hero.mode).toBe('parry');
+	});
+
 	test('nothing touches a straw man that is still coming out of the ground', () => {
 		let state = create(1);
 		while (!state.foes.length) state = step(state, NOTHING);

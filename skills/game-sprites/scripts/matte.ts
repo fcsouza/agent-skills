@@ -61,7 +61,7 @@ const TUNING = {
 	excessSlack: 3,
 	/** Width of the band whose colour is cleaned of key, at most edge + radius. Video compression spreads a weak key tint past the soft edge ... */
 	spill: 7,
-	/** ... so past it only pixels under this share of the key's dominance are cleaned: stronger is pink or purple paint. */
+	/** ... so past it only pixels under this share of the key's dominance are cleaned: stronger is pink or purple paint. Muted purple this near the rim still loses colour: paint such a subject on a green key. */
 	spillShare: 0.3,
 	referenceRadius: 10,
 	speckSteps: 3,
