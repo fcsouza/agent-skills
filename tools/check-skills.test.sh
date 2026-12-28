@@ -1217,7 +1217,7 @@ $V1_OK"
 expect_fail V1 "a term listed twice"
 
 v1_fixture "$V1_OK
-| coyote TIME | The same term again | \`demo/references/feel.md\` |"
+| COYOTE time / Grace | The same term again | \`demo/references/feel.md\` |"
 expect_fail V1 "a term listed twice in another case"
 
 v1_fixture "$V1_OK"
