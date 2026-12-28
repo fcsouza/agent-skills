@@ -6,7 +6,9 @@ One small game, made by a coding agent with the game-dev skills of this reposito
 
 ## Play it
 
-From the root of the repository, with [Bun](https://bun.sh):
+[Play it in your browser](https://claude.ai/artifact/Pm5kBghHe6gFsXWC3j3Y1V). That page also shows the effects, a lag demo and the prompts.
+
+Or run it from the root of the repository, with [Bun](https://bun.sh):
 
 ```bash
 bun examples/play/index.html
