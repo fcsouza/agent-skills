@@ -82,6 +82,23 @@ describe('snapPicture', () => {
 		expect(() => snapPicture(image)).toThrow('not pixel art');
 	});
 
+	test('a half-transparent outline keeps its own colour, not one mixed with the ground', () => {
+		const sprite = hero();
+		const scale = 8;
+		const at = (x: number, y: number) => (x < 0 || y < 0 || x >= sprite.width || y >= sprite.height ? 0 : sprite.data[(y * sprite.width + x) * 4 + 3]!);
+		const image = blank(sprite.width * scale + 40, sprite.height * scale + 40);
+		for (let y = 0; y < sprite.height * scale; y++) {
+			for (let x = 0; x < sprite.width * scale; x++) {
+				const [sx, sy] = [Math.floor(x / scale), Math.floor(y / scale)];
+				if (!at(sx, sy)) continue;
+				const outline = !at(sx - 1, sy) || !at(sx + 1, sy) || !at(sx, sy - 1) || !at(sx, sy + 1);
+				const s = (sy * sprite.width + sx) * 4;
+				image.data.set([...sprite.data.subarray(s, s + 3), outline ? 160 : 255], ((y + 20) * image.width + x + 20) * 4);
+			}
+		}
+		expect(wrong(snapPicture(image), sprite)).toBe(0);
+	});
+
 	test('refuses a dark ground', () => {
 		expect(() => snapPicture(upscale(onKey(hero(), [20, 20, 50]), { scale: 8 }))).toThrow('dark or unsaturated');
 	});

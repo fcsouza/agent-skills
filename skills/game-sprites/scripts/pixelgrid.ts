@@ -791,7 +791,8 @@ export const snapPicture = (a: Raster, { colors = 32, gap = MERGE_GAP, method = 
 			}
 			size = [px, py];
 		}
-		const colours = sampleCells(flat, bg, cells);
+		// The picture's own colours: `flat` has soft edges already mixed with the working ground.
+		const colours = sampleCells(a, bg, cells);
 		const opaque = colours.flatMap((c, i) => (c ? [i] : []));
 		if (!opaque.length) throw new Error(noGrid);
 		const { palette, index } = mergePalette(
@@ -815,7 +816,7 @@ export const snapPicture = (a: Raster, { colors = 32, gap = MERGE_GAP, method = 
 		const data = Buffer.alloc(width * height * 4);
 		for (const i of opaque) data.set([...snapped[i]!, 255], ((Math.floor(i / cols) - gy0) * width + (i % cols) - gx0) * 4);
 		const measured = measureGrid(flat, bg, ground, cells, snapped);
-		return { data, width, height, method: chosen, size, colors: palette.length, measured, cells, colours };
+		return { data, width, height, method: chosen, size, colors: palette.length, measured, cells };
 	};
 
 	// Painted cells are close to square, but one axis can lock onto a wrong period. When the two differ,
@@ -834,13 +835,13 @@ export const snapPicture = (a: Raster, { colors = 32, gap = MERGE_GAP, method = 
 			}
 		}
 	}
-	const { data, width, height, method: chosen, size, colors: used, cells, colours } = best;
+	const { data, width, height, method: chosen, size, colors: used, cells } = best;
 	const moved = cells.map(({ x0, x1, y0, y1 }) => {
 		const dx = (x1 - x0) / 2;
 		const dy = (y1 - y0) / 2;
 		return { x0: x0 + dx, x1: x1 + dx, y0: y0 + dy, y1: y1 + dy };
 	});
-	const inPlace = measureGrid(flat, bg, ground, cells, colours).error;
+	const inPlace = measureGrid(flat, bg, ground, cells, sampleCells(flat, bg, cells)).error;
 	const shifted = measureGrid(flat, bg, ground, moved, sampleCells(flat, bg, moved)).error;
 	// The floor keeps an exact upscale (error 0) from dividing by nothing.
 	const check = { error: best.measured.error, gain: shifted / Math.max(inPlace, 0.004) };

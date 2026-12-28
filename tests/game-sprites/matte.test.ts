@@ -74,6 +74,22 @@ describe('softMatte', () => {
 		}
 	});
 
+	test('key spread past the soft edge is cleaned, and a thin pink ribbon keeps its colour', () => {
+		const pinkness = (r: Raster, x: number, y: number) => {
+			const o = (y * r.width + x) * 4;
+			return Math.min(r.data[o]!, r.data[o + 2]!) - r.data[o + 1]!;
+		};
+		const image = blank(100, 100);
+		rect(image, 0, 0, 100, 100, MAGENTA);
+		rect(image, 20, 20, 40, 60, [90, 62, 40]);
+		// Video compression tints the first pixels inside the outline.
+		for (const depth of [3, 4, 5]) rect(image, 20 + depth, 30, 1, 40, [130 - depth * 4, 58, 92 - depth * 4]);
+		rect(image, 70, 20, 14, 60, [230, 80, 200]);
+		const out = softMatte(image);
+		for (const x of [23, 24, 25]) expect(pinkness(out, x, 50)).toBeLessThan(12);
+		for (const x of [74, 77, 80]) expect(pinkness(out, x, 50)).toBeGreaterThan(100);
+	});
+
 	test('a large pink part around a hole stays', () => {
 		const image = blank(100, 100);
 		rect(image, 0, 0, 100, 100, MAGENTA);
