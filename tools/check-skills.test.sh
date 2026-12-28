@@ -1234,6 +1234,24 @@ expect_fail V1 "a vocabulary with no rows"
 v1_fixture '| Coyote time | Late \| early jump | `demo/references/feel.md` |'
 expect_pass "V1 accepts an escaped pipe in the meaning"
 
+# ---------------------------------------------------------------- K1
+k1_fixture() {
+  new_fixture
+  mkdir -p "$FX/skills/nano-banana-3/scripts" "$FX/skills/game-sprites/scripts"
+  printf 'a\n' >"$FX/skills/nano-banana-3/scripts/image.ts"
+  printf '%s\n' "$1" >"$FX/skills/game-sprites/scripts/image.ts"
+}
+k1_fixture a
+run_lint --only K1
+report "$((CODE == 0))" "K1 accepts identical copies" "$OUT"
+k1_fixture b
+run_lint --only K1
+if [[ $CODE == 1 && $OUT == *"FAIL K1 skills/game-sprites/scripts/image.ts"* ]]; then
+  report 1 "K1 names the copy that drifted"
+else
+  report 0 "K1 names the copy that drifted" "$OUT"
+fi
+
 # ---------------------------------------------------------------- summary
 printf '\n%s passed, %s failed\n' "$PASSED" "$FAILED"
 if [[ $FAILED -gt 0 ]]; then

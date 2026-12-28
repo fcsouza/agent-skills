@@ -374,6 +374,21 @@ An agent builds what the request names. Each row gives a term, what it means, an
 | Terrain blending | Hide the seam where objects meet the ground | `game-rendering/references/foliage.md` |
 | Erosion / hydrology | Simulating water and gravity to carve valleys and place rivers | `procedural-gen/references/natural-worlds.md` |
 
+## Sprites
+
+| Term | Meaning | Where |
+|---|---|---|
+| Master (sprite) | One approved picture that every later drawing copies | `game-sprites/references/master-and-prompts.md` |
+| In-betweens | Drawings between two key poses, never across the blow | `game-sprites/references/painted-keys.md` |
+| Contact and weight | Which foot stands and where the body leans | `game-sprites/references/painted-keys.md` |
+| Loop seam | How visible the step from last frame to first is | `game-sprites/references/checks.md` |
+| Foot slide | A planted foot moves over the ground while running | `game-sprites/references/checks.md` |
+| Dual grid (autotile) | Tiles drawn on the corners between data cells; 16 cover every border | `game-sprites/references/tiles.md` |
+| Scroll factors | Speed of each background layer against the camera | `game-sprites/references/parallax.md` |
+| Air perspective (2D layers) | Far layers get paler and closer to the sky colour | `game-sprites/references/parallax.md` |
+| Billboards | Flat quads that turn to face the camera | `game-sprites/references/hd2d.md` |
+| Tilt-shift | Blur above and below a band, for a miniature look | `game-sprites/references/hd2d.md` |
+
 ## Audio
 
 | Term | Meaning | Where |

@@ -118,3 +118,4 @@ Realism is one choice. For pixel art and flat 2D, skip tone mapping, any anti-al
 - `procedural-gen`: where plants, rocks and biomes go.
 - `ui-ux-game`: settings for motion comfort, and text over a 3D scene.
 - `game-godot` and `game-unity`: engine setup and version limits.
+- `game-sprites`: lit 2D sprites with normal maps in a 2.5D scene.

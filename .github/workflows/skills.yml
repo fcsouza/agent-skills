@@ -31,3 +31,9 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun run typecheck
+      - name: Script tests
+        # The clip tests cut a real video.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -yqq --no-install-recommends ffmpeg
+          bun test --parallel tests

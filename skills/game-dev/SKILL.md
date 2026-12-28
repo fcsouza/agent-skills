@@ -30,6 +30,7 @@ Find the task in the table, then load the skill named beside it. Commands run a 
 | Sound effects, music, voice | `elevenlabs-sound-music` |
 | 3D models from Blender: headless export, glTF and FBX, LODs, collision, baking | `game-blender` |
 | How it looks: light, shadow, materials, reflections, sky, water, post effects, anti-aliasing, foliage, and what each renderer supports | `game-rendering` |
+| 2D characters, sprite sheets, animation cycles, tilesets, parallax, lit 2.5D sprites, atlas and hit boxes | `game-sprites` |
 
 ### Engineering
 

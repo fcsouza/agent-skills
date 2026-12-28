@@ -148,3 +148,4 @@ Use the `threejs-fundamentals` skill if it is installed, otherwise https://three
 - `level-design`: the levels the client loads and renders.
 - `game-save-load`: saving and restoring client and player state.
 - `game-localization`: translated text, fonts and layout in the client.
+- `game-sprites`: the atlas and animations this client loads.
