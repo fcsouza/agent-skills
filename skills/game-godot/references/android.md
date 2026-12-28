@@ -40,7 +40,7 @@ Launchers crop the icon to a circle or squircle. Android sizes each layer at 108
 ## Gradle build
 
 - Turn the Gradle build on with the export option `gradle_build/use_gradle_build=true`. Then `godot --headless --path . --install-android-build-template --export-debug "Android" out.apk` installs the template at export time.
-- **Upgrading to 4.8**: delete the old `/android/` folder and install the template again. An export over an older build directory stops with "Invalid build directory". 4.8 moved `GodotApp.java` to `android/build/dataLib/src/main/java/com/godot/game/` and `res` to `android/build/dataLib/src/main/res`; move your own edits there. The folder is ignored by Git, so save those edits first.
+- **Upgrading to 4.8**: an export over an older build directory stops with "Invalid build directory". First copy your own edits out of `/android/`, because Git ignores that folder. Then delete it, install the template again, and put the edits back. 4.8 moved `GodotApp.java` to `android/build/dataLib/src/main/java/com/godot/game/` and `res` to `android/build/dataLib/src/main/res`.
 - Ignore `/android/` in `.gitignore`, with the leading slash. An unanchored `android/` also ignores add-on folders such as `addons/sentry/bin/android`.
 - The 4.8 template uses Gradle 8.14.5, which runs on JDK up to 24; JDK 25 needs Gradle 9.1. (4.7.2 used Gradle 8.11.1, up to JDK 23.) Godot asks for JDK 17; JDK 21 worked with the 4.7.2 template. Do not move the JDK past what the template's Gradle supports.
 - Size: a Gradle debug APK came out at 134 MB, against 80 MB without Gradle, for 10 MB more content. Measure the release AAB, not the debug APK, before judging size.

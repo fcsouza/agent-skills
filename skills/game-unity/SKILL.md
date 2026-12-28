@@ -20,7 +20,6 @@ Checked on 2026-12-28. Read `ProjectSettings/ProjectVersion.txt` first: an exist
 
 - **New project: Unity 6.7 LTS** (editor version 6000.7). It shipped on December 9, 2026; the newest patch is 6000.7.1f1 (December 17). Unity promises two years of support, plus one for Enterprise and Industry, and states no end date. This skill's rule: take the newest patch, and stay on 6.3 if a package you need has no 6.7 version yet.
 - **Existing 6.3 LTS project: stay** (newest patch 6000.3.31f1). Unity supports 6.3 until December 2027. Upgrade as a task of its own, because it crosses every change from 6.4 to 6.7 in `references/api-traps.md`.
-- Unity's support page still names 6.3 as the latest LTS. Its Unity 6 releases page and the release list name 6.7.
 - Unity calls Update releases (6.4, 6.5, 6.6) production-ready, but supports each only until the next release ships. Do not start on one.
 - Unity 7.0 is in beta. Unity announced CoreCLR, .NET 10 and C# 14 for it, with a full release targeted for Q1 2027. In 6.7 CoreCLR is experimental, for desktop Players only, and "not suitable for production use". Do not write Unity 7 code for a 6.x project.
 - The language is C# 9.0 on Roslyn, in 6.3, 6.6 and 6.7, with gaps: no init-only setters, covariant returns or module initializers. Records need a hand-declared `System.Runtime.CompilerServices.IsExternalInit`. An agent trained on modern .NET writes C# 10 to 14 by default; it will not compile.
@@ -88,7 +87,7 @@ Use the `unity-cli` skill if it is installed, otherwise https://docs.unity.com/e
 - Batch mode without `-accept-apiupdate` on a project upgraded from an older editor: the API Updater does not run and old code can fail to compile.
 - CI that collects the Editor log from the global path on 6.5 or later: the log moved to `<Project>/Logs/Editor.log`.
 - A static counter, singleton or event that works on the first Play and misbehaves on the second: no domain reload (6.6 and later).
-- A package install that 6.7 refuses: new projects accept only packages signed by Unity, the Asset Store or your own organisation (`references/api-traps.md`).
+- A package install that 6.7 refuses: by default new and upgraded projects accept only packages signed by Unity, by your own organisation, or from the Asset Store (`references/api-traps.md`).
 - `System.Net.WebSockets` or a blocking `UnityWebRequest` loop in a Web build.
 - `JsonUtility` for the server's delta messages: it cannot read dictionaries or free-form objects.
 

@@ -84,7 +84,7 @@ Each page was opened on the date shown. Repository files are cited at the releas
 
 ## Three.js (tag r188) and React Three Fiber (tag v9.8.2)
 
-- three.js README - https://github.com/mrdoob/three.js/blob/r188/README.md - supports: "easy-to-use, lightweight, cross-browser, general-purpose 3D library" (mrdoob/three.js: 118,416 stars) - checked 2026-12-28
+- three.js README - https://github.com/mrdoob/three.js/blob/r188/README.md - supports: "easy-to-use, lightweight, cross-browser, general-purpose 3D library" (mrdoob/three.js: 123,168 stars) - checked 2026-12-28
 - three.js LLM guidance - https://threejs.org/docs/llms.txt - supports: import maps over old CDN script tags; WebGLRenderer as the mature default; WebGPURenderer for TSL - checked 2026-11-14
 - three.js wiki, "Migration Guide" - https://github.com/mrdoob/three.js/wiki/Migration-Guide - supports: `Timer` in core (r179); `RGBELoader` renamed `HDRLoader` (r180); async WebGPURenderer methods deprecated (r181); `Clock` deprecated (r183); `matrixWorldNeedsUpdate` honoured (r185); `Object3D.dispose()` and `super.dispose()` (r186); r188 removals, `LightProbe` and `DEFAULT_MATRIX_AUTO_UPDATE` deprecations - checked 2026-12-28
 - three.js source, Renderer.js and GPUTimer.js - https://github.com/mrdoob/three.js/blob/r188/src/renderers/common/Renderer.js - supports: `resolveTimestampsAsync()` warns that it was removed in r188 and returns null; `Backend.js` warns on `trackTimestamp` - checked 2026-12-28

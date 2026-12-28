@@ -91,7 +91,8 @@ Realism is one choice. For pixel art and flat 2D, skip tone mapping, any anti-al
 - TAA with vertex animation that writes no motion vectors.
 - The HUD drawn before bloom, depth of field or lens effects.
 - Fog, bloom or motion blur that hides an enemy. Readability wins.
-- three.js code written for r187 or older. r188, the version this pack pins, removed `SSRPass`, `GTAOPass`, `SSAOPass`, `SAOPass`, `TAARenderPass`, `Refractor`, `Water2`, `SubsurfaceScatteringShader`, `PoissonDenoiseShader` and `GammaCorrectionShader`, and changed how `ssr()` is wired (`references/reflections.md`). The replacements are in each reference's support table.
+- three.js code written for r187 or older. r188, the version this pack pins, removed `SSRPass`, `GTAOPass`, `SSAOPass`, `SAOPass`, `TAARenderPass`, `Refractor`, `Water2`, `SubsurfaceScatteringShader`, `PoissonDenoiseShader`, `GammaCorrectionShader`, `SavePass` and `ProgressiveLightMap`, and changed how `ssr()` is wired (`references/reflections.md`). The import fails at build time. The support tables name what to use for each effect; `OutputPass` replaces `GammaCorrectionShader`, `ProgressiveLightMapGPU` (WebGPU) replaces `ProgressiveLightMap`, and `SavePass` has no replacement.
+- Mixing r188 recipes into a project pinned to r187, for example for `postprocessing` (`game-client/references/three.md`). There `ssr()` and GPU timing work differently, and the removed passes still exist: read that version's own examples.
 - A look tuned on r187 and carried to r188 unchecked. `AmbientLight` and `HemisphereLight` now add specular, `LightProbe` lights nothing, and ambient occlusion is weaker on bright and metallic surfaces. Compare captures before and after.
 
 ## Files

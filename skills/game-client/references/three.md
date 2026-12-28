@@ -18,7 +18,7 @@ No official page compares them. This skill's rule:
 - Install `three` from npm and use a build tool; the manual calls this the recommended approach. Addons import from `three/addons/...` inside the same package. Import every three.js file from one version: mixed sources can duplicate code or break the app (three.js manual, Installation).
 - `llms.txt` tells agents to load three.js through an import map, never the old script tag. That is the no-bundler path; with Bun or Vite, use the npm package.
 - Types: `bun add -d @types/three@0.188.0`, matching `three`.
-- pmndrs `postprocessing` 6.39.6, the newest release, declares `three` `>= 0.168.0 < 0.188.0`. Bun 1.5.0 installs it beside 0.188.0 without a warning. A chain of bloom, depth of field, vignette, SMAA, tone mapping and god rays rendered on r188 with no shader error (run 2026-12-28), but the author does not support that pair yet. This skill's rule: pin `three` 0.187.0 while a shipped game depends on `postprocessing`, or use three's own passes on 0.188.0.
+- pmndrs `postprocessing` 6.39.6, the newest release, declares `three` `>= 0.168.0 < 0.188.0`. Bun 1.5.0 installs it beside 0.188.0 without a warning. A chain of bloom, depth of field, vignette, SMAA, tone mapping and god rays rendered on r188 with no shader error (run 2026-12-28), but the author does not support that pair yet. This skill's rule: pin `three` and `@types/three` 0.187.0 while a shipped game depends on `postprocessing` or on a package that requires it (n8ao, `@react-three/postprocessing`), or use three's own passes on 0.188.0. The r188 recipes in this pack (`ssr()`, `GPUTimer`) do not apply to a project on 0.187.0.
 - This skill's rule: for plain three.js, Bun's HTML dev server (`bun ./index.html`, see `references/web.md`) is the lighter path; no three.js page covers Bun, so confirm with one `bun build` before you rely on it. For R3F, a React app, keep the Vite setup the React app already uses.
 
 ## Loop and timing
@@ -69,7 +69,7 @@ This skill's rule:
 - `THREE.Clock` (deprecated r183) and an addon import of `Timer` (core since r179).
 - `RGBELoader` is `HDRLoader` since r180.
 - `renderAsync()` on `WebGPURenderer` (deprecated r181).
-- WebGL add-ons that r188 removed: `SSRPass`, `GTAOPass`, `SAOPass`, `SSAOPass`, `TAARenderPass`, `SavePass`, `Refractor`, `Water2`, `ProgressiveLightMap` and shaders such as `GammaCorrectionShader`. The import fails at build time. Replacements: `game-rendering`.
+- WebGL add-ons that r188 removed, such as `SSRPass`, `GTAOPass` and `Refractor`. The list and the replacements are in the pitfalls of `game-rendering`.
 - `LightProbe` (r188): still constructs, warns, and lights nothing. Use `scene.environment` or a probe grid.
 - `new WebGPURenderer({ trackTimestamp: true })` and `resolveTimestampsAsync()` (r188): both only warn now, and the call returns `null`. Use `GPUTimer` (`game-performance`). The Migration Guide does not list this one.
 - `Object3D.DEFAULT_MATRIX_AUTO_UPDATE` and `DEFAULT_MATRIX_WORLD_AUTO_UPDATE` (deprecated r188): set the property on each object.

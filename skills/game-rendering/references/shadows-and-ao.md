@@ -15,7 +15,7 @@ Checked against three r188, Godot 4.8 docs, Unity 6.7 LTS manual and HDRP 17 doc
 | PCF | built in `PCFShadowMap` | built in `PCFShadowMap` | built in soft filtering | built in | built in |
 | PCSS | write it, or drei `<SoftShadows>` | write it | F+ all lights; M omni and spot; C no | no | built in at High quality |
 | Contact shadows (screen space) | write it | add-on `sss()` (`SSSNode`) | F+ only, directional | no | built in |
-| Ambient occlusion (screen space) | n8ao (r188 removed `GTAOPass`, `SAOPass`, `SSAOPass`) | add-on `ao()` (`GTAONode`), `ssao()` | F+ and C built in SSAO; M no | built in SSAO, GTAO (6.7+) | built in GTAO, ray-traced AO |
+| Ambient occlusion (screen space) | n8ao, see below (r188 removed `GTAOPass`, `SAOPass`, `SSAOPass`) | add-on `ao()` (`GTAONode`), `ssao()` | F+ and C built in SSAO; M no | built in SSAO, GTAO (6.7+) | built in GTAO, ray-traced AO |
 | Specular occlusion | built in from `aoMap` | built in from `aoMap` and `ao()` | built in | no | built in |
 | Bent normals | write it | write it | built in `StandardMaterial3D` bent normal map | write it | built in |
 | Capsule shadows | write it | write it | write it | write it | write it |
@@ -86,7 +86,7 @@ Check: low sun on a flat floor and a thin fence show both failures.
 
 ### Ambient occlusion
 What: darkens creases and contacts where indirect light struggles to reach.
-Apply: baked first: an AO map (glTF red channel; three `aoMap`, `aoMapIntensity` in 0..1) or lightmap bake. Add screen-space for moving objects. Godot SSAO affects ambient only unless **Light Affect** is raised. three WebGPU: `ao()` from a pre-pass, applied with `builtinAOContext()` so it dims indirect light only. three WebGL: n8ao. Since r188 `MeshStandardMaterial` AO is multi-bounce, which looks weaker on bright and metallic surfaces: raise the strength of the effect (`scale` on `GTAONode`, `intensity` on `SSAONode`) or darken the baked map, never `aoMapIntensity` above 1.
+Apply: baked first: an AO map (glTF red channel; three `aoMap`, `aoMapIntensity` in 0..1) or lightmap bake. Add screen-space for moving objects. Godot SSAO affects ambient only unless **Light Affect** is raised. three WebGPU: `ao()` from a pre-pass, applied with `builtinAOContext()` so it dims indirect light only. three WebGL: n8ao 2.1.2. It requires `postprocessing`, whose newest release does not declare support for r188; its pass rendered there without a shader error, but read the pin rule in `game-client/references/three.md` before you ship it. Since r188 `MeshStandardMaterial` AO is multi-bounce, which looks weaker on bright and metallic surfaces: raise the strength of the effect (`scale` on `GTAONode`, `intensity` on `SSAONode`) or darken the baked map, never `aoMapIntensity` above 1.
 Best on: interiors, dense props. On mobile web bake it and skip the pass.
 Check: view the AO buffer alone; halos around characters mean radius too large.
 

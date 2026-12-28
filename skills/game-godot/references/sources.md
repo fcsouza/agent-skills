@@ -116,7 +116,7 @@ These lines record what a Godot 4.7.2 Android project found. The pages were name
 ## Added 2026-12-03 from the same project's Play launch
 
 - Godot Engine, `ProjectSettings.xml` at 4.7.2-stable - https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/ProjectSettings.xml - supports: get_setting_with_override applies feature tag overrides; get_setting does not - checked 2026-12-03
-- Godot Docs, "Creating movies" - https://docs.godotengine.org/en/stable/tutorials/animation/creating_movies.html - supports: OGV recommended and editor builds only; AVI MJPEG capped at 4 GB; PNG sequence with WAV; --quit-after N frames; --fixed-fps; Editor > Movie Writer settings; movie feature tag - checked 2026-12-03
+- Godot Docs, "Creating movies" - https://docs.godotengine.org/en/stable/tutorials/animation/creating_movies.html - supports: OGV recommended and editor builds only; AVI MJPEG capped at 4 GB; PNG sequence with WAV; --quit-after N frames; --fixed-fps; Editor > Movie Writer settings; movie feature tag - checked 2026-12-28
 - Godot Engine, `rasterizer_scene_gles3.cpp` and `scene.glsl` at 4.7.2-stable - https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/gles3/rasterizer_scene_gles3.cpp - supports: MAX_LIGHT_DATA_STRUCTS and MAX_FORWARD_LIGHTS come from max_renderable_lights and max_lights_per_object; omni, spot and area light data in the default specialization - checked 2026-12-03
 - Godot Engine, `rasterizer_canvas_gles3.cpp` at 4.7.2-stable - https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/gles3/rasterizer_canvas_gles3.cpp - supports: canvas MAX_LIGHTS set to 64 or 256 from GL_MAX_UNIFORM_BLOCK_SIZE, with no project setting - checked 2026-12-03
 - Google, SwiftShader `Context.h` - https://github.com/google/swiftshader/blob/214ec337a0b2745e6c41fbb3d562fa517122812f/src/OpenGL/libGLESv2/Context.h#L84 - supports: GL_MAX_FRAGMENT_UNIFORM_VECTORS is 261 on legacy SwiftShader GLES - checked 2026-12-03
@@ -131,8 +131,8 @@ The Play Console steps in `play-store.md` (review timing, the quick checks, priv
 
 Added on 2026-12-04:
 
-- Godot Docs, "Control" - https://docs.godotengine.org/en/stable/classes/class_control.html - supports: `mouse_filter` defaults to `MOUSE_FILTER_STOP`; STOP marks events handled, PASS bubbles them to the parent, IGNORE receives none - checked 2026-12-04
-- Godot Docs, "Feature tags" - https://docs.godotengine.org/en/stable/tutorials/export/feature_tags.html - supports: `editor` means running on an editor build - checked 2026-12-04
+- Godot Docs, "Control" - https://docs.godotengine.org/en/stable/classes/class_control.html - supports: `mouse_filter` defaults to `MOUSE_FILTER_STOP`; STOP marks events handled, PASS bubbles them to the parent, IGNORE receives none - checked 2026-12-28
+- Godot Docs, "Feature tags" - https://docs.godotengine.org/en/stable/tutorials/export/feature_tags.html - supports: `editor` means running on an editor build - checked 2026-12-28
 - Google Cloud Help, "Manage OAuth App Branding" - https://support.google.com/cloud/answer/15549049 - supports: the app name and logo show on the consent screen only after brand verification; the app uses only authorized domains - checked 2026-12-04
 - Google for Developers, "Brand verification" - https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification - supports: domains in the home page, privacy and terms links must be authorized domains, verified in Search Console with an account that is an Owner or Editor of the project - checked 2026-12-04
 
