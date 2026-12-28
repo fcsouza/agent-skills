@@ -34,28 +34,48 @@
  *   Add --dry-run to any painting command, or --provider codex|agy.
  */
 
-import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { alphaStats, fail, load, writeRgba } from './image';
-import { inside } from './motion';
+import {
+	type Api,
+	ApiError,
+	apiKey,
+	current,
+	elide,
+	freeName,
+	imagePart,
+	interact,
+	type LogEntry,
+	needBudget,
+	outputs,
+	type Provider,
+	readLog,
+	reserve,
+	saveEntry,
+	sha256,
+	spentUsd,
+	type Step,
+	tokenUsage,
+	updateLog,
+	usageUsd,
+} from './gemini';
+import { inside, NAME } from './paths';
 
 export const MODEL = 'gemini-nano-banana-3';
-export const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 /** USD per million tokens, standard tier, read 2026-12-28. */
-const PRICE = { input: 1.5, text: 7.5, image: 30 };
+const PRICE = { input: 1.5, text: 7.5, media: 30 };
 /** Output tokens of one image by size, from the pricing page. */
 const IMAGE_TOKENS = { '1K': 1120, '2K': 1680, '4K': 3780 } as const;
 /**
  * Thinking tokens to budget for. `medium`: the most seen in live pose-guided
  * calls was 4,531. `minimal` and `high`: from nano-banana-3's runs.
  */
-const THOUGHT_TOKENS = { minimal: 500, medium: 4500, high: 10000 } as const;
+const THOUGHT_TOKENS = { minimal: 500, medium: 5000, high: 10000 } as const;
 const INPUT_IMAGE_TOKENS = 1100;
 
-export type Provider = 'gemini' | 'codex' | 'agy';
-export type Step = 'master' | 'edit' | 'keys' | 'between' | 'icons' | 'clip' | 'import';
 export type ImageSize = keyof typeof IMAGE_TOKENS;
 export type Thinking = keyof typeof THOUGHT_TOKENS;
 export type Facing = 'e' | 'w' | 's' | 'n';
@@ -107,79 +127,8 @@ export interface Picture {
 	size: ImageSize;
 }
 
-export interface LogEntry {
-	id: string;
-	step: Step;
-	provider: Provider;
-	model: string;
-	prompt: string;
-	references: Array<{ file: string; role: string; sha256: string }>;
-	requestSha256: string;
-	interactionId: string | null;
-	files: string[];
-	costUsd: number;
-	estimatedUsd: number;
-	usage?: Record<string, number>;
-	status: 'done' | 'failed';
-	error?: string;
-	warnings?: string[];
-	accepted?: boolean;
-	/** Id of a generated file the API still holds, so a failed download is not paid twice. */
-	remoteFile?: string;
-	at: string;
-}
-
-export interface PaintLog {
-	version: 1;
-	pictures: LogEntry[];
-}
-
 /** Quotes one value for a POSIX shell. The printed commands get pasted and run. */
 export const shq = (value: string): string => `'${value.replaceAll("'", "'\\''")}'`;
-
-/** Move, sheet and drawing names become file names. */
-const NAME = /^[a-z0-9][a-z0-9_-]*$/i;
-
-const logPath = (out: string) => join(out, 'paint-log.json');
-
-/** Every file the log names must lie in `out`: a log can come from someone else. */
-export function readLog(out: string): PaintLog {
-	const file = logPath(out);
-	if (!existsSync(file)) return { version: 1, pictures: [] };
-	const log = JSON.parse(readFileSync(file, 'utf8')) as PaintLog;
-	if (log.version !== 1 || !Array.isArray(log.pictures)) throw new Error(`${file} is not a paint log of version 1`);
-	for (const entry of log.pictures) for (const name of entry.files ?? []) inside(out, name);
-	return log;
-}
-
-export function writeLog(out: string, log: PaintLog) {
-	mkdirSync(out, { recursive: true });
-	const tmp = `${logPath(out)}.tmp`;
-	writeFileSync(tmp, `${JSON.stringify(log, null, '\t')}\n`);
-	renameSync(tmp, logPath(out));
-}
-
-export const spentUsd = (log: PaintLog) => Number(log.pictures.reduce((sum, e) => sum + e.costUsd, 0).toFixed(4));
-
-/** The newest finished entry of a picture whose file is still on disk. */
-export function current(log: PaintLog, out: string, id: string): LogEntry | undefined {
-	return log.pictures.findLast((e) => e.id === id && e.status === 'done' && e.files.every((f) => existsSync(join(out, f))));
-}
-
-export const sha256 = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
-
-export const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
-
-export function imagePart(file: string) {
-	const mime = MIME[extname(file).toLowerCase()];
-	if (!mime) throw new Error(`${file}: use a PNG, JPEG or WebP`);
-	if (!existsSync(file)) throw new Error(`no such file: ${file}`);
-	return { type: 'image', mime_type: mime, data: readFileSync(file).toString('base64') };
-}
-
-/** A request body with the image bytes replaced by their length, for printing. */
-export const elide = (body: unknown) =>
-	JSON.parse(JSON.stringify(body, (key, value) => (key === 'data' ? `<${String(value).length} base64 chars>` : value))) as unknown;
 
 // ---- the prompt -----------------------------------------------------------
 
@@ -188,9 +137,10 @@ const FORBIDDEN: Array<[RegExp, string]> = [
 		/\b(left|right)[ -](hand|arm|leg|foot|feet|knee|elbow|shoulder|fist|boot|glove|hip|thigh)/i,
 		'the painter cannot tell a character\'s left from right: write NEAR (viewer\'s side) or FAR limb',
 	],
-	[/\d\s*(°|deg(ree)?s?\b)/i, 'give no angles: say where the thing points and what it is level with'],
+	[/\d[\s-]*(°|deg(ree)?s?\b)/i, 'give no angles: say where the thing points and what it is level with'],
 	[/checkerboard|(white|black|magenta|solid|plain) background/i, 'do not name a background: the script sets it'],
 	[/#[0-9a-f]{6}\b/i, 'no HEX lists: name colours in words'],
+	[/\b\d+[\s-]*colou?rs?\b/i, 'no colour caps: pixelgrid.ts takes the palette from the approved picture'],
 	[/(pixel|logical)[ -]?(grid|block)|\d+\s*x\s*\d+\s*(pixel|block|grid)/i, 'no pixel grid: the model ignores it, pixelgrid.ts finds the grid later'],
 ];
 
@@ -234,7 +184,7 @@ export function readPlan(file: string): Plan {
 
 /** Throws on the first thing wrong. Reference paths become paths from `root`. */
 export function checkPlan(plan: Plan, root = '.'): Plan {
-	if (!/^[a-z0-9][a-z0-9_-]*$/i.test(plan.name ?? '')) throw new Error("plan.name: letters, digits, '-' and '_' only");
+	if (!NAME.test(plan.name ?? '')) throw new Error("plan.name: letters, digits, '-' and '_' only");
 	if (plan.style !== 'pixel' && plan.style !== 'hd') throw new Error("plan.style is 'pixel' or 'hd'");
 	if (!plan.identity?.trim()) throw new Error('plan.identity is missing: face, hair, body, costume and held items');
 	if (!plan.proportions?.trim()) {
@@ -250,7 +200,7 @@ export function checkPlan(plan: Plan, root = '.'): Plan {
 		const ids = new Set<string>();
 		for (const d of drawings ?? []) {
 			const where = `moves.${move}.${d.id}`;
-			if (!/^[a-z0-9][a-z0-9_-]*$/i.test(d.id ?? '') || ids.has(d.id)) throw new Error(`${where}: each drawing needs its own id`);
+			if (!NAME.test(d.id ?? '') || ids.has(d.id)) throw new Error(`${where}: each drawing needs its own id`);
 			ids.add(d.id);
 			for (const key of ['feet', 'weight', 'hands'] as const) {
 				if (!d.pose && !d[key]?.trim()) throw new Error(`${where}.${key} is missing: one sentence for feet, weight and hands each, or give a pose picture`);
@@ -266,7 +216,7 @@ export function checkPlan(plan: Plan, root = '.'): Plan {
 	return {
 		...plan,
 		moves: Object.fromEntries(moves) as Plan['moves'],
-		references: plan.references?.map((r) => ({ role: r.role, file: resolve(root, r.file) })),
+		references: plan.references?.map((r) => ({ role: r.role, file: inside(root, r.file) })),
 	};
 }
 
@@ -464,7 +414,7 @@ export function sheetPicture(plan: Plan, name: string, transparent: boolean): Pi
 
 export function estimateImageUsd(size: ImageSize, refs: number, thinking: Thinking): number {
 	const tokens = refs * INPUT_IMAGE_TOKENS + 800;
-	return Number(((tokens * PRICE.input + THOUGHT_TOKENS[thinking] * PRICE.text + IMAGE_TOKENS[size] * PRICE.image) / 1e6).toFixed(4));
+	return Number(((tokens * PRICE.input + THOUGHT_TOKENS[thinking] * PRICE.text + IMAGE_TOKENS[size] * PRICE.media) / 1e6).toFixed(4));
 }
 
 export function imageBody(p: Picture, thinking: Thinking) {
@@ -475,101 +425,6 @@ export function imageBody(p: Picture, thinking: Thinking) {
 		generation_config: { thinking_level: thinking },
 	};
 }
-
-export interface Api {
-	baseUrl?: string;
-	keyEnv?: string;
-	/** Seconds for one request. */
-	timeout?: number;
-}
-
-export interface Content {
-	type: string;
-	mime_type?: string;
-	data?: string;
-	uri?: string;
-	text?: string;
-}
-export interface Interaction {
-	id?: string;
-	status?: string;
-	steps?: Array<{ type: string; content?: Content[] }>;
-	usage?: {
-		total_input_tokens?: number;
-		total_thought_tokens?: number;
-		total_output_tokens?: number;
-		output_tokens_by_modality?: Array<{ modality: string; tokens: number }>;
-	};
-	error?: { message?: string };
-}
-
-/** `billed` is false only when the API refused the request, so nothing was charged. */
-export class ApiError extends Error {
-	constructor(
-		message: string,
-		readonly billed: boolean,
-	) {
-		super(message);
-	}
-}
-
-export function apiKey(api: Api): string {
-	const name = api.keyEnv ?? 'GEMINI_API_KEY';
-	const key = process.env[name]?.trim();
-	if (!key) throw new Error(`${name} is empty: the model needs a paid-tier Gemini API key (or use --provider codex, or --dry-run)`);
-	return key;
-}
-
-export async function interact(body: unknown, api: Api): Promise<Interaction> {
-	const key = apiKey(api);
-	const seconds = api.timeout ?? 600;
-	let response: Response;
-	let raw: string;
-	try {
-		response = await fetch(`${api.baseUrl ?? BASE_URL}/interactions`, {
-			method: 'POST',
-			headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
-			body: JSON.stringify(body),
-			signal: AbortSignal.timeout(seconds * 1000),
-		});
-		raw = await response.text();
-	} catch (error) {
-		const why = error instanceof Error && error.name === 'TimeoutError' ? `no answer in ${seconds} s` : String(error);
-		throw new ApiError(`${why}. The call may still be billed.`, true);
-	}
-	// An error for a bad key arrives as a one-item list; the rest as an object.
-	let parsed: Interaction | undefined;
-	try {
-		const value: unknown = JSON.parse(raw);
-		parsed = (Array.isArray(value) ? value[0] : value) as Interaction;
-	} catch {
-		parsed = undefined;
-	}
-	if (!response.ok || !parsed || parsed.error) {
-		const message = parsed?.error?.message ?? raw.slice(0, 200);
-		throw new ApiError(`HTTP ${response.status}: ${message}`, response.status >= 500 || response.ok);
-	}
-	return parsed;
-}
-
-export const outputs = (interaction: Interaction, type: 'image' | 'video'): Content[] =>
-	(interaction.steps ?? []).filter((s) => s.type === 'model_output').flatMap((s) => s.content ?? []).filter((c) => c.type === type);
-
-export function tokenUsage(interaction: Interaction) {
-	const u = interaction.usage;
-	const media = (u?.output_tokens_by_modality ?? [])
-		.filter((m) => m.modality === 'image' || m.modality === 'video')
-		.reduce((sum, m) => sum + m.tokens, 0);
-	return {
-		input: u?.total_input_tokens ?? 0,
-		thought: u?.total_thought_tokens ?? 0,
-		media,
-		text: Math.max(0, (u?.total_output_tokens ?? 0) - media),
-	};
-}
-
-const imageCost = (u: ReturnType<typeof tokenUsage>) =>
-	Number(((u.input * PRICE.input + (u.thought + u.text) * PRICE.text + u.media * PRICE.image) / 1e6).toFixed(4));
 
 // ---- running --------------------------------------------------------------
 
@@ -605,14 +460,6 @@ const hashed = (out: string, refs: Ref[]) =>
 		if (!existsSync(r.file)) throw new Error(`no such reference: ${r.file}`);
 		return { file: relative(out, r.file), role: r.role, sha256: sha256(readFileSync(r.file)) };
 	});
-
-/** A free file name: `<id>.png`, then `<id>.2.png`. Old pictures stay on disk. */
-export function freeName(out: string, id: string, ext: string): string {
-	let name = `${id}${ext}`;
-	for (let n = 2; existsSync(join(out, name)); n += 1) name = `${id}.${n}${ext}`;
-	inside(out, name);
-	return name;
-}
 
 async function inspect(file: string): Promise<string[]> {
 	const image = await load(file);
@@ -671,7 +518,7 @@ export async function run(pictures: Picture[], o: RunOptions): Promise<Result[]>
 		const refs = hashed(o.out, p.refs);
 		const requestSha256 = requestHash(p, refs);
 		if (done && (done.accepted || !o.redo)) {
-			const stale = done.requestSha256 !== requestSha256 && done.provider === 'gemini';
+			const stale = done.requestSha256 !== requestSha256 && done.step !== 'import';
 			results.push({
 				id: p.id,
 				status: done.accepted ? 'accepted' : stale ? 'stale' : 'kept',
@@ -689,15 +536,11 @@ export async function run(pictures: Picture[], o: RunOptions): Promise<Result[]>
 			results.push({ id: p.id, status: 'dry-run', estimatedUsd, request: elide(imageBody(p, thinking)) });
 			continue;
 		}
-		if (!(o.budgetUsd !== undefined && o.budgetUsd > 0)) throw new Error('--budget-usd is required for a live call: the most this folder may cost in all, in US dollars');
-		const spent = spentUsd(log);
-		if (spent + estimatedUsd > o.budgetUsd) {
-			results.push({ id: p.id, status: 'budget', estimatedUsd, note: `stopped: $${spent} spent and this call is about $${estimatedUsd}, over the budget of $${o.budgetUsd}. Run again with a higher --budget-usd to go on.` });
-			break;
-		}
+		needBudget(o.budgetUsd);
 		if (!checked) apiKey(o);
 		checked = true;
 		const entry: LogEntry = {
+			key: randomUUID(),
 			id: p.id,
 			step: o.step,
 			provider,
@@ -712,12 +555,17 @@ export async function run(pictures: Picture[], o: RunOptions): Promise<Result[]>
 			status: 'failed',
 			at: new Date().toISOString(),
 		};
+		const refused = reserve(o.out, entry, o.budgetUsd);
+		if (refused) {
+			results.push({ id: p.id, status: 'budget', estimatedUsd, note: refused });
+			break;
+		}
 		try {
 			const interaction = await interact(imageBody(p, thinking), o);
 			const usage = tokenUsage(interaction);
 			entry.interactionId = interaction.id ?? null;
 			entry.usage = usage;
-			entry.costUsd = usage.media > 0 ? imageCost(usage) : estimatedUsd;
+			entry.costUsd = usage.media > 0 ? usageUsd(usage, PRICE) : estimatedUsd;
 			const image = outputs(interaction, 'image').at(-1);
 			if (!image?.data) {
 				const text = (interaction.steps ?? []).flatMap((s) => s.content ?? []).map((c) => c.text ?? '').join(' ').trim();
@@ -728,32 +576,33 @@ export async function run(pictures: Picture[], o: RunOptions): Promise<Result[]>
 			writeFileSync(join(o.out, name), Buffer.from(image.data, 'base64'));
 			entry.files = [name];
 			entry.status = 'done';
-			entry.warnings = await inspect(join(o.out, name));
-			results.push({ id: p.id, status: 'painted', files: entry.files, costUsd: entry.costUsd, ...(entry.warnings.length ? { warnings: entry.warnings } : {}) });
 		} catch (error) {
 			entry.error = error instanceof Error ? error.message : String(error);
 			// Keep what the answer said it cost; a lost call is counted at the estimate.
 			if (!entry.costUsd && (!(error instanceof ApiError) || error.billed)) entry.costUsd = estimatedUsd;
 			results.push({ id: p.id, status: 'failed', note: entry.error, costUsd: entry.costUsd });
 		}
-		log.pictures.push(entry);
-		writeLog(o.out, log);
+		saveEntry(o.out, entry);
 		if (entry.status === 'failed') break;
+		// After the save: a picture that cannot be read is still paid for.
+		entry.warnings = await inspect(join(o.out, entry.files[0] ?? '')).catch((error: Error) => [`not checked: ${error.message}`]);
+		if (entry.warnings.length) updateLog(o.out, (now) => Object.assign(now.pictures.find((e) => e.key === entry.key) ?? {}, { warnings: entry.warnings }));
+		results.push({ id: p.id, status: 'painted', files: entry.files, costUsd: entry.costUsd, ...(entry.warnings.length ? { warnings: entry.warnings } : {}) });
 	}
 	return results;
 }
 
 /** Marks a picture as approved. It will not be painted again. */
 export function accept(out: string, id: string): LogEntry {
-	const log = readLog(out);
-	const entry = current(log, out, id);
-	if (!entry) throw new Error(`no finished picture '${id}' in ${logPath(out)}`);
-	if (id.startsWith('master')) {
-		for (const other of log.pictures) if (other.id.startsWith('master')) other.accepted = false;
-	}
-	entry.accepted = true;
-	writeLog(out, log);
-	return entry;
+	return updateLog(out, (log) => {
+		const entry = current(log, out, id);
+		if (!entry) throw new Error(`no finished picture '${id}' in the log of ${out}`);
+		if (id.startsWith('master')) {
+			for (const other of log.pictures) if (other.id.startsWith('master')) other.accepted = false;
+		}
+		entry.accepted = true;
+		return entry;
+	});
 }
 
 /** The file of the accepted master, or of the one named by hand. */
@@ -780,15 +629,15 @@ export function pictureFile(out: string, id: string): string {
 
 /** Registers a picture painted outside this script. JPEG and WebP become PNG. */
 export async function importPicture(out: string, id: string, file: string, provider: Provider): Promise<LogEntry> {
-	if (!/^[a-z0-9][a-z0-9_-]*$/i.test(id)) throw new Error("--id: letters, digits, '-' and '_' only");
+	if (!NAME.test(id)) throw new Error("--id: letters, digits, '-' and '_' only");
 	if (!existsSync(file)) throw new Error(`no such file: ${file}`);
-	const log = readLog(out);
-	if (current(log, out, id)?.accepted) throw new Error(`'${id}' is accepted and is not replaced: import under another id`);
+	if (current(readLog(out), out, id)?.accepted) throw new Error(`'${id}' is accepted and is not replaced: import under another id`);
 	const image = await load(file);
 	mkdirSync(out, { recursive: true });
 	const name = freeName(out, id, '.png');
 	writeRgba(image.data, image, join(out, name));
 	const entry: LogEntry = {
+		key: randomUUID(),
 		id,
 		step: 'import',
 		provider,
@@ -803,8 +652,7 @@ export async function importPicture(out: string, id: string, file: string, provi
 		status: 'done',
 		at: new Date().toISOString(),
 	};
-	log.pictures.push(entry);
-	writeLog(out, log);
+	saveEntry(out, entry);
 	return entry;
 }
 
@@ -816,7 +664,7 @@ export async function importPicture(out: string, id: string, file: string, provi
  * writes one drawing per frame into the plan file, in the order given.
  */
 export function addPoses(planFile: string, name: string, frames: string, picks: number[], replace = false): Drawing[] {
-	if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name)) throw new Error("--move: letters, digits, '-' and '_' only");
+	if (!NAME.test(name)) throw new Error("--move: letters, digits, '-' and '_' only");
 	if (!existsSync(planFile)) throw new Error(`no such plan: ${planFile}`);
 	if (picks.length === 0 || picks.some((n) => !(Number.isInteger(n) && n >= 0))) {
 		throw new Error('--pick is a list of frame numbers, such as 30,33,36,39');
@@ -891,11 +739,12 @@ async function main(argv: string[]) {
 	const out = need('out');
 	const provider = opt.provider as Provider;
 	if (!['gemini', 'codex', 'agy'].includes(provider)) throw new Error('--provider is gemini, codex or agy');
-	if (!(opt.thinking && opt.thinking in THOUGHT_TOKENS)) throw new Error('--thinking is minimal, medium or high');
+	if (!(opt.thinking && Object.hasOwn(THOUGHT_TOKENS, opt.thinking))) throw new Error('--thinking is minimal, medium or high');
 	const number = (name: 'budget-usd' | 'timeout' | 'takes' | 'strip') => {
 		if (opt[name] === undefined) return undefined;
 		const value = Number(opt[name]);
 		if (!(value > 0)) throw new Error(`--${name} is a number above 0`);
+		if ((name === 'takes' || name === 'strip') && !Number.isInteger(value)) throw new Error(`--${name} is a whole number`);
 		return value;
 	};
 

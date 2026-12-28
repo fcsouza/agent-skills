@@ -20,8 +20,9 @@
  * - Scale is measured once, on the first frame of the first clip. Pixel art is
  *   resized by nearest or majority vote, HD art by premultiplied area or
  *   bilinear sampling.
- * - Events, boxes, sockets and ticks already in the anim.json are kept for a
- *   clip whose frame count did not change.
+ * - What is already in the anim.json stays: loop, mirrors, `normals`, `emission`,
+ *   and for a clip with the same frame count its ticks, events, boxes and
+ *   sockets. A run that would drop any of it stops, unless `--discard` is given.
  *
  * Units: pixels of the output frame; time in ticks of 1/60 s.
  *
@@ -29,17 +30,18 @@
  *        --clip idle=a.png,b.png --clip run=sheet.png@4x2[:7]
  *        [--height 96 | --scale 0.5] [--hip run] [--air jump]
  *        [--ticks attack=6,3,4,10] [--once die] [--loop cast]
- *        [--mirror run_w=run] [--palette '#1a1420,#ffffff']
+ *        [--mirror run_w=run] [--palette '#1a1420,#ffffff'|file] [--discard]
  */
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { type AnimFile, type Clip, isMirror, isSafeFrameName, isSafeName, validateAnim } from '../boilerplate/anim-types';
 import { components, fail, growMask, load, type Raster, save, writeRgba } from './image';
-import { parseHex, type RGB } from './matte';
-import { inside } from './motion';
-import { lockPalette } from './pixelgrid';
+import type { RGB } from './matte';
+import { readAnim } from './motion';
+import { inside } from './paths';
+import { lockPalette, readPalette } from './pixelgrid';
 
 export type Anchor = 'stance' | 'hip';
 
@@ -67,6 +69,8 @@ export interface BuildOptions {
 	palette?: RGB[];
 	/** The anim.json of an earlier run, to keep what was added by hand. */
 	previous?: AnimFile;
+	/** Allow dropping clips, events, boxes and sockets of `previous`. */
+	discard?: boolean;
 }
 
 /** Starting ticks per frame, by the action in the clip name. */
@@ -397,12 +401,25 @@ export const buildFrames = (options: BuildOptions): Built => {
 	const frame = { w: 2 * half, h: pivot.y + Math.ceil(below + 0.5) + MARGIN };
 
 	const images = new Map<string, Raster>();
-	const file: AnimFile = { version: 1, name, style, tickHz: 60, frame, pivot, clips: {} };
+	const file: AnimFile = {
+		version: 1,
+		name,
+		style,
+		tickHz: 60,
+		frame,
+		pivot,
+		clips: {},
+		...(previous?.emission ? { emission: true } : {}),
+		...(previous?.normals ? { normals: true } : {}),
+	};
+	/** Hand work this run would throw away. */
+	const lost: string[] = [];
 	for (const { clip, frames } of measured) {
 		let placed = frames.map((f) =>
 			place(f.image, scale, Math.round(pivot.x - f.x * scale), Math.round(pivot.y - f.y * scale), frame.w, frame.h, style),
 		);
-		const loop = clip.loop ?? action(clip.name) in TICKS;
+		const old = previous?.clips[clip.name];
+		const loop = clip.loop ?? (old && !isMirror(old) ? old.loop : Object.hasOwn(TICKS, action(clip.name)));
 		if (options.palette) placed = lockPalette(placed, options.palette, { loop });
 		const names = placed.map((image, i) => {
 			const id = `${name}/${clip.name}/${String(i).padStart(2, '0')}`;
@@ -413,7 +430,6 @@ export const buildFrames = (options: BuildOptions): Built => {
 		if (given && given.length !== 1 && given.length !== names.length) {
 			throw new Error(`${clip.name}: ${given.length} ticks for ${names.length} frames`);
 		}
-		const old = previous?.clips[clip.name];
 		const same = old && !isMirror(old) && old.frames.length === names.length ? old : undefined;
 		const built: Clip = {
 			frames: names,
@@ -424,14 +440,19 @@ export const buildFrames = (options: BuildOptions): Built => {
 			...(same?.sockets ? { sockets: same.sockets } : {}),
 		};
 		if (old && !isMirror(old) && !same && (old.events || old.boxes || old.sockets)) {
-			warnings.push(`${clip.name}: the frame count changed, events, boxes and sockets were not kept`);
+			lost.push(`the events, boxes and sockets of '${clip.name}' (its frame count changed)`);
 		}
 		file.clips[clip.name] = built;
 	}
 	for (const [mirror, mirrorOf] of Object.entries(mirrors)) file.clips[mirror] = { mirrorOf };
-	for (const old of Object.keys(previous?.clips ?? {})) {
-		if (!(old in file.clips)) warnings.push(`clip '${old}' of the earlier anim.json is not in this run and was left out`);
+	const left = Object.entries(previous?.clips ?? {}).filter(([old]) => !Object.hasOwn(file.clips, old));
+	for (const [old, clip] of left) {
+		// A mirror needs no pictures, so it stays while its source does.
+		if (isMirror(clip) && Object.hasOwn(file.clips, clip.mirrorOf)) file.clips[old] = clip;
+		else lost.push(`the clip '${old}' (not in this run)`);
 	}
+	if (lost.length && !options.discard) throw new Error(`this run would drop ${lost.join(', ')}. Give every clip, or add --discard`);
+	warnings.push(...lost.map((what) => `dropped ${what}`));
 	if (previous && (previous.frame.w !== frame.w || previous.frame.h !== frame.h)) {
 		warnings.push('the canvas size changed: check boxes and sockets if the scale changed too');
 	}
@@ -484,6 +505,7 @@ if (import.meta.main) {
 				loop: many,
 				mirror: many,
 				palette: { type: 'string' },
+				discard: { type: 'boolean', default: false },
 			},
 		});
 		const [out] = positionals;
@@ -511,18 +533,30 @@ if (import.meta.main) {
 			if (opt.loop.includes(clip.name)) clip.loop = true;
 			clip.ticks = ticks.get(clip.name);
 		}
-		const mirrors = Object.fromEntries(opt.mirror.map((m) => m.split('=') as [string, string]));
-		const number = (value: string | undefined) => (value === undefined ? undefined : Number(value));
+		const mirrors = Object.fromEntries(
+			opt.mirror.map((m) => {
+				const [mirror, source] = m.split('=');
+				if (!mirror || !source) throw new Error(`--mirror '${m}': write <new clip>=<drawn clip>, such as run_w=run`);
+				return [mirror, source] as const;
+			}),
+		);
+		const above = (option: 'height' | 'scale') => {
+			const value = opt[option];
+			if (value === undefined) return undefined;
+			if (!(Number(value) > 0 && Number.isFinite(Number(value)))) throw new Error(`--${option} is a number above 0`);
+			return Number(value);
+		};
 		const json = isSafeName(name) ? join(out, `${name}.anim.json`) : '';
 		const built = buildFrames({
 			name,
 			style,
 			clips,
-			height: number(opt.height),
-			scale: number(opt.scale),
+			height: above('height'),
+			scale: above('scale'),
 			mirrors,
-			palette: opt.palette?.split(',').map(parseHex),
-			previous: json && existsSync(json) ? (JSON.parse(readFileSync(json, 'utf8')) as AnimFile) : undefined,
+			discard: opt.discard,
+			palette: opt.palette === undefined ? undefined : readPalette(opt.palette),
+			previous: json && existsSync(json) ? await readAnim(json) : undefined,
 		});
 		const written = writeFrames(built, out);
 		console.log(

@@ -2,6 +2,7 @@
 // that turns about the vertical axis only, a normal map (OpenGL, y up, as
 // normals.ts writes it) and one frame of an atlas. For a QuadMesh.
 // Contract: frame_uv is offset.xy and size.zw in UV units, origin top left.
+// For HD art change both filter_nearest to filter_linear_mipmap.
 // Checked in a window capture on Godot 4.8, Forward+ renderer.
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;

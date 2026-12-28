@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { readLog, spentUsd } from '../../skills/game-sprites/scripts/gemini';
 import { encodePng } from '../../skills/game-sprites/scripts/image';
 import {
 	accept,
@@ -16,11 +17,9 @@ import {
 	type Plan,
 	pictureFile,
 	readPlan,
-	readLog,
 	run,
 	sheetPicture,
 	shq,
-	spentUsd,
 } from '../../skills/game-sprites/scripts/paint';
 
 const root = mkdtempSync(join(tmpdir(), 'paint-'));
@@ -235,6 +234,43 @@ describe('calls', () => {
 		await expect(run(masterPictures(plan, 1, true), { ...options, keyEnv: 'NO_SUCH_KEY' })).rejects.toThrow('NO_SUCH_KEY is empty');
 	});
 
+	test('a call is logged at its estimate before the answer comes', async () => {
+		const dir = out('early');
+		let during = 0;
+		reply = (body) => {
+			during = spentUsd(readLog(dir));
+			return answer(body);
+		};
+		await run(masterPictures(plan, 1, true), { ...api(), out: dir, step: 'master', budgetUsd: 1 });
+		reply = answer;
+		expect(during).toBeGreaterThan(0);
+		expect(readLog(dir).pictures).toHaveLength(1);
+		expect(readLog(dir).pictures[0]).toMatchObject({ status: 'done' });
+		expect(readLog(dir).pictures[0]?.error).toBeUndefined();
+	});
+
+	test('two runs at once keep both entries and share the budget', async () => {
+		const dir = out('twice');
+		const [a, b, c] = masterPictures(plan, 3, true);
+		const options = { ...api(), out: dir, step: 'master' as const, budgetUsd: 1 };
+		await Promise.all([run([a!], options), run([b!], options)]);
+		expect(readLog(dir).pictures.map((e) => e.id).sort()).toEqual(['master-1', 'master-2']);
+		const spent = spentUsd(readLog(dir));
+		const estimate = readLog(dir).pictures[0]!.estimatedUsd;
+		const tight = { ...options, budgetUsd: spent + estimate * 1.5 };
+		const both = (await Promise.all([run([c!], tight), run([{ ...c!, id: 'master-4' }], tight)])).flat().map((r) => r.status);
+		expect(both.sort()).toEqual(['budget', 'painted']);
+	});
+
+	test('a log whose cost is not a number is refused, so the budget holds', async () => {
+		const dir = out('nan');
+		mkdirSync(dir, { recursive: true });
+		writeFileSync(join(dir, 'paint-log.json'), JSON.stringify({ version: 1, pictures: [{ key: 'k', id: 'x', files: [] }] }));
+		const calls = seen.length;
+		await expect(run(masterPictures(plan, 1, true), { ...api(), out: dir, step: 'master', budgetUsd: 0.0001 })).rejects.toThrow('costUsd');
+		expect(seen.length).toBe(calls);
+	});
+
 	test('codex and agy write a prompt and a command, import brings the picture back', async () => {
 		const dir = out('e');
 		for (const provider of ['codex', 'agy'] as const) {
@@ -247,6 +283,8 @@ describe('calls', () => {
 		writeFileSync(painted, square());
 		await importPicture(dir, 'master-1', painted, 'codex');
 		expect(existsSync(pictureFile(dir, 'master-1'))).toBeTrue();
+		await importPicture(dir, 'master-2', painted, 'gemini');
+		expect((await run(masterPictures(plan, 2, true).slice(1), { ...api(), out: dir, step: 'master' }))[0]?.status).toBe('kept');
 	});
 
 	test('the command line: dry run needs no key, errors are one line', async () => {
@@ -299,7 +337,7 @@ describe('files stay in their folder', () => {
 		mkdirSync(out);
 		symlinkSync(join(elsewhere, 'private.png'), join(out, 'link.png'));
 		for (const file of ['../elsewhere/private.png', join(elsewhere, 'private.png'), 'link.png']) {
-			const entry = { id: 'master-1', step: 'master', status: 'done', accepted: true, files: [file], costUsd: 0 };
+			const entry = { key: 'k', id: 'master-1', step: 'master', status: 'done', accepted: true, files: [file], costUsd: 0 };
 			writeFileSync(join(out, 'paint-log.json'), JSON.stringify({ version: 1, pictures: [entry] }));
 			expect(() => masterFile(out)).toThrow('refused');
 			expect(() => pictureFile(out, 'master-1')).toThrow('refused');

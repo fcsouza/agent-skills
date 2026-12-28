@@ -124,7 +124,17 @@ export function frameAt(clip: Clip, ageTicks: number): number {
 	return index;
 }
 
-export const flipBox = (box: Box): Box => ({ ...box, x: -(box.x + box.w) });
+export type Sample = { frame: string; index: number; flip: boolean; done: boolean };
+
+/** The frame shown `ageTicks` (60 Hz) after a clip started. */
+export function sampleAt(file: AnimFile, name: string, ageTicks: number): Sample {
+	const { clip, flip } = resolveClip(file, name);
+	const index = frameAt(clip, ageTicks);
+	const done = !clip.loop && ageTicks >= (tickStarts(clip).at(-1) as number);
+	return { frame: clip.frames[index] as string, index, flip, done };
+}
+
+export const flipBox = <T extends { x: number; w: number }>(box: T): T => ({ ...box, x: -(box.x + box.w) });
 export const flipSocket = (socket: Socket): Socket => ({
 	...socket,
 	x: -socket.x,
@@ -144,12 +154,16 @@ export const isSafeFrameName = (name: string): boolean => {
 	return steps.length <= 6 && steps.every(isSafeName);
 };
 
-/** Every problem found, as text. An empty list means the file is valid. */
+const BOX_KINDS = new Set<unknown>(['hit', 'hurt', 'block'] satisfies BoxKind[]);
+
+/** Every problem found, as text. An empty list means the file is valid. The file is edited by hand, so types are checked too. */
 export function validateAnim(file: AnimFile): string[] {
 	const errors: string[] = [];
 	if (file.version !== 1) errors.push('version is not 1');
 	if (file.tickHz !== 60) errors.push('tickHz is not 60');
 	if (!(file.frame.w > 0 && file.frame.h > 0)) errors.push('frame size must be positive');
+	if (!Number.isFinite(file.pivot.x) || !Number.isFinite(file.pivot.y)) errors.push('pivot x and y must be numbers');
+	if (Object.values(file.clips).every(isMirror)) errors.push('no drawn clip');
 	if (file.pivot.x < 0 || file.pivot.x > file.frame.w || file.pivot.y < 0 || file.pivot.y > file.frame.h) {
 		errors.push('pivot is outside the frame');
 	}
@@ -159,6 +173,10 @@ export function validateAnim(file: AnimFile): string[] {
 		if (isMirror(clip)) {
 			const source = file.clips[clip.mirrorOf];
 			if (!source || isMirror(source)) errors.push(`${name}: mirrorOf '${clip.mirrorOf}' is not a drawn clip`);
+			continue;
+		}
+		if (!Array.isArray(clip.frames) || !Array.isArray(clip.ticks)) {
+			errors.push(`${name}: frames and ticks must be lists`);
 			continue;
 		}
 		const count = clip.frames.length;
@@ -174,10 +192,13 @@ export function validateAnim(file: AnimFile): string[] {
 		}
 		for (const box of clip.boxes ?? []) {
 			if (!inRange(box.frame)) errors.push(`${name}: a ${box.kind} box names frame ${box.frame}`);
+			if (!BOX_KINDS.has(box.kind)) errors.push(`${name}: '${box.kind}' is not a box kind (hit, hurt, block)`);
+			if (![box.x, box.y, box.w, box.h].every(Number.isFinite)) errors.push(`${name}: a ${box.kind} box needs numbers for x, y, w and h`);
 			if (!(box.w > 0 && box.h > 0)) errors.push(`${name}: a ${box.kind} box has no area`);
 		}
 		for (const [socket, points] of Object.entries(clip.sockets ?? {})) {
 			if (points.length !== count) errors.push(`${name}: socket '${socket}' has ${points.length} entries for ${count} frames`);
+			if (points.some((p) => p && !(Number.isFinite(p.x) && Number.isFinite(p.y)))) errors.push(`${name}: socket '${socket}' needs numbers for x and y`);
 		}
 	}
 	return errors;

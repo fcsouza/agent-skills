@@ -36,3 +36,6 @@ func set_frame(at: Vector2i, mirrored := false) -> void:
 	# Keep the pivot at the node's origin, also when flipped.
 	var pivot_x := frame_size.x - pivot.x if mirrored else pivot.x
 	(mesh as QuadMesh).center_offset = Vector3(frame_size.x / 2.0 - pivot_x, pivot.y - frame_size.y / 2.0, 0.0) * units_per_pixel
+	# The shader turns the plane, so the flat mesh box would cull it, and its shadow, at a screen edge.
+	var reach := (frame_size.x / 2.0 + absf(frame_size.x / 2.0 - pivot_x)) * units_per_pixel
+	custom_aabb = AABB(Vector3(-reach, (pivot.y - frame_size.y) * units_per_pixel, -reach), Vector3(2.0 * reach, frame_size.y * units_per_pixel, 2.0 * reach))

@@ -28,7 +28,8 @@ import {
 	validateAnim,
 } from '../boilerplate/anim-types';
 import { encodePng, fail, load, type Raster, save, usageError, writeRgba } from './image';
-import { inside, loadFrame, readAnim } from './motion';
+import { loadFrame, readAnim } from './motion';
+import { inside } from './paths';
 
 export const MAX_ATLAS = 4096;
 const PADDING = 2;
@@ -178,8 +179,11 @@ export function combat(file: AnimFile, tickRate = 60): Combat {
 		if (clip.loop && !Number.isInteger((total * tickRate) / file.tickHz)) {
 			warnings.push(`${name}: the loop is not a whole number of server ticks, so it drifts: keep the server on 60 Hz ages`);
 		}
+		const length = at(total);
+		// The last frame can start after the last server tick: it then shares that tick.
+		const tickOf = (frame: number) => Math.min(at(starts[frame] as number), length - 1);
 		const boxes = (clip.boxes ?? []).map((box) => {
-			const from = at(starts[box.frame] as number);
+			const from = tickOf(box.frame);
 			let to = at(starts[box.frame + 1] as number);
 			if (to <= from) {
 				to = from + 1;
@@ -190,10 +194,10 @@ export function combat(file: AnimFile, tickRate = 60): Combat {
 		});
 		clips[name] = {
 			loop: clip.loop,
-			length: at(total),
-			events: (clip.events ?? []).map((e) => ({ tick: at(starts[e.frame] as number), name: e.name })),
+			length,
+			events: (clip.events ?? []).map((e) => ({ tick: tickOf(e.frame), name: e.name })),
 			boxes,
-			flipped: boxes.map((box) => ({ ...box, x: -(box.x + box.w) })),
+			flipped: boxes.map(flipBox),
 		};
 	}
 	return {
@@ -298,6 +302,10 @@ export function fromAseprite(data: AsepriteExport, name: string, previous?: Anim
 	if (!isSafeName(name)) throw new Error(`name '${name}' is not safe as a file name`);
 	for (const tag of tags) {
 		if (!isSafeName(tag.name)) throw new Error(`tag name '${tag.name}' is not safe as a file name`);
+		// Without case: `Run` and `run` are one folder on macOS and Windows.
+		if (tags.some((other) => other !== tag && other.name?.toLowerCase() === tag.name.toLowerCase())) {
+			throw new Error(`two tags are named '${tag.name}': give each clip its own name`);
+		}
 	}
 	const slice = data.meta.slices?.find((s) => s.name === 'pivot')?.keys?.[0];
 	const slicePivot = slice && {
@@ -378,6 +386,14 @@ export async function importAseprite(exportPath: string, animPath: string, root:
 	// Every target is checked before the first write.
 	const animTarget = inside(dirname(animPath), basename(animPath));
 	const targets = new Map([...source.keys()].map((frame) => [frame, inside(root, `${frame}.png`)]));
+	for (const index of source.values()) {
+		const { frame: from, spriteSourceSize: at } = frames[index] as AsepriteFrame;
+		const fits = (x: number, y: number, width: number, height: number) =>
+			[x, y, from.w, from.h].every((n) => Number.isInteger(n) && n >= 0) && x + from.w <= width && y + from.h <= height;
+		if (!fits(from.x, from.y, sheet.width, sheet.height) || !fits(at.x, at.y, w, h)) {
+			throw new Error(`frame ${index} lies outside ${image} or the canvas: export the sheet and the JSON together`);
+		}
+	}
 	for (const [frame, index] of source) {
 		const { frame: from, spriteSourceSize: at } = frames[index] as AsepriteFrame;
 		const pixels = Buffer.alloc(w * h * 4);

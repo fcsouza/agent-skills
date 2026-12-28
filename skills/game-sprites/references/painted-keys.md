@@ -18,8 +18,8 @@ A move is a few drawings held for chosen times. The painter draws the key drawin
 ## Paint them
 
 ```bash
-bun paint.ts keys --plan smith.json --out art/smith --move attack --budget-usd 2
-bun paint.ts keys --plan smith.json --out art/smith --move walk --strip 3 --budget-usd 2
+bun scripts/paint.ts keys --plan smith.json --out art/smith --move attack --budget-usd 2
+bun scripts/paint.ts keys --plan smith.json --out art/smith --move walk --strip 3 --budget-usd 2
 ```
 
 - **One picture per drawing** (default). Best on large figures, weapons and blows.
@@ -36,14 +36,14 @@ bun paint.ts keys --plan smith.json --out art/smith --move walk --strip 3 --budg
 
 ```bash
 # 1. A run clip from the HD still of the same character.
-bun clip.ts --still art/hd/master-2.png --plan smith-hd.json --name run --loop --fps 24 \
+bun scripts/clip.ts --still art/hd/master-2.png --plan smith-hd.json --name run --loop --fps 24 \
   --action "runs in place as on a treadmill, clear alternating strides with a brief flight" --out art/hd --budget-usd 2
 # 2. Find one cycle in the middle of the clip.
-bun motion.ts take art/hd/frames/run --min 8 --max 48
+bun scripts/motion.ts take art/hd/frames/run --min 8 --max 48
 # 3. Its "keep" lists one cycle. Take 8 frames evenly from it (24 frames: every third) as drawings.
-bun paint.ts poses --plan smith.json --move run --frames art/hd/frames/run --pick 36,39,42,45,48,51,54,57
+bun scripts/paint.ts poses --plan smith.json --move run --frames art/hd/frames/run --pick 36,39,42,45,48,51,54,57
 # 4. Paint them from the pixel master.
-bun paint.ts keys --plan smith.json --out art/smith --move run --budget-usd 2
+bun scripts/paint.ts keys --plan smith.json --out art/smith --move run --budget-usd 2
 ```
 
 `poses` copies the frames to `poses/run/` beside the plan and writes `{ "id", "pose" }` drawings into it. It rewrites the plan file with tab indents. A drawing with a `pose` needs no sentences; add `hands` or `also` only for what the frame does not show. Drawings with a pose are painted one a picture.
@@ -84,7 +84,7 @@ Ticks are starting values. Watch the move at game size and change them.
 - **What.** One drawing halfway between two keys.
 
 ```bash
-bun paint.ts between --plan smith.json --out art/smith --move attack --after 03 --before 04 \
+bun scripts/paint.ts between --plan smith.json --out art/smith --move attack --after 03 --before 04 \
   --say "The hammer is level above the head, both elbows bent, the NEAR foot just lifted." --budget-usd 2
 ```
 
@@ -96,7 +96,7 @@ bun paint.ts between --plan smith.json --out art/smith --move attack --after 03 
 ## Repair one drawing
 
 ```bash
-bun paint.ts edit --plan smith.json --out art/smith --id attack-03 --change "the FAR hand is closed round the handle, below the NEAR hand" --budget-usd 2
+bun scripts/paint.ts edit --plan smith.json --out art/smith --id attack-03 --change "the FAR hand is closed round the handle, below the NEAR hand" --budget-usd 2
 ```
 
 - Edit the one wrong drawing. Do not paint the move again.

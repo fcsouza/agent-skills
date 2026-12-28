@@ -36,7 +36,7 @@ Never ask for a whole walk cycle in one picture. The usual result is the same le
 5. **Pixel art only:** `scripts/pixelgrid.ts` finds the painted grid and makes true 1x pixels. It refuses a picture that is not pixel art.
 6. **Frames.** `scripts/frames.ts` gives every frame one scale, one canvas and one foot point, and writes `<name>.anim.json`.
 7. **Time and hits.** Edit ticks, events, boxes and sockets in that file. Whole ticks of 1/60 s.
-8. **Check.** `scripts/motion.ts` measures loop seam, foot slide and jumps in size. `scripts/review.ts` opens a local gallery. Look at hands, face and weapon yourself: no script can.
+8. **Check.** `scripts/motion.ts` measures loop seam, foot slide and jumps in size. `scripts/review.ts` serves a local gallery and prints its address. Look at hands, face and weapon yourself: no script can.
 9. **Pack.** `scripts/pack.ts` writes the atlas, the engine files and `combat.json`.
 
 ## Rules
@@ -82,7 +82,7 @@ Never ask for a whole walk cycle in one picture. The usual result is the same le
 - `boilerplate/UnitySpriteImporter.cs`, `boilerplate/Billboard.cs`: copy into a Unity project. Checked against the docs only.
 - `boilerplate/lit-billboard.ts`, `boilerplate/lit_sprite.gdshader`, `boilerplate/lit_sprite.gd`: copy for lit sprites with shadows in three.js and Godot.
 
-Scripts run with Bun and have no dependencies: `paint.ts`, `clip.ts`, `matte.ts`, `pixelgrid.ts`, `frames.ts`, `motion.ts`, `pack.ts`, `review.ts`, `autotile.ts`, `normals.ts`, in `scripts/`. Each one lists its commands at the top. `clip.ts` needs ffmpeg. `NOTICE.md` holds the licence of the code they are ported from.
+Commands are written from the project folder: `scripts/` stands for this skill's own `scripts/`. Scripts run with Bun and have no dependencies: `paint.ts`, `clip.ts`, `matte.ts`, `pixelgrid.ts`, `frames.ts`, `motion.ts`, `pack.ts`, `review.ts`, `autotile.ts`, `normals.ts`, in `scripts/`. Each one lists its commands at the top. `clip.ts` needs ffmpeg. `NOTICE.md` holds the licence of the code they are ported from.
 
 ## Related skills
 

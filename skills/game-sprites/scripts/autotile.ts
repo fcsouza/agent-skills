@@ -603,8 +603,9 @@ async function main(): Promise<object> {
 	const proof = prove(set, lower, upper, cols, rows, options.seed);
 	if (proof.wrong > 0) throw new Error(`seam proof failed: ${proof.wrong} of ${proof.pixels} pixels differ`);
 	const broken: Options = { ...options, detune: true };
-	const control = prove(buildTiles(lower, upper, broken), lower, upper, cols, rows, options.seed);
-	if (control.wrong === 0) throw new Error('the control passed: this proof cannot see a broken seam with this style');
+	// Straight borders have no noise to detune, so there is no control to run.
+	const control = style.warp > 0 ? prove(buildTiles(lower, upper, broken), lower, upper, cols, rows, options.seed) : undefined;
+	if (control?.wrong === 0) throw new Error('the control passed: this proof cannot see a broken seam with this style');
 	const pad = number(opt.pad, '--pad');
 	const sheet = atlas(set, pad);
 	const { tsj, json } = describe(set, pad, opt.name, 'atlas.png');
@@ -620,7 +621,7 @@ async function main(): Promise<object> {
 		straight_run_px: set.corner,
 		seam: { lower: wrapSeam(lower), upper: wrapSeam(upper) },
 		proof: { pixels: proof.pixels, wrong: proof.wrong },
-		control_wrong: control.wrong,
+		control_wrong: control?.wrong ?? null,
 	};
 }
 

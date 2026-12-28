@@ -44,9 +44,9 @@ A drawing may have `"pose": "frame.png"` in place of the three sentences. `style
 - **How.**
 
 ```bash
-bun paint.ts master --plan smith.json --out art/smith --budget-usd 1
-bun paint.ts accept --out art/smith --id master-2
-bun paint.ts edit --plan smith.json --out art/smith --id master-2 --change "the apron is dark green" --budget-usd 1
+bun scripts/paint.ts master --plan smith.json --out art/smith --budget-usd 1
+bun scripts/paint.ts accept --out art/smith --id master-2
+bun scripts/paint.ts edit --plan smith.json --out art/smith --id master-2 --change "the apron is dark green" --budget-usd 1
 ```
 
 Three takes, look at all of them, accept one. To fix a flaw, edit that picture with one change per call. Do not roll again: a new take changes things you liked. The edit is a new picture (`master-2-edit1`); accept it if it is better.

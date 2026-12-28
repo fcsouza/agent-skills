@@ -15,11 +15,12 @@
 // which turns around the anchor. For pixel art, load the atlas with
 // `data: { scaleMode: 'nearest' }` or set TextureStyle.defaultOptions.scaleMode.
 
-import { type AnimFile, type Clip, clipMs, frameAt, resolveClip, tickStarts } from './anim-types';
+import { type AnimFile, type Clip, clipMs, resolveClip, type Sample, sampleAt } from './anim-types';
 
 export interface PixiClipSprite {
 	textures: unknown;
 	loop: boolean;
+	readonly playing: boolean;
 	updateAnchor: boolean;
 	scale: { x: number; y: number };
 	onFrameChange?: ((frame: number) => void) | null;
@@ -43,7 +44,7 @@ export function clipFrames<T>(file: AnimFile, textures: Record<string, T>, name:
 	});
 }
 
-/** Events of every frame after `from` up to and including `to`, so a long tick loses none. */
+/** Events of every frame after `from` up to and including `to`, so a long tick loses none. `from` -1 is the start. */
 function eventsAfter(clip: Clip, from: number, to: number): string[] {
 	const names: string[] = [];
 	const count = clip.frames.length;
@@ -55,7 +56,14 @@ function eventsAfter(clip: Clip, from: number, to: number): string[] {
 	return names;
 }
 
-/** Play a clip by its name, mirrored clips included. `onEvent` is for sound and effects only. */
+/** What playClip started last on a sprite. */
+const started = new WeakMap<PixiClipSprite, string>();
+
+/**
+ * Play a clip by its name, mirrored clips included. A repeated call while the
+ * clip plays does nothing, so it can run every tick. `onEvent` is for sound and
+ * effects only.
+ */
 export function playClip<T>(
 	sprite: PixiClipSprite,
 	file: AnimFile,
@@ -64,29 +72,22 @@ export function playClip<T>(
 	onEvent?: (event: string, clip: string) => void,
 ): void {
 	const { clip, flip } = resolveClip(file, name);
+	const key = `${file.name}/${name}`;
+	if (sprite.playing && started.get(sprite) === key) return;
+	started.set(sprite, key);
 	let previous = -1;
 	sprite.updateAnchor = true;
 	sprite.scale.x = Math.abs(sprite.scale.x) * (flip ? -1 : 1);
 	sprite.loop = clip.loop;
 	// Set before `textures`, which already reports frame 0.
 	sprite.onFrameChange = (frame) => {
-		const from = previous < 0 ? (frame + clip.frames.length - 1) % clip.frames.length : previous;
+		const events = eventsAfter(clip, previous, frame);
 		previous = frame;
-		for (const event of eventsAfter(clip, from, frame)) onEvent?.(event, name);
+		for (const event of events) onEvent?.(event, name);
 	};
 	shown.delete(sprite);
 	sprite.textures = clipFrames(file, textures, name);
 	sprite.play();
-}
-
-export type Sample = { frame: string; index: number; flip: boolean; done: boolean };
-
-/** The frame shown `ageTicks` (60 Hz) after a clip started. */
-export function sampleAt(file: AnimFile, name: string, ageTicks: number): Sample {
-	const { clip, flip } = resolveClip(file, name);
-	const index = frameAt(clip, ageTicks);
-	const done = !clip.loop && ageTicks >= (tickStarts(clip).at(-1) as number);
-	return { frame: clip.frames[index] as string, index, flip, done };
 }
 
 const shown = new WeakMap<PixiClipSprite, string>();
@@ -105,6 +106,7 @@ export function showAt<T>(
 	const sample = sampleAt(file, name, ageTicks);
 	const source = resolveClip(file, name).clip.frames.join();
 	sprite.onFrameChange = null;
+	started.delete(sprite);
 	sprite.updateAnchor = true;
 	sprite.scale.x = Math.abs(sprite.scale.x) * (sample.flip ? -1 : 1);
 	if (shown.get(sprite) !== source) {

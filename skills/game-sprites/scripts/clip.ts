@@ -28,13 +28,13 @@
  *     [--fix "..."]... [--pin-end] [--key magenta|green] [--video made.mp4] [--redo] [--dry-run]
  */
 
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fail, load, type Raster, type Size, writeRgba } from './image';
 import { softMatte } from './matte';
-import { inside } from './motion';
 import {
 	type Api,
 	ApiError,
@@ -46,21 +46,22 @@ import {
 	imagePart,
 	interact,
 	type LogEntry,
-	lint,
+	needBudget,
 	outputs,
-	type Plan,
 	readLog,
-	readPlan,
+	reserve,
+	saveEntry,
 	sha256,
-	shq,
 	spentUsd,
 	tokenUsage,
-	writeLog,
-} from './paint';
+	usageUsd,
+} from './gemini';
+import { lint, type Plan, readPlan, shq } from './paint';
+import { inside, NAME } from './paths';
 
 export const VIDEO_MODEL = 'gemini-omni-1.2-flash';
 /** USD per million tokens, read 2026-12-28. */
-const PRICE = { input: 1.5, text: 9, video: 12 };
+const PRICE = { input: 1.5, text: 9, media: 12 };
 /** Video output tokens per second, from the pricing page. */
 const TOKENS_PER_SECOND = { '360p': 1931, '720p': 5792, '1080p': 8688, '4k': 17376 } as const;
 const HEIGHT = { '360p': 360, '720p': 720, '1080p': 1080, '4k': 2160 } as const;
@@ -174,7 +175,7 @@ export function videoBody(c: ClipRequest, padded: string, aspect: Aspect) {
 export function estimateClipUsd(seconds: number, resolution: Resolution): number {
 	const input = 3000 * PRICE.input;
 	const thought = 2000 * PRICE.text;
-	return Number(((input + thought + seconds * TOKENS_PER_SECOND[resolution] * PRICE.video) / 1e6).toFixed(4));
+	return Number(((input + thought + seconds * TOKENS_PER_SECOND[resolution] * PRICE.media) / 1e6).toFixed(4));
 }
 
 /** The docs' limits: whole seconds, 3 to 10 with a last frame, 3 to 15 without. */
@@ -186,21 +187,24 @@ export function checkSeconds(seconds: number, pinned: boolean) {
 }
 
 /** Waits for an uploaded result to be ready, then saves it. The key only goes to the API's own host. */
+/** The API no longer has this file, or never finished it. */
+class GoneError extends Error {}
+
 export async function download(fileId: string, to: string, api: Api, pollMs = 5000): Promise<void> {
 	const base = api.baseUrl ?? BASE_URL;
 	const headers = { 'x-goog-api-key': apiKey(api) };
 	const limit = Date.now() + (api.timeout ?? 600) * 1000;
 	for (;;) {
 		const response = await fetch(`${base}/files/${fileId}`, { headers, signal: AbortSignal.timeout(60_000) });
-		if (!response.ok) throw new Error(`file ${fileId}: HTTP ${response.status}: ${(await response.text()).slice(0, 200)}`);
+		if (!response.ok) throw new (response.status === 404 ? GoneError : Error)(`file ${fileId}: HTTP ${response.status}: ${(await response.text()).slice(0, 200)}`);
 		const { state } = (await response.json()) as { state?: string };
 		if (state === 'ACTIVE') break;
-		if (state === 'FAILED') throw new Error(`file ${fileId}: generation failed`);
+		if (state === 'FAILED') throw new GoneError(`file ${fileId}: generation failed`);
 		if (Date.now() > limit) throw new Error(`file ${fileId} is still ${state}; run again to fetch it without paying again`);
 		await Bun.sleep(pollMs);
 	}
 	const video = await fetch(`${base}/files/${fileId}:download?alt=media`, { headers, signal: AbortSignal.timeout(300_000) });
-	if (!video.ok) throw new Error(`download ${fileId}: HTTP ${video.status}`);
+	if (!video.ok) throw new (video.status === 404 ? GoneError : Error)(`download ${fileId}: HTTP ${video.status}`);
 	writeFileSync(to, Buffer.from(await video.arrayBuffer()));
 }
 
@@ -229,13 +233,10 @@ export async function generate(c: ClipRequest, padded: string, aspect: Aspect, o
 	let costUsd = 0;
 	if (!entry) {
 		const estimatedUsd = estimateClipUsd(c.seconds, c.resolution);
-		if (!(o.budgetUsd !== undefined && o.budgetUsd > 0)) throw new Error('--budget-usd is required for a live call: the most this folder may cost in all, in US dollars');
-		const spent = spentUsd(log);
-		if (spent + estimatedUsd > o.budgetUsd) {
-			throw new Error(`stopped: $${spent} spent and this clip is about $${estimatedUsd}, over the budget of $${o.budgetUsd}`);
-		}
+		needBudget(o.budgetUsd);
 		apiKey(o);
 		entry = {
+			key: randomUUID(),
 			id,
 			step: 'clip',
 			provider: 'gemini',
@@ -250,13 +251,14 @@ export async function generate(c: ClipRequest, padded: string, aspect: Aspect, o
 			status: 'failed',
 			at: new Date().toISOString(),
 		} satisfies LogEntry;
-		log.pictures.push(entry);
+		const refused = reserve(o.out, entry, o.budgetUsd);
+		if (refused) throw new Error(refused);
 		try {
 			const interaction = await interact(body, o);
 			entry.interactionId = interaction.id ?? null;
 			const usage = tokenUsage(interaction);
 			entry.usage = usage;
-			if (usage.media > 0) entry.costUsd = Number(((usage.input * PRICE.input + (usage.thought + usage.text) * PRICE.text + usage.media * PRICE.video) / 1e6).toFixed(4));
+			if (usage.media > 0) entry.costUsd = usageUsd(usage, PRICE);
 			const result = outputs(interaction, 'video').at(-1);
 			inline = result?.data;
 			entry.remoteFile = /files\/([A-Za-z0-9_-]+)/.exec(result?.uri ?? '')?.[1];
@@ -264,22 +266,34 @@ export async function generate(c: ClipRequest, padded: string, aspect: Aspect, o
 		} catch (error) {
 			entry.error = error instanceof Error ? error.message : String(error);
 			if (error instanceof ApiError && !error.billed) entry.costUsd = 0;
-			writeLog(o.out, log);
+			saveEntry(o.out, entry);
 			throw error;
 		}
 		costUsd = entry.costUsd;
 		// On disk before the download, so a broken download does not lose the paid result.
-		writeLog(o.out, log);
+		saveEntry(o.out, entry);
 	}
 	mkdirSync(dir, { recursive: true });
 	// A retake gets its own file: earlier takes stay to be compared.
 	const video = join(dir, freeName(dir, 'clip', '.mp4'));
 	if (inline) writeFileSync(video, Buffer.from(inline, 'base64'));
-	else await download(entry.remoteFile ?? '', video, o, o.pollMs);
+	else {
+		try {
+			await download(entry.remoteFile ?? '', video, o, o.pollMs);
+		} catch (error) {
+			if (error instanceof GoneError) {
+				// Nothing left to fetch: the next run asks for a new clip. The cost stays.
+				entry.remoteFile = undefined;
+				entry.error = error.message;
+				saveEntry(o.out, entry);
+			}
+			throw error;
+		}
+	}
 	entry.status = 'done';
 	entry.error = undefined;
 	entry.files = [relative(o.out, video)];
-	writeLog(o.out, log);
+	saveEntry(o.out, entry);
 	return { video, status: 'generated', costUsd };
 }
 
@@ -301,13 +315,14 @@ const difference = (a: Raster, b: Raster) => {
 
 /** A last frame closer than this to the first is the same pose again. Starting value. */
 const SAME_POSE = 2;
+const MAX_FPS = 24;
 
 const numbered = (dir: string) => readdirSync(dir).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10));
 
 /** Crops the pad away and writes `NN.png` at the still's size, `fps` a second. */
 export async function extractFrames(video: string, dir: string, pad: Pad, fps: number, loop: boolean): Promise<string[]> {
 	if (!existsSync(video)) throw new Error(`no such video: ${video}`);
-	if (!(fps > 0 && fps <= 24)) throw new Error('--fps is above 0 and at most 24, the rate of the clip');
+	if (!(fps > 0 && fps <= MAX_FPS)) throw new Error(`fps is above 0 and at most ${MAX_FPS}, the rate of the clip`);
 	rmSync(dir, { recursive: true, force: true });
 	mkdirSync(dir, { recursive: true });
 	const { canvas, still } = pad;
@@ -372,12 +387,24 @@ async function main(argv: string[]) {
 		return value;
 	};
 	const name = need('name');
-	if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name)) throw new Error("--name: letters, digits, '-' and '_' only");
-	if (!(opt.resolution && opt.resolution in TOKENS_PER_SECOND)) throw new Error('--resolution is 360p, 720p, 1080p or 4k');
-	if (!(opt.key && opt.key in KEYS)) throw new Error('--key is magenta or green (green for a purple or pink character)');
+	if (!NAME.test(name)) throw new Error("--name: letters, digits, '-' and '_' only");
+	if (!(opt.resolution && Object.hasOwn(TOKENS_PER_SECOND, opt.resolution))) throw new Error('--resolution is 360p, 720p, 1080p or 4k');
+	if (!(opt.key && Object.hasOwn(KEYS, opt.key))) throw new Error('--key is magenta or green (green for a purple or pink character)');
 	const pinned = Boolean(opt.loop || opt['pin-end']);
 	const seconds = Number(opt.seconds);
 	checkSeconds(seconds, pinned);
+	const above = (option: 'budget-usd' | 'timeout' | 'fps') => {
+		const value = opt[option];
+		if (value === undefined) return undefined;
+		if (!(Number(value) > 0)) throw new Error(`--${option} is a number above 0`);
+		return Number(value);
+	};
+	const budgetUsd = above('budget-usd');
+	const timeout = above('timeout');
+	const fps = above('fps') ?? 0;
+	// Before any call is paid for.
+	if (fps > MAX_FPS) throw new Error(`--fps is at most ${MAX_FPS}, the rate of the clip`);
+	if (!opt['dry-run'] && !Bun.which('ffmpeg')) throw new Error('ffmpeg is not on PATH');
 	const out = need('out');
 	const plan = opt.plan ? readPlan(opt.plan) : undefined;
 	const request: ClipRequest = {
@@ -405,13 +432,13 @@ async function main(argv: string[]) {
 		? { video: opt.video, status: 'given', costUsd: 0 }
 		: await generate(request, padded, pad.aspect, {
 				out,
-				budgetUsd: opt['budget-usd'] === undefined ? undefined : Number(opt['budget-usd']),
+				budgetUsd,
 				redo: opt.redo,
 				keyEnv: opt['key-env'],
-				timeout: opt.timeout === undefined ? undefined : Number(opt.timeout),
+				timeout,
 			});
 	if (made.status === 'stale') warnings.push('the request changed since this clip was made: add --redo to pay for a new take');
-	const raw = await extractFrames(made.video, join(dir, 'raw'), pad, Number(opt.fps), request.loop);
+	const raw = await extractFrames(made.video, join(dir, 'raw'), pad, fps, request.loop);
 	const frames = inside(out, `frames/${name}`);
 	const matte = await matteFrames(raw, frames, request.key);
 	return {

@@ -15,7 +15,7 @@ import {
 	videoBody,
 } from '../../skills/game-sprites/scripts/clip';
 import { encodePng, load } from '../../skills/game-sprites/scripts/image';
-import { readLog, spentUsd } from '../../skills/game-sprites/scripts/paint';
+import { readLog, spentUsd } from '../../skills/game-sprites/scripts/gemini';
 
 const root = mkdtempSync(join(tmpdir(), 'clip-'));
 const still = join(root, 'still.png');
@@ -34,6 +34,7 @@ const request: ClipRequest = {
 
 const seen: Array<{ path: string; body?: { input: Array<{ type: string; data?: string }>; response_format: Record<string, string> } }> = [];
 let downloadWorks = true;
+let state = '';
 let server: ReturnType<typeof Bun.serve>;
 const api = () => ({ baseUrl: `http://localhost:${server.port}/v1beta`, keyEnv: 'CLIP_TEST_KEY', pollMs: 1 });
 
@@ -68,6 +69,7 @@ beforeAll(async () => {
 			}
 			seen.push({ path });
 			if (path.endsWith(':download')) return downloadWorks ? new Response(Bun.file(video)) : new Response('gone', { status: 500 });
+			if (state) return Response.json({ state });
 			return Response.json({ state: ++polls === 1 ? 'PROCESSING' : 'ACTIVE' });
 		},
 	});
@@ -129,6 +131,20 @@ test('generate: budget, poll, download from our host, log, resume', async () => 
 	expect(seen).toHaveLength(calls);
 });
 
+test('a clip the API could not finish is asked for again, and both are counted', async () => {
+	const out = join(root, 'failed');
+	const padded = join(root, 'padded.png');
+	const posts = () => seen.filter((s) => s.body).length;
+	const before = posts();
+	state = 'FAILED';
+	await expect(generate(request, padded, '16:9', { ...api(), out, budgetUsd: 1 })).rejects.toThrow('generation failed');
+	state = '';
+	expect((await generate(request, padded, '16:9', { ...api(), out, budgetUsd: 1 })).status).toBe('generated');
+	expect(posts()).toBe(before + 2);
+	expect(readLog(out).pictures.map((e) => e.status)).toEqual(['failed', 'done']);
+	expect(readLog(out).pictures.every((e) => e.costUsd > 0)).toBeTrue();
+});
+
 test('ffmpeg: crop back to the still, chosen rate, loop, matte', async () => {
 	const pad = await padStill(still, join(root, 'padded.png'), 'magenta', '360p');
 	const raw = await extractFrames(video, join(root, 'raw'), pad, 6, false);
@@ -150,6 +166,16 @@ test('ffmpeg: crop back to the still, chosen rate, loop, matte', async () => {
 	expect(alpha(88)).toBeGreaterThan(200);
 	expect(alpha(92)).toBe(0);
 	expect(existsSync(join(root, 'frames/17.png'))).toBeTrue();
+});
+
+test('bad numbers stop the run before any call', () => {
+	const script = join(import.meta.dir, '../../skills/game-sprites/scripts/clip.ts');
+	for (const [option, value] of [['timeout', 'abc'], ['fps', '60'], ['budget-usd', '-1'], ['resolution', 'constructor']]) {
+		const run = Bun.spawnSync([process.execPath, script, '--still', still, '--name', 'walk', '--action', 'walks in place with clear steps', '--out', join(root, 'bad'), `--${option}`, value!]);
+		expect([option, run.exitCode]).toEqual([option, 1]);
+		expect(run.stderr.toString()).toContain(`--${option}`);
+	}
+	expect(existsSync(join(root, 'bad'))).toBeFalse();
 });
 
 test('a planted link in the clip folder is refused, and nothing outside changes', () => {

@@ -16,7 +16,7 @@
 // around their middle). flipX does not move a physics body's offset: keep the
 // body centred on the foot. For pixel art set `pixelArt: true` in the game config.
 
-import { type AnimFile, clipMs, frameAt, isMirror, resolveClip, tickStarts } from './anim-types';
+import { type AnimFile, clipMs, isMirror, resolveClip, type Sample, sampleAt } from './anim-types';
 
 export interface PhaserScene {
 	anims: { exists(key: string): boolean; create(config: object): unknown };
@@ -24,7 +24,8 @@ export interface PhaserScene {
 }
 export interface PhaserSprite {
 	setFlipX(flip: boolean): unknown;
-	setFrame(frame: string): unknown;
+	setTexture(key: string, frame: string | number): unknown;
+	scene: { anims: { get(key: string): { frames: { textureKey: string; textureFrame: string | number }[] } } };
 	anims: { stop(): unknown };
 	play(key: string, ignoreIfPlaying?: boolean): unknown;
 	on(event: string, handler: (...args: never[]) => void): unknown;
@@ -54,12 +55,17 @@ export function firstFrame(file: AnimFile, clip: string): string {
 	return resolveClip(file, clip).clip.frames[0] as string;
 }
 
+/** The registered animation of a clip; a mirror uses its source. */
+const keyOf = (file: AnimFile, name: string) => {
+	const found = file.clips[name];
+	return animKey(file, found && isMirror(found) ? found.mirrorOf : name);
+};
+
 /** Play a clip by its name, mirrored clips included. */
 export function playClip(sprite: PhaserSprite, file: AnimFile, name: string): void {
 	const { flip } = resolveClip(file, name);
-	const found = file.clips[name];
 	sprite.setFlipX(flip);
-	sprite.play(animKey(file, found && isMirror(found) ? found.mirrorOf : name), true);
+	sprite.play(keyOf(file, name), true);
 }
 
 /** Call `handler` when a frame with events starts. For sound and effects only. */
@@ -76,24 +82,15 @@ export function bindEvents(sprite: PhaserSprite, file: AnimFile, handler: (name:
 	sprite.on('animationupdate', fire);
 }
 
-export type Sample = { frame: string; index: number; flip: boolean; done: boolean };
-
-/** The frame shown `ageTicks` (60 Hz) after a clip started. */
-export function sampleAt(file: AnimFile, name: string, ageTicks: number): Sample {
-	const { clip, flip } = resolveClip(file, name);
-	const index = frameAt(clip, ageTicks);
-	const done = !clip.loop && ageTicks >= (tickStarts(clip).at(-1) as number);
-	return { frame: clip.frames[index] as string, index, flip, done };
-}
-
 /**
  * Draw the state of a given age with no playing animation, for server-driven
- * and predicted characters. The atlas must be the sprite's texture.
+ * and predicted characters. Call registerClips first: it knows the page of each frame.
  */
 export function showAt(sprite: PhaserSprite, file: AnimFile, name: string, ageTicks: number): Sample {
 	const sample = sampleAt(file, name, ageTicks);
 	sprite.anims.stop();
 	sprite.setFlipX(sample.flip);
-	sprite.setFrame(sample.frame);
+	const shown = sprite.scene.anims.get(keyOf(file, name)).frames[sample.index]!;
+	sprite.setTexture(shown.textureKey, shown.textureFrame);
 	return sample;
 }

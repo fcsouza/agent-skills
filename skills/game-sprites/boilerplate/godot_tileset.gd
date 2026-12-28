@@ -29,7 +29,7 @@ func _init() -> void:
 		return
 	var text := FileAccess.get_file_as_string(args[0])
 	var data: Variant = JSON.parse_string(text) if text != "" else null
-	if not data is Dictionary or not data.has_all(["image", "tile", "margin", "spacing", "tiles"]):
+	if not data is Dictionary or not data.has_all(["image", "tile", "margin", "spacing", "columns", "tiles"]):
 		_stop("%s: not a tiles.json from autotile.ts" % args[0])
 		return
 	var image_path := args[0].get_base_dir().path_join(data["image"])

@@ -52,19 +52,19 @@ Seen live: a key drawing cost $0.05 to $0.08, eight pose-guided run frames $0.48
 ## Commands
 
 ```bash
-bun paint.ts master  --plan p.json --out art/hero --budget-usd 1
-bun paint.ts accept  --out art/hero --id master-2
-bun paint.ts keys    --plan p.json --out art/hero --move attack --budget-usd 2
-bun paint.ts poses   --plan p.json --move run --frames art/hd/frames/run --pick 36,39,42,45
-bun paint.ts between --plan p.json --out art/hero --move attack --after 01 --before 02 --say "..." --budget-usd 2
-bun paint.ts edit    --plan p.json --out art/hero --id attack-01 --change "..." --budget-usd 2
-bun paint.ts icons   --plan p.json --out art/hero --sheet potions --budget-usd 2
-bun paint.ts keys    --plan p.json --out art/hero --move attack --provider codex
-bun paint.ts import  --out art/hero --id attack-01 --file painted.png --provider codex
-bun paint.ts status  --out art/hero
-bun clip.ts --still art/hero/master-2.png --plan p.json --name run --loop --action "..." --out art/hero --budget-usd 3
+bun scripts/paint.ts master  --plan p.json --out art/hero --budget-usd 1
+bun scripts/paint.ts accept  --out art/hero --id master-2
+bun scripts/paint.ts keys    --plan p.json --out art/hero --move attack --budget-usd 2
+bun scripts/paint.ts poses   --plan p.json --move run --frames art/hd/frames/run --pick 36,39,42,45
+bun scripts/paint.ts between --plan p.json --out art/hero --move attack --after 01 --before 02 --say "..." --budget-usd 2
+bun scripts/paint.ts edit    --plan p.json --out art/hero --id attack-01 --change "..." --budget-usd 2
+bun scripts/paint.ts icons   --plan p.json --out art/hero --sheet potions --budget-usd 2
+bun scripts/paint.ts keys    --plan p.json --out art/hero --move attack --provider codex
+bun scripts/paint.ts import  --out art/hero --id attack-01 --file painted.png --provider codex
+bun scripts/paint.ts status  --out art/hero
+bun scripts/clip.ts --still art/hero/master-2.png --plan p.json --name run --loop --action "..." --out art/hero --budget-usd 3
 ```
 
 `--dry-run` prints the requests and estimates with no key and no cost.
 
-A run is safe to repeat: finished pictures are kept. `stale` in the output means the plan changed since the picture was painted; add `--redo` to pay for a new one. An accepted picture is never painted again. Exit code 2 means a call failed or the budget stopped the run.
+A run is safe to repeat: finished pictures are kept. `stale` in the output means the plan changed since the picture was painted; add `--redo` to pay for a new one. An accepted picture is never painted again. `paint.ts` exits with 2 when a call failed or the budget stopped the run, `clip.ts` with 1.

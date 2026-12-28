@@ -29,7 +29,7 @@ Upstream clips from other video models pushed the camera in by 12 to 40 percent,
 ## Run it
 
 ```bash
-bun clip.ts --still art/smith/master-2.png --plan smith.json --name run --loop \
+bun scripts/clip.ts --still art/smith/master-2.png --plan smith.json --name run --loop \
   --action "runs in place as on a treadmill, clear alternating strides with a brief flight, arms pumping" \
   --out art/smith --seconds 4 --fps 12 --budget-usd 3 --dry-run
 ```
@@ -45,7 +45,7 @@ Writing `--action`: one action per clip, as a verb phrase. Say "in place". Do no
 
 Length: whole seconds, 3 to 10 with a pinned last frame. The clip is 24 frames a second and always has audio, which is dropped.
 
-Then find the cycle with `bun motion.ts take art/smith/frames/run --min 8 --max 48` (frames, starting values). Keep one cycle from the middle and align it with `frames.ts`. Do not loop the whole clip: it begins and ends standing. Extract with `--fps 24` when you want every frame of the cycle.
+Then find the cycle with `bun scripts/motion.ts take art/smith/frames/run --min 8 --max 48` (frames, starting values). Keep one cycle from the middle and align it with `frames.ts`. Do not loop the whole clip: it begins and ends standing. Extract with `--fps 24` when you want every frame of the cycle.
 
 ## Gates
 
@@ -80,6 +80,6 @@ Also compare colours with the master. Video encoding can shift them.
 | feet slide on a planted move | "Both feet stay planted on the same ground line." |
 | feet drift in a walk or run | "Every step lands on the same ground line; the character never drifts." Never ask a run to keep its feet planted |
 
-Each take is kept (`clip.mp4`, `clip.2.mp4`). `bun paint.ts accept --out art/smith --id clip-run` locks the good one.
+Each take is kept (`clip.mp4`, `clip.2.mp4`). `bun scripts/paint.ts accept --out art/smith --id clip-run` locks the good one.
 
 Adapted from agent-sprite-forge (MIT), see `../NOTICE.md`.

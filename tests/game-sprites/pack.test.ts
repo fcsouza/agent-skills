@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AnimFile } from '../../skills/game-sprites/boilerplate/anim-types';
 import { load, writeRgba } from '../../skills/game-sprites/scripts/image';
-import { inside, loadFrame, readAnim } from '../../skills/game-sprites/scripts/motion';
+import { loadFrame, readAnim } from '../../skills/game-sprites/scripts/motion';
+import { inside } from '../../skills/game-sprites/scripts/paths';
 import { type Atlas, combat, fromAseprite, importAseprite, layout, pack } from '../../skills/game-sprites/scripts/pack';
 
 const root = mkdtempSync(join(tmpdir(), 'pack-test-'));

@@ -213,7 +213,7 @@ export function litPreview(sprite: Raster, normals: Raster): Raster {
 const USAGE = 'usage: bun normals.ts <frame.png> [...] [--strength 1] [--roundness PX] [--detail 1.2] [--flip-y] [--preview lit.png]';
 
 async function main(): Promise<object> {
-	const { values: opt, positionals: files } = parseArgs({
+	const { values: opt, positionals } = parseArgs({
 		allowPositionals: true,
 		options: {
 			strength: { type: 'string', default: '1' },
@@ -223,10 +223,15 @@ async function main(): Promise<object> {
 			preview: { type: 'string' },
 		},
 	});
+	// `hero/*/*.png` also catches the maps of an earlier run.
+	const files = positionals.filter((file) => !/\.(normal|emission)\.png$/i.test(file));
 	if (files.length === 0) throw new Error(USAGE);
+	for (const option of ['strength', 'detail', 'roundness'] as const) {
+		if (opt[option] !== undefined && !(Number(opt[option]) >= 0)) throw new Error(`--${option} is a number, 0 or more`);
+	}
 	for (const file of files) {
 		if (!existsSync(file)) throw new Error(`no such file: ${file}`);
-		if (!/\.png$/i.test(file) || /\.normal\.png$/i.test(file)) throw new Error(`${file}: give the colour frames, as .png`);
+		if (!/\.png$/i.test(file)) throw new Error(`${file}: give the colour frames, as .png`);
 	}
 	const sprites = await Promise.all(files.map((file) => load(file)));
 	const options: NormalOptions = {

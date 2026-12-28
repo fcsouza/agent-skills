@@ -82,7 +82,7 @@ const dominance = ({ high, low }: { high: number[]; low: number[] }) => {
 	return (d: ArrayLike<number>, o: number) => Math.min(d[o + h0]!, d[o + h1]!) - Math.max(d[o + l0]!, d[o + l1]!);
 };
 
-const median = (values: number[]) => {
+export const median = (values: number[]) => {
 	values.sort((a, b) => a - b);
 	const m = values.length >> 1;
 	return values.length % 2 ? values[m]! : (values[m - 1]! + values[m]!) / 2;

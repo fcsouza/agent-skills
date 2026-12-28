@@ -23,12 +23,16 @@ import {
 	tickStarts,
 } from '../boilerplate/anim-types';
 import { fail, usageError } from './image';
-import { checkFile, inside, readAnim, type Report } from './motion';
+import { checkFile, readAnim, type Report } from './motion';
+import { inside } from './paths';
 
 type Entry = { path: string; file?: AnimFile; report?: Report; error?: string };
 
-/** pack.ts leaves a copy of the anim.json beside the atlas, without loose frames. */
-const isPacked = (path: string) => existsSync(path.replace(/\.anim\.json$/, '.combat.json'));
+/** pack.ts leaves a copy of the anim.json beside the atlas, without the loose frames. */
+const isPacked = (path: string, file: AnimFile) => {
+	const first = Object.values(file.clips).find((clip) => !isMirror(clip)) as Clip | undefined;
+	return existsSync(path.replace(/\.anim\.json$/, '.combat.json')) && !existsSync(join(dirname(path), `${first?.frames[0]}.png`));
+};
 
 /**
  * Every anim.json under `root` with its checks, or the reason it cannot be read.
@@ -39,17 +43,18 @@ export async function collect(root: string): Promise<Entry[]> {
 		.filter((p) => !p.includes('node_modules'))
 		.sort();
 	const entries = await Promise.all(
-		paths.filter((path) => !isPacked(join(root, path))).map(async (path): Promise<Entry> => {
+		paths.map(async (path): Promise<Entry | undefined> => {
 			let file: AnimFile | undefined;
 			try {
 				file = await readAnim(inside(root, path));
+				if (isPacked(join(root, path), file)) return undefined;
 				return { path, file, report: await checkFile(file, join(root, dirname(path))) };
 			} catch (error) {
 				return { path, file, error: (error instanceof Error ? error.message : String(error)).replaceAll(`${resolve(root)}${sep}`, '') };
 			}
 		}),
 	);
-	return entries.sort((a, b) => Number(Boolean(a.error)) - Number(Boolean(b.error)));
+	return entries.filter((entry) => entry !== undefined).sort((a, b) => Number(Boolean(a.error)) - Number(Boolean(b.error)));
 }
 
 /** Changes when any anim.json or PNG under `root` is added, removed or rewritten. */
@@ -280,7 +285,7 @@ function client() {
 		const one = surface($<HTMLCanvasElement>('actual'), file.frame.w, file.frame.h);
 		sprite(one, clip.frames[index]!, flip ? file.frame.w - file.pivot.x : file.pivot.x, file.pivot.y, 1, flip);
 
-		$('playhead').style.left = `${(view().ticks >= tickStarts(clip).at(-1)! ? 1 : view().ticks / tickStarts(clip).at(-1)!) * 100}%`;
+		$('playhead').style.left = `${Math.min(1, view().ticks / tickStarts(clip).at(-1)!) * 100}%`;
 		$('readout').textContent = `frame ${index + 1} of ${count}, ${clip.ticks[index]} ticks (${Math.round((clip.ticks[index]! * 1000) / 60)} ms), ${k}x`;
 		for (const [i, node] of [...$('cells').children].entries()) node.setAttribute('aria-current', String(i === index));
 	}
@@ -338,7 +343,7 @@ function client() {
 		checks.sort((a, b) => rank[a[1].verdict] - rank[b[1].verdict]);
 		const names: Record<string, string> = { seam: 'loop seam', period: 'loop period', holds: 'held frames', duplicates: 'near duplicates', slide: 'foot slide', ground: 'ground line', size: 'size' };
 		$('checks').replaceChildren(
-			...(checks.length ? checks : []).map(([key, check]) => {
+			...checks.map(([key, check]) => {
 				const frames = check.frames.map((f) => {
 					const button = el('button', { type: 'button', className: 'jump' }, String(f + 1));
 					button.onclick = () => seek(starts[f]!);

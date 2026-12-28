@@ -1,4 +1,4 @@
-// Shared by pixels.ts, maps.ts and svg.ts: errors, PNG reading and writing, masks.
+// Shared by the scripts of this folder: errors, PNG reading and writing, masks.
 // Bun.Image decodes PNG, JPEG and WebP, applies EXIF rotation and resizes; a
 // small PNG reader and writer below turn its output into raw pixels and back.
 // Tested on 2026-12-09 with Bun 1.4.4.

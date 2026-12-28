@@ -22,8 +22,10 @@
 - How: put "flat even light, no cast shadows, no rim light" in every art prompt. Then build the normal map:
 
 ```bash
-bun scripts/normals.ts hero-*.png --preview lit.png
+bun scripts/normals.ts art/hero/*/*.png --preview lit.png
 ```
+
+Then set `"normals": true` in `art/hero.anim.json`. Without it `pack.ts` leaves the normal atlas out.
 
 - The map is a guess from one picture: a rounded rim plus the drawing's own tones. Good for bodies and rocks, weak for flat walls with painted brick. Lower `--detail` if the grain sparkles, lower `--strength` if the figure looks like a balloon.
 - Check: `lit.png` shows the sprite lit from left, right, top and bottom. Each side must brighten when its light is on.

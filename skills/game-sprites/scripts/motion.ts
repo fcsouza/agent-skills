@@ -11,11 +11,12 @@
 // Ported from agent-sprite-forge skills/generate2dsprite/scripts/forge_core.py and
 // skills/video2dsprite/scripts/gait_loop.py (MIT, Copyright (c) 2026 0x0funky), see NOTICE.md.
 
-import { lstatSync, readdirSync, realpathSync } from 'node:fs';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { readdirSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { type AnimFile, type Clip, isMirror, isSafeFrameName, validateAnim } from '../boilerplate/anim-types';
 import { fail, load, type Raster, round, usageError } from './image';
+import { inside } from './paths';
 
 export type Verdict = 'ok' | 'look' | 'bad';
 export type Check = { value: number | null; verdict: Verdict; frames: number[]; note: string };
@@ -242,7 +243,7 @@ export function loopPeriod(frames: Raster[], options: { min?: number; max?: numb
 		return { lag, start, stop, score: across(lag, start, stop) };
 	};
 	const runs = new Map<number, Run>();
-	for (let lag = lo; lag <= Math.min(n - 4, hi); lag++) {
+	for (let lag = lo; lag <= hi; lag++) {
 		const found = run(lag);
 		if (found) runs.set(lag, found);
 	}
@@ -476,30 +477,6 @@ export function checkClip(name: string, clip: Clip, frames: Raster[], pivot: { x
 	const stride = footStride(frames, clip.ticks);
 	checks.slide = stride;
 	return { checks, stride };
-}
-
-/**
- * `relative` under `root`, as an absolute path. Throws when it leaves `root`,
- * by `..` or through a symlink anywhere on the way, the last step included.
- */
-export function inside(root: string, relative: string): string {
-	const base = resolve(root);
-	const path = resolve(base, relative);
-	const refuse = () => new Error(`refused: '${relative}' leaves ${base}`);
-	if (!path.startsWith(base + sep)) throw refuse();
-	let found = path;
-	while (found !== base && !lstatSync(found, { throwIfNoEntry: false })) found = dirname(found);
-	if (found !== base) {
-		let real: string;
-		try {
-			real = realpathSync(found);
-		} catch {
-			// A link to nothing: writing through it would create the far end.
-			throw refuse();
-		}
-		if (!real.startsWith(realpathSync(base) + sep)) throw refuse();
-	}
-	return path;
 }
 
 /** Read and validate an anim.json. Throws with every problem named. */

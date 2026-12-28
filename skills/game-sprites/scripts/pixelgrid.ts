@@ -39,7 +39,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { fail, load, type Raster, writeRgba } from './image';
-import { measureKey, parseHex, type RGB, toHex } from './matte';
+import { measureKey, median, parseHex, type RGB, toHex } from './matte';
 
 const FLOOR = 10;
 const KEY_DISTANCE = 70;
@@ -59,11 +59,6 @@ const HYSTERESIS = 4e-4;
 /** Alpha in this band keeps last frame's opacity. */
 const ALPHA_BAND = [102, 153] as const;
 
-const median = (v: number[]) => {
-	v.sort((a, b) => a - b);
-	const m = v.length >> 1;
-	return v.length % 2 ? v[m]! : (v[m - 1]! + v[m]!) / 2;
-};
 const mean = (v: ArrayLike<number>) => {
 	let s = 0;
 	for (let i = 0; i < v.length; i++) s += v[i]!;
@@ -586,6 +581,8 @@ const sampleCells = (a: Raster, bg: Uint8Array, cells: Cell[]) =>
 export interface SnapOptions {
 	/** Most colours in the result. */
 	colors?: number;
+	/** Colours closer than this in OKLab merge. 0 keeps every shade, for a fixed palette. */
+	gap?: number;
 	/** `walk` follows the picture's own lines, `lattice` bends one regular grid; `auto` picks by cell size. */
 	method?: 'auto' | 'walk' | 'lattice';
 	/** False skips the refusal gate; `check` still reports its numbers. */
@@ -719,7 +716,7 @@ const measureGrid = (flat: Raster, bg: Uint8Array, ground: RGB, cells: Cell[], c
 	};
 };
 
-export const snapPicture = (a: Raster, { colors = 32, method = 'auto', gate = true }: SnapOptions = {}): Snap => {
+export const snapPicture = (a: Raster, { colors = 32, gap = MERGE_GAP, method = 'auto', gate = true }: SnapOptions = {}): Snap => {
 	const { width: w, height: h } = a;
 	const { bg, flat, ground } = separate(a);
 	let x0 = w;
@@ -800,6 +797,7 @@ export const snapPicture = (a: Raster, { colors = 32, method = 'auto', gate = tr
 		const { palette, index } = mergePalette(
 			opaque.map((i) => colours[i]!),
 			colors,
+			gap,
 		);
 		const snapped: Array<RGB | null> = new Array(cells.length).fill(null);
 		opaque.forEach((i, n) => {
@@ -864,7 +862,8 @@ const refuse = ({ error, gain }: GridCheck, width: number, height: number) => {
 	}
 };
 
-const readPalette = (value: string): RGB[] => {
+/** The #rrggbb codes in a list, or in a text file. */
+export const readPalette = (value: string): RGB[] => {
 	const text = value.includes('#') && !value.includes('/') ? value : readFileSync(value, 'utf8');
 	const found = text.match(/#[0-9a-f]{6}\b/gi);
 	if (!found) throw new Error(`no #rrggbb colour in ${value}`);
@@ -893,7 +892,7 @@ if (import.meta.main) {
 		if (method !== 'auto' && method !== 'walk' && method !== 'lattice') throw new Error('--method is auto, walk or lattice');
 		const palette = values.palette ? readPalette(values.palette) : undefined;
 		// A given palette replaces the merge: keep every cell colour until it is mapped.
-		const snap = snapPicture(await load(input), { colors: palette ? 4096 : colors, method, gate: !values.force });
+		const snap = snapPicture(await load(input), { ...(palette ? { colors: Number.POSITIVE_INFINITY, gap: 0 } : { colors }), method, gate: !values.force });
 		const result = palette ? lockPalette([snap], palette)[0]! : snap;
 		writeRgba(result.data, result, output);
 		const used = new Set<number>();
