@@ -28,7 +28,8 @@
  *     [--fix "..."]... [--pin-end] [--key magenta|green] [--video made.mp4] [--redo] [--dry-run]
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fail, load, type Raster, type Size, writeRgba } from './image';
@@ -107,10 +108,14 @@ export async function padStill(file: string, out: string, key: Key = 'magenta', 
 		}
 		source.data[p * 4 + 3] = 255;
 	}
-	const flat = `${out}.flat.png`;
-	writeRgba(source.data, source, flat);
-	const small = await load(flat, { width: pad.w, height: pad.h });
-	rmSync(flat);
+	const temp = mkdtempSync(join(tmpdir(), 'pad-still-'));
+	let small: Raster;
+	try {
+		writeRgba(source.data, source, join(temp, 'flat.png'));
+		small = await load(join(temp, 'flat.png'), { width: pad.w, height: pad.h });
+	} finally {
+		rmSync(temp, { recursive: true, force: true });
+	}
 	const { width, height } = pad.canvas;
 	const canvas = Buffer.alloc(width * height * 4);
 	for (let p = 0; p < width * height; p++) canvas.set([...colour, 255], p * 4);
@@ -388,8 +393,8 @@ async function main(argv: string[]) {
 	};
 	clipPrompt(request);
 	const dir = inside(out, `clips/${name}`);
+	const padded = inside(out, `clips/${name}/first.png`);
 	mkdirSync(dir, { recursive: true });
-	const padded = join(dir, 'first.png');
 	const pad = await padStill(need('still'), padded, request.key, request.resolution);
 	const warnings = plan?.style === 'pixel' ? ["pixel art: use these frames only as pose guides ('paint.ts poses', then 'keys'); never downscale a clip into pixel art"] : [];
 	const estimatedUsd = estimateClipUsd(seconds, request.resolution);

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -150,4 +150,17 @@ test('ffmpeg: crop back to the still, chosen rate, loop, matte', async () => {
 	expect(alpha(88)).toBeGreaterThan(200);
 	expect(alpha(92)).toBe(0);
 	expect(existsSync(join(root, 'frames/17.png'))).toBeTrue();
+});
+
+test('a planted link in the clip folder is refused, and nothing outside changes', () => {
+	const outside = join(root, 'outside.png');
+	writeFileSync(outside, 'keep');
+	const out = join(root, 'planted');
+	mkdirSync(join(out, 'clips/walk'), { recursive: true });
+	symlinkSync(outside, join(out, 'clips/walk/first.png'));
+	const script = join(import.meta.dir, '../../skills/game-sprites/scripts/clip.ts');
+	const run = Bun.spawnSync([process.execPath, script, '--still', still, '--name', 'walk', '--action', 'walks in place with clear steps', '--out', out, '--dry-run']);
+	expect(run.exitCode).not.toBe(0);
+	expect(run.stderr.toString()).toContain('refused');
+	expect(readFileSync(outside, 'utf8')).toBe('keep');
 });
