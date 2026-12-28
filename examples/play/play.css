@@ -1,0 +1,96 @@
+/* The game and its panel. The page around it sets the size of .game. */
+.game { --cloth: #f0e2c0; --lamp: #ffd778; --earth: #2a1936; position: relative; overflow: hidden; background: #231a45; color: var(--cloth); font-family: "Zilla Slab", Rockwell, "Rockwell Nova", "Roboto Slab", serif; font-size: 17px; line-height: 1.2; }
+.game canvas { position: absolute; inset: 0; display: block; image-rendering: pixelated; }
+.game button { font: inherit; color: inherit; cursor: pointer; }
+.game [hidden] { display: none !important; }
+.game :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+
+.status { position: absolute; inset: 14px 18px auto; display: flex; justify-content: space-between; gap: 16px; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.playing .status { opacity: 1; }
+.status .row { display: flex; gap: 5px; }
+.status .row i { width: 26px; --fill: #e8432e; }
+.status .small { margin-top: 7px; gap: 3px; }
+.status .small i { width: 20px; --fill: #f2a63c; --core: #fff1c9; }
+.status .row i.empty { --fill: #5a3a63; --core: #5a3a63; opacity: .75; }
+.status svg { display: block; width: 100%; }
+.tally { text-align: right; }
+.tally b { display: block; font: 400 32px/1 "Alfa Slab One", Rockwell, serif; color: #fff1c9; font-variant-numeric: tabular-nums; }
+.tally span { font-weight: 700; }
+.combo { position: absolute; top: 78px; right: 18px; font-weight: 700; color: var(--lamp); font-size: 20px; pointer-events: none; }
+.boss { position: absolute; top: 18px; left: 50%; width: min(38%, 340px); transform: translateX(-50%); text-align: center; font-weight: 700; pointer-events: none; }
+.boss div { height: 12px; margin-top: 5px; background: var(--earth); border: 2px solid var(--earth); }
+.boss i { display: block; height: 100%; background: #c44fae; transition: width .15s; }
+.banner { position: absolute; top: 24%; left: 0; right: 0; margin: 0; max-width: none; text-align: center; font: 400 clamp(26px, 4.4vw, 42px)/1.1 "Alfa Slab One", Rockwell, serif; color: #fff1c9; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.banner.on { opacity: 1; }
+.hint { position: absolute; left: 50%; bottom: calc(var(--nav, 72px) + 14px); transform: translateX(-50%); margin: 0; padding: 7px 14px; background: var(--cloth); color: var(--earth); font-weight: 700; white-space: nowrap; pointer-events: none; }
+.hint:empty { display: none; }
+.start { position: absolute; left: 50%; bottom: 88px; transform: translateX(-50%); min-width: 190px; min-height: 56px; padding: 0 34px; border: 0; background: var(--lamp); color: var(--earth) !important; box-shadow: 0 5px 0 #b57a35; font: 400 24px/1 "Alfa Slab One", Rockwell, serif !important; }
+.start:hover { background: #ffe59a; }
+.start:active { transform: translate(-50%, 4px); box-shadow: 0 1px 0 #b57a35; }
+.over { position: absolute; inset: 0 0 96px; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; background: rgb(35 26 69 / .72); }
+.over h2 { margin: 0; max-width: 18ch; font: 400 clamp(28px, 4.6vw, 46px)/1.05 "Alfa Slab One", Rockwell, serif; color: #fff1c9; }
+.over p { margin: 0; max-width: 44ch; font-size: 19px; }
+.over .start { position: static; transform: none; margin-top: 8px; }
+.over .start:active { transform: translateY(4px); }
+.tools { position: absolute; right: 18px; bottom: 84px; display: grid; justify-items: end; opacity: 0; pointer-events: none; }
+.playing .tools { opacity: 1; pointer-events: auto; }
+.tools button { min-height: 32px; padding: 0 2px; border: 0; background: none; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.game nav { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; min-height: 72px; padding: 10px 14px 14px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.game nav button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 9px 0 6px; border: 0; background: none; font-weight: 700; }
+.game kbd { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; background: var(--cloth); color: var(--earth); font: inherit; box-shadow: 0 3px 0 #a98f73; }
+.game nav em { font-style: normal; font-size: 11px; letter-spacing: 1px; color: #f2a63c; }
+.game nav button:hover kbd, .game nav .main kbd { background: var(--lamp); box-shadow: 0 3px 0 #b57a35; }
+.game nav button:active kbd { transform: translateY(3px); box-shadow: none; }
+.game nav .poor { opacity: .5; }
+.game nav .touch { display: none; }
+
+@media (pointer: coarse), (max-width: 760px) {
+	.game { --nav: 176px; }
+	.game nav { display: grid; grid-template-columns: repeat(20, 1fr); gap: 9px 6px; padding: 10px 10px 14px; min-height: 0; }
+	.game nav button { grid-column: span 5; flex-direction: column; justify-content: center; gap: 0; min-height: 60px; padding: 0 2px; background: var(--cloth); color: var(--earth); box-shadow: 0 4px 0 #a98f73; }
+	.game nav button.main { background: var(--lamp); box-shadow: 0 4px 0 #b57a35; }
+	.game nav button.power { grid-column: span 4; min-height: 52px; font-size: 13px; }
+	.game nav button:active { transform: translateY(3px); box-shadow: 0 1px 0 #a98f73; }
+	.game nav em { color: #a3541c; }
+	.game kbd { display: none; }
+	.game nav .touch { display: inline-flex; }
+	.start { bottom: auto; top: 38%; }
+	.hint { bottom: auto; top: 34%; }
+	.over { inset: 0 0 160px; }
+	.tools { bottom: auto; top: 56px; right: 12px; }
+	.tools button { min-height: 44px; }
+	.status { inset: 12px 12px auto; }
+	.status .row i { width: 22px; }
+	.status .small i { width: 17px; }
+	.tally b { font-size: 26px; }
+	.boss { top: 126px; width: 70%; }
+	.combo { top: 70px; right: auto; left: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .game * { transition: none !important; } }
+.game:not(.playing) .combo, .game:not(.playing) .boss { display: none; }
+@media (min-width: 500px) and (max-width: 760px) and (min-height: 501px) {
+	.start { top: 21%; }
+	.hint { top: 24%; }
+}
+/* A pad in hand: the touch buttons shrink to their names. */
+@media (pointer: coarse), (max-width: 760px) {
+	.pad kbd { display: grid; height: 22px; background: var(--earth); color: var(--cloth); box-shadow: none; font-size: 14px; }
+	.pad nav .main kbd { background: var(--earth); box-shadow: none; }
+}
+/* A phone on its side: walk with the left thumb, act with the right one, and see the fight between. */
+@media (pointer: coarse) and (max-height: 500px) {
+	.game { --nav: 96px; }
+	.game nav { grid-template-columns: repeat(9, 1fr); gap: 6px; padding: 6px 10px 10px; }
+	.game nav button, .game nav button.power { grid-column: span 1; min-height: 58px; font-size: 12px; }
+	.game nav button:nth-child(-n+4) { font-size: 15px; }
+	.game nav .power { order: 1; }
+	.game nav .main { order: 2; }
+	.start { top: 14px; left: auto; right: 16px; transform: none; min-width: 130px; }
+	.start:active { transform: translateY(4px); }
+	.hint { top: 14px; }
+	.over { inset: 0 0 74px; gap: 6px; }
+	.boss { top: 54px; width: 36%; }
+	.tools { top: 48px; grid-auto-flow: column; gap: 18px; }
+}
+.recording nav { display: none !important; }

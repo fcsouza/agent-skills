@@ -1,0 +1,299 @@
+{
+	"version": 1,
+	"name": "lia",
+	"tickRate": 60,
+	"units": "pixels from the pivot, y down; tick ranges exclude `to`",
+	"clips": {
+		"idle": {
+			"loop": true,
+			"length": 80,
+			"events": [],
+			"boxes": [],
+			"flipped": []
+		},
+		"run": {
+			"loop": true,
+			"length": 40,
+			"events": [
+				{
+					"tick": 0,
+					"name": "step"
+				},
+				{
+					"tick": 20,
+					"name": "step"
+				}
+			],
+			"boxes": [],
+			"flipped": []
+		},
+		"attack": {
+			"loop": false,
+			"length": 32,
+			"events": [
+				{
+					"tick": 12,
+					"name": "hit"
+				}
+			],
+			"boxes": [
+				{
+					"kind": "hit",
+					"from": 12,
+					"to": 15,
+					"x": 14,
+					"y": -70,
+					"w": 46,
+					"h": 26
+				},
+				{
+					"kind": "hurt",
+					"from": 0,
+					"to": 8,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 8,
+					"to": 12,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 12,
+					"to": 15,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 15,
+					"to": 24,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 24,
+					"to": 32,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				}
+			],
+			"flipped": [
+				{
+					"kind": "hit",
+					"from": 12,
+					"to": 15,
+					"x": -60,
+					"y": -70,
+					"w": 46,
+					"h": 26
+				},
+				{
+					"kind": "hurt",
+					"from": 0,
+					"to": 8,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 8,
+					"to": 12,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 12,
+					"to": 15,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 15,
+					"to": 24,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 24,
+					"to": 32,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				}
+			]
+		},
+		"run_w": {
+			"loop": true,
+			"length": 40,
+			"events": [
+				{
+					"tick": 0,
+					"name": "step"
+				},
+				{
+					"tick": 20,
+					"name": "step"
+				}
+			],
+			"boxes": [],
+			"flipped": []
+		},
+		"attack_w": {
+			"loop": false,
+			"length": 32,
+			"events": [
+				{
+					"tick": 12,
+					"name": "hit"
+				}
+			],
+			"boxes": [
+				{
+					"kind": "hit",
+					"from": 12,
+					"to": 15,
+					"x": -60,
+					"y": -70,
+					"w": 46,
+					"h": 26
+				},
+				{
+					"kind": "hurt",
+					"from": 0,
+					"to": 8,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 8,
+					"to": 12,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 12,
+					"to": 15,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 15,
+					"to": 24,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 24,
+					"to": 32,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				}
+			],
+			"flipped": [
+				{
+					"kind": "hit",
+					"from": 12,
+					"to": 15,
+					"x": 14,
+					"y": -70,
+					"w": 46,
+					"h": 26
+				},
+				{
+					"kind": "hurt",
+					"from": 0,
+					"to": 8,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 8,
+					"to": 12,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 12,
+					"to": 15,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 15,
+					"to": 24,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				},
+				{
+					"kind": "hurt",
+					"from": 24,
+					"to": 32,
+					"x": -14,
+					"y": -92,
+					"w": 28,
+					"h": 92
+				}
+			]
+		},
+		"idle_w": {
+			"loop": true,
+			"length": 80,
+			"events": [],
+			"boxes": [],
+			"flipped": []
+		}
+	},
+	"warnings": []
+}

@@ -15,7 +15,8 @@
     "skills/*/templates/**/*.ts",
     "skills/game-sprites/scripts/**/*.ts",
     "skills/game-vfx/scripts/**/*.ts",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    "examples/**/*.ts"
   ],
   "exclude": [
     "node_modules",
