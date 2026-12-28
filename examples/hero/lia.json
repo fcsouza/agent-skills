@@ -1,0 +1,412 @@
+{
+	"frames": {
+		"lia/idle/00": {
+			"frame": {
+				"x": 1,
+				"y": 1,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 667
+		},
+		"lia/idle/01": {
+			"frame": {
+				"x": 153,
+				"y": 1,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 666
+		},
+		"lia/run/00": {
+			"frame": {
+				"x": 305,
+				"y": 1,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 83
+		},
+		"lia/run/01": {
+			"frame": {
+				"x": 457,
+				"y": 1,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 84
+		},
+		"lia/run/02": {
+			"frame": {
+				"x": 1,
+				"y": 123,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 83
+		},
+		"lia/run/03": {
+			"frame": {
+				"x": 153,
+				"y": 123,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 83
+		},
+		"lia/run/04": {
+			"frame": {
+				"x": 305,
+				"y": 123,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 84
+		},
+		"lia/run/05": {
+			"frame": {
+				"x": 457,
+				"y": 123,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 83
+		},
+		"lia/run/06": {
+			"frame": {
+				"x": 1,
+				"y": 245,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 83
+		},
+		"lia/run/07": {
+			"frame": {
+				"x": 153,
+				"y": 245,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 84
+		},
+		"lia/attack/00": {
+			"frame": {
+				"x": 305,
+				"y": 245,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 133
+		},
+		"lia/attack/01": {
+			"frame": {
+				"x": 457,
+				"y": 245,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 67
+		},
+		"lia/attack/02": {
+			"frame": {
+				"x": 1,
+				"y": 367,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 50
+		},
+		"lia/attack/03": {
+			"frame": {
+				"x": 153,
+				"y": 367,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 150
+		},
+		"lia/attack/04": {
+			"frame": {
+				"x": 305,
+				"y": 367,
+				"w": 148,
+				"h": 118
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 148,
+				"h": 118
+			},
+			"sourceSize": {
+				"w": 148,
+				"h": 118
+			},
+			"anchor": {
+				"x": 0.5,
+				"y": 0.9745762711864406
+			},
+			"duration": 133
+		}
+	},
+	"animations": {
+		"idle": [
+			"lia/idle/00",
+			"lia/idle/01"
+		],
+		"run": [
+			"lia/run/00",
+			"lia/run/01",
+			"lia/run/02",
+			"lia/run/03",
+			"lia/run/04",
+			"lia/run/05",
+			"lia/run/06",
+			"lia/run/07"
+		],
+		"attack": [
+			"lia/attack/00",
+			"lia/attack/01",
+			"lia/attack/02",
+			"lia/attack/03",
+			"lia/attack/04"
+		]
+	},
+	"meta": {
+		"app": "game-sprites pack.ts",
+		"image": "lia.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 606,
+			"h": 486
+		},
+		"scale": "1"
+	}
+}

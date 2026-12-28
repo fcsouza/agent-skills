@@ -1,0 +1,50 @@
+{
+	"name": "lia",
+	"style": "pixel",
+	"identity": "A young woman hero of the Brazilian sertao: wide half-moon leather hat with three small brass stars on the turned-up brim and a chin strap, short dark curly hair, a long red scarf tied at the neck with a tail in two ribbons behind her, tan leather vest over a teal shirt with long teal sleeves, dark brown trousers, worn brown leather boots, one broad straight machete with a wooden grip.",
+	"proportions": "about five heads tall, compact and sturdy, legs a little under half of the height",
+	"facing": "e",
+	"figurePct": 60,
+	"moves": {
+		"attack": {
+			"drawings": [
+				{
+					"id": "01-windup",
+					"feet": "Both feet flat, wide apart, FAR foot in front.",
+					"weight": "Weight on the back foot, hips turned away, knees bent.",
+					"hands": "The NEAR hand grips the machete raised behind the hat, elbow high, the blade hanging down behind her back. The FAR hand reaches forward, open, for balance.",
+					"also": "The scarf ribbons follow the turn of the body. No motion lines and no slash effect."
+				},
+				{
+					"id": "02-load",
+					"feet": "Both feet on the ground, the front heel lifting.",
+					"weight": "Weight starting to move forward, body coiled, shoulders still turned back.",
+					"hands": "The NEAR hand grips the machete high above and behind the hat, blade pointing up and back. The FAR hand is pulled toward the chest.",
+					"also": "The scarf ribbons follow the turn of the body. No motion lines and no slash effect."
+				},
+				{
+					"id": "03-cut",
+					"feet": "The front foot is planted flat far forward with the knee bent; the back leg is stretched with only the toe on the ground.",
+					"weight": "Weight fully on the front foot, body leaning into the blow.",
+					"hands": "The NEAR hand grips the machete stretched straight out in front at chest height, arm almost straight, blade pointing forward and level with the chest. The FAR arm is swept back behind her.",
+					"also": "The scarf ribbons follow the turn of the body. No motion lines and no slash effect.",
+					"blow": true
+				},
+				{
+					"id": "04-follow",
+					"feet": "Same feet as a deep lunge: front foot flat far forward, back toe on the ground.",
+					"weight": "Weight low on the front foot, body bent forward.",
+					"hands": "The NEAR hand grips the machete low in front of the front knee, blade pointing forward and down toward the ground. The FAR arm is back for balance.",
+					"also": "The scarf ribbons follow the turn of the body. No motion lines and no slash effect."
+				},
+				{
+					"id": "05-recover",
+					"feet": "Both feet flat, the back foot sliding in under the body.",
+					"weight": "Weight coming back to the middle, body rising.",
+					"hands": "The NEAR hand grips the machete at hip height in front, blade pointing forward and down. The FAR hand is coming down beside the hip.",
+					"also": "The scarf ribbons follow the turn of the body. No motion lines and no slash effect."
+				}
+			]
+		}
+	}
+}
