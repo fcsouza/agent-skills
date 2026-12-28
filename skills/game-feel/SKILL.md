@@ -45,7 +45,7 @@ The server owns the state. Sort each technique into one of two piles before you 
 
 - Count windows in ticks, inside the entity state, so prediction replays them. A window timed with `performance.now()` on the client gives jumps the server rejects, which shows as rubber-banding.
 - Send inputs (stick, pressed edge, held flag) with their tick. Never send "I was in coyote time".
-- Apply each input on the tick it is stamped for. A server that applies inputs on arrival judges the window on a different tick.
+- Apply each input on the tick it is stamped for. A server that applies inputs on arrival judges the window on a different tick. Accept a stamp only inside a small window around the server's tick. Apply a later one on the current tick or drop it, and never rewind for a jump: a client could backdate the press (`game-anti-cheat`).
 - Keep the step free of clock and randomness, as `boilerplate/platformer-motion.ts` does.
 
 **Presentation** (client only): shake, squash, particles, sound, haptics, camera, cosmetic hitstop, IK.

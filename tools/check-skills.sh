@@ -39,7 +39,7 @@
 #      trigger-<name>/ case, and every trigger-negative-*/graders/no-game-skill.md
 #      names every marketplace skill, game-dev included, in its input_match
 #   V1 every row of skills/game-dev/references/vocabulary.md points at a file
-#      that exists and names the term; no term is listed twice
+#      with a heading that names the term; no term is listed twice
 #   Z1 with --final, no .content-pending file remains
 ALL_IDS="N1 N2 N3 S1 R1 R2 L1 L2 M1 M2 X1 P1 C1 C2 C3 C4 C5 O1 E1 V1 Z1"
 MARKETPLACE=".claude-plugin/marketplace.json"
@@ -618,13 +618,15 @@ check_e1() {
 }
 
 # V1: the vocabulary index. A row is `| Term | Meaning | `<skill>/<path>` |`.
-# The file must sit in a listed skill and name the term. A term is matched by
-# the words before " / " or " (", any case, so "Clear coat / x" needs
-# "clear coat". The header and separator rows have no backticked path.
+# The file must sit in a listed skill and have a `##` to `####` heading that
+# names the term as whole words. A term is matched by the words before " / " or
+# " (", any case, so "Clear coat / x" needs a heading with "clear coat". A
+# passing mention does not count: it stays when the entry is deleted.
 check_v1() {
-  local rel="skills/game-dev/references/vocabulary.md" n term path key dir listed seen="|"
+  local rel="skills/game-dev/references/vocabulary.md" n term path key lower dir listed seen="|" rows=0
   [[ -f $ROOT/$rel ]] || return 0
   while IFS=$'\t' read -r n term path; do
+    rows=$((rows + 1))
     if [[ -z $path ]]; then
       fail V1 "$rel" "line $n: '$term' has no backticked file in its last column"
       continue
@@ -632,8 +634,9 @@ check_v1() {
     key="${term%% / *}"
     key="${key%% (*}"
     key="$(printf '%s' "$key" | tr '[:upper:]' '[:lower:]')"
-    [[ $seen == *"|$term|"* ]] && fail V1 "$rel" "line $n: '$term' is listed twice"
-    seen+="$term|"
+    lower="$(printf '%s' "$term" | tr '[:upper:]' '[:lower:]')"
+    [[ $seen == *"|$lower|"* ]] && fail V1 "$rel" "line $n: '$term' is listed twice"
+    seen+="$lower|"
     listed=0
     for dir in "${SKILLS[@]}"; do
       [[ $path == "${dir#skills/}"/* ]] && listed=1
@@ -642,19 +645,22 @@ check_v1() {
       fail V1 "$rel" "line $n: '$path' is not in a skill the marketplace lists"
     elif [[ ! -f $ROOT/skills/$path ]]; then
       fail V1 "$rel" "line $n: '$path' does not exist"
-    elif ! grep -qiF -- "$key" "$ROOT/skills/$path"; then
-      fail V1 "$rel" "line $n: '$path' does not name '$key'"
+    elif ! unfenced "$ROOT/skills/$path" | grep -E '^#{2,4} ' | grep -qiwF -- "$key"; then
+      fail V1 "$rel" "line $n: '$path' has no heading that names '$key'"
     fi
-  done < <(awk -F'|' '
-    /^\|/ {
-      sub(/\r$/, "")
-      term = $2; path = $4
+  done < <(awk '
+    /^[ \t]*\|/ {
+      sub(/\r$/, ""); sub(/^[ \t]+/, ""); sub(/[ \t]*\|[ \t]*$/, "")
+      gsub(/\\\|/, "\001")
+      cells = split($0, cell, "|")
+      term = cell[2]; path = cell[cells]
       gsub(/^[ \t]+|[ \t]+$/, "", term); gsub(/^[ \t]+|[ \t]+$/, "", path)
       if (term == "Term" || term ~ /^:?-+:?$/) next
       if (path !~ /^`[^`]+`$/) path = ""
       gsub(/`/, "", path)
       print NR "\t" term "\t" path
     }' "$ROOT/$rel")
+  ((rows)) || fail V1 "$rel" "has no vocabulary rows"
 }
 
 check_z1() {

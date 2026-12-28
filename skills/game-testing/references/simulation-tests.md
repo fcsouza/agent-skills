@@ -67,7 +67,7 @@ assertSim(
 ### Property-based testing
 
 What: you state a property that holds for all inputs. A library generates many inputs and, on failure, shrinks to a small failing one.
-Apply: use fast-check 5 with `bun test` (`bun add -d fast-check`). The library prints `seed` and `path` for a failure; pass them back to `fc.assert` to replay it. For sequences of actions use model-based commands: each command has `check(model)` (may it run now?) and `run(model, real)` (do it on both, compare). Run them with `fc.modelRun`. Replaying commands also needs the printed `replayPath`, given to `fc.commands`.
+Apply: use fast-check 5 with `bun test` (`bun add -d fast-check`). The library prints `seed` and `path` for a failure; pass them back to `fc.assert` to replay it. For sequences of actions use model-based commands: each command has `check(model)` (may it run now?) and `run(model, real)` (do it on both, compare). Run them with `fc.modelRun`, or `fc.asyncModelRun` when a command awaits the server. Replaying commands also needs the printed `replayPath`, given to `fc.commands`.
 
 ```ts
 import { expect, test } from 'bun:test';

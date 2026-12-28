@@ -43,7 +43,7 @@ These fields are attached automatically by the `AnalyticsClient` and must be pre
 
 ### Position Events
 
-Sent by the server, for heatmaps (`references/heatmaps.md`). Add `x` and `y` to `level_failed` too when the level has space.
+Sent by the server, for heatmaps (`references/heatmaps.md`). Add `mapId`, `x` and `y` to `level_failed` too when the level has space.
 
 | Event Name | Trigger | Required Properties | Optional Properties | Notes |
 |---|---|---|---|---|

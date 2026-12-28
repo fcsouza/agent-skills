@@ -17,7 +17,7 @@ Read when hits feel weak, the screen feels busy or the camera fights the player.
 
 - WCAG 2.3.1: nothing flashes more than three times in any one second, unless the flash is under the general and red flash thresholds. Treat saturated red with extra care. This covers impact frames, muzzle flashes and damage vignettes added together.
 - WCAG 2.3.3 (level AAA): motion triggered by interaction can be turned off unless essential.
-- Give a shake slider from 0 to 100% and a flash toggle. In a browser, start both reduced when `matchMedia('(prefers-reduced-motion: reduce)').matches`. Settings screen and the rest of accessibility: `ui-ux-game`.
+- Give a shake slider from 0 to 100% and a flash toggle. In a browser, start with shake at 0 and flashes off when `matchMedia('(prefers-reduced-motion: reduce)').matches`. Settings screen and the rest of accessibility: `ui-ux-game`.
 
 ## Impact
 

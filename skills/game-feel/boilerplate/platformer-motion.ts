@@ -65,7 +65,7 @@ export interface MotionState {
 	grounded: boolean;
 	coyoteLeft: number;
 	bufferLeft: number;
-	/** True from take-off until the body starts to fall. */
+	/** True from take-off until landing. A walk off a ledge does not set it. */
 	jumping: boolean;
 }
 
@@ -142,7 +142,8 @@ function approach(value: number, target: number, maxDelta: number): number {
 }
 
 function runSpeed(vx: number, moveX: number, grounded: boolean, t: MotionTuning): number {
-	const stick = Math.max(-1, Math.min(1, moveX));
+	// A NaN from the wire would stay in the state for good.
+	const stick = Number.isFinite(moveX) ? Math.max(-1, Math.min(1, moveX)) : 0;
 	const target = stick * t.maxRunSpeed;
 	let rate: number;
 	if (stick !== 0 && Math.sign(stick) === Math.sign(vx) && Math.abs(vx) > t.maxRunSpeed) {
@@ -166,7 +167,7 @@ export function stepMotion(
 	const { grounded } = state;
 	let coyoteLeft = grounded ? t.coyoteTicks : state.coyoteLeft;
 	let bufferLeft = input.jumpPressed ? t.bufferTicks + 1 : state.bufferLeft;
-	let jumping = grounded ? false : state.jumping;
+	let jumping = !grounded && state.jumping;
 	let vy = grounded ? Math.max(0, state.vy) : state.vy;
 	let onGround = grounded;
 
@@ -196,7 +197,6 @@ export function stepMotion(
 		// Already over the limit (fast fall released): ease back to it.
 		else vy = vy < -limit ? Math.min(vy + t.gravity * t.dt, -limit) : -limit;
 	}
-	if (vy <= 0) jumping = false;
 
 	const vx = runSpeed(state.vx, input.moveX, onGround, t);
 	return collide(state, {

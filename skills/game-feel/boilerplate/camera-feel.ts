@@ -34,7 +34,8 @@ export interface Shake extends Vec2 {
 }
 
 export function addTrauma(trauma: number, amount: number): number {
-	return Math.max(0, Math.min(1, trauma + amount));
+	const next = trauma + amount;
+	return Number.isFinite(next) ? Math.max(0, Math.min(1, next)) : trauma;
 }
 
 /** Trauma falls in a straight line. */

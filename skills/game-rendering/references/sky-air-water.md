@@ -31,7 +31,7 @@ Checked against three.js r187, pmndrs `postprocessing` 6.39.6, Godot 4.8 and Uni
 | Foam | write it | write it | write it | write it | built in (Water System) |
 | Shoreline wetness | write it | write it | write it | write it | water decals help; wetness write it |
 | Underwater | write it | write it | write it (fog plus screen shader) | write it | built in underwater view |
-| Refraction | built in `transmission`; add-on `Refractor`, `Water2` | built in `transmission`; add-on `Water2Mesh` | built in `refraction_enabled` | write it (Opaque Texture) | built in refraction models |
+| Refraction | built in `transmission`; add-on `Refractor`, `Water2` (both gone in r188) | built in `transmission`; add-on `Water2Mesh` | built in `refraction_enabled` | write it (Opaque Texture) | built in refraction models |
 
 ## Sky and air
 

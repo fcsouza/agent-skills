@@ -46,7 +46,7 @@ if (gold >= price) await writeGold(playerId, gold - price);
 
 Use one guarded statement (`spendCurrency` in `postgres-game-schema`). In room memory, change the status before the first `await` (`room.status = 'starting'`) and undo it on failure. Keep game mutations in the tick's action queue, which runs them one at a time. In Redis, use a single command or a Lua script (`redis-game-patterns`); `WATCH` on a shared client does not protect you.
 Best on: every handler with money, items or room status.
-Check: fire the same request 50 times with `Promise.all`; one must win.
+Check: with gold for one purchase, fire the same request 50 times with `Promise.all`; one must win.
 
 ### Atomicity
 What: all parts of a change happen, or none.
@@ -71,7 +71,7 @@ await db.transaction(async (tx) => {
 ```
 
 A BullMQ custom `jobId` also drops a second add while the first job is kept, but not after `removeOnComplete` removes it, so it does not replace the table. Ids must not contain `:`.
-Best on: rewards, purchases, trade requests (client sends a request id). Not needed for "set position".
+Best on: rewards, purchases, trade requests. The client may send a request id, but never use it as the key by itself: a player could send another player's reward key and block that reward. Prefix it, `trade-${playerId}-${requestId}`. Not needed for "set position".
 Check: run the processor twice with the same data.
 
 ## Isolation and ordering

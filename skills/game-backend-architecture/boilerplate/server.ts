@@ -45,9 +45,16 @@ const route = (
         serverTime: Date.now(),
       });
       break;
-    case 'ping':
-      send(ws, { type: 'pong', serverTime: Date.now() });
+    case 'ping': {
+      const room = message.roomId ? rooms.getRoom(message.roomId) : undefined;
+      send(ws, {
+        type: 'pong',
+        serverTime: Date.now(),
+        sentAt: message.sentAt,
+        tick: room?.players.has(playerId) ? room.tick : undefined,
+      });
       break;
+    }
   }
 };
 

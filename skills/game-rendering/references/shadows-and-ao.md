@@ -44,7 +44,7 @@ Check: `CameraHelper(light.shadow.camera)` shows wasted area.
 
 ### Cascaded shadow maps
 What: several maps at rising distances, so near shadows stay sharp and far ones still exist.
-Apply: three: `SunLight` (two cascades, 1024 each, set `shadow.camera.far` to the shadow distance), or `CSM` (WebGL) / `CSMShadowNode` (WebGPU) for up to your chosen count; `CSM` defaults to 3 cascades, 2048 px and `maxFar` 100000, so set `maxFar`. Godot defaults to 4 splits and 100 units max distance. Unity: cascade count and distances in the URP asset or HDRP volume. Start with 2 on mobile, 4 on desktop (this skill's rule).
+Apply: three: `SunLight` (two cascades, 1024 each, set `shadow.camera.far` to the shadow distance), or `CSM` (WebGL) / `CSMShadowNode` (WebGPU) for up to your chosen count; `CSM` defaults to 3 cascades, 2048 px and `maxFar` 100000, so set `maxFar`. Godot defaults to 4 splits and 100 units max distance. Unity: cascade count and distances in the URP asset or HDRP volume. Start with 2 on mobile and desktop web, 4 on desktop native (this skill's rule).
 Best on: outdoor views. Small rooms gain nothing. Each cascade adds draw calls.
 Check: tint cascades; watch seams and shimmering while the camera moves.
 
@@ -62,7 +62,7 @@ Check: thin objects and moving casters for noise and trails.
 
 ### PCF / PCSS
 What: PCF averages several depth tests to soften edges. PCSS also widens the blur with distance from the caster.
-Apply: three: `shadowMap.type = PCFShadowMap` and `shadow.radius` above 1; `PCFSoftShadowMap` is deprecated since r186. PCSS patches the shadow shader (the official example switches to `BasicShadowMap` to read depth). Godot PCSS: `light_angular_distance` above 0 on the sun, `light_size` on omni and spot. HDRP: shadow filtering quality High.
+Apply: three: `shadowMap.type = PCFShadowMap` and `shadow.radius` above 1; do not use `PCFSoftShadowMap`: r182 deprecated it on WebGL, r186 removed it from WebGPU, and r187 falls back to PCF. PCSS patches the shadow shader (the official example switches to `BasicShadowMap` to read depth). Godot PCSS: `light_angular_distance` above 0 on the sun, `light_size` on omni and spot. HDRP: shadow filtering quality High.
 Best on: PCF everywhere. PCSS on desktop hero shadows only; it costs many samples and can be noisy.
 Check: a tall pole's shadow should soften toward its tip with PCSS.
 

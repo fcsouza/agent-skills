@@ -15,17 +15,17 @@ Positions come from the authoritative server, which already has them. They are i
 
 | Event | When | Properties |
 |---|---|---|
-| `level_failed` | existing event | add `x`, `y`, `failReason` |
+| `level_failed` | existing event | add `mapId`, `x`, `y`, `failReason` |
 | `player_died` | each death | `mapId`, `x`, `y`, `cause` |
 | `player_stuck` | no progress for a set time (starting value 30 s, tune by playtest) | `mapId`, `x`, `y` |
-| `position_sampled` | on an interval | `mapId`, `x`, `y`, or a short array of points |
+| `position_sampled` | on an interval | `mapId`, `x`, `y` |
 
 Quit maps need no new event: take the last position event of each session that has a `session_ended`.
 
 ## Sampling
 
 - Deaths and stuck events are rare: keep all of them.
-- Positions: one point every 5 s (starting value, tune it), never per tick. Collect several and send one event, as this skill's Pitfalls say.
+- Positions: one point every 5 s (starting value, tune it), never per tick. The Redis buffer already batches the inserts.
 - To cut volume, sample whole players by hashed id and record the rate. A random share of points breaks paths.
 - A 64 by 64 map has 4096 cells. With few events per cell the picture is noise: use bigger cells or a longer window.
 
@@ -59,22 +59,25 @@ Quit map: where each ended session was last seen.
 WITH last_seen AS (
   SELECT DISTINCT ON (e.session_id)
          e.session_id,
+         e.user_id,
          floor((e.properties->>'x')::numeric / 64)::int AS cx,
          floor((e.properties->>'y')::numeric / 64)::int AS cy
   FROM analytics_events e
   JOIN analytics_sessions s ON s.id = e.session_id AND s.ended_at IS NOT NULL
   WHERE e.event_name = 'position_sampled'
     AND e.properties->>'mapId' = 'forest_1'
+    AND e.version = '1.4.0'
     AND e.created_at >= (now() AT TIME ZONE 'UTC') - interval '14 days'
   ORDER BY e.session_id, e.created_at DESC
 )
 SELECT cx, cy, count(*) AS quits
 FROM last_seen
 GROUP BY cx, cy
+HAVING count(DISTINCT user_id) >= 3
 ORDER BY quits DESC;
 ```
 
-This reads one point per event. Unnest first if you send arrays.
+Both queries read one point per event.
 
 ## Reading one
 

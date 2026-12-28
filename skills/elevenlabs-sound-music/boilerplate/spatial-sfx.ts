@@ -10,7 +10,8 @@
  * - Call setListener() when the camera moves and update() once per frame.
  * - Coordinates are right-handed, +y up, the same as three.js. In a y-down 2D
  *   game pass { x, y: 0, z: y } and look along -z.
- * - A higher priority number is more important.
+ * - A higher priority number is more important. At the voice cap a loop can lose
+ *   its voice like any other sound: check isPlaying() and play it again.
  * - The game decides what is heard. Play sounds from predicted or confirmed
  *   events; never let audio drive game state.
  */
@@ -54,6 +55,8 @@ export interface VoiceHandle {
 	/** Target value. update() moves toward it. */
 	setOcclusion(amount: number): void;
 	stop(): void;
+	/** False once the sound ended, was stopped or lost its voice to another. */
+	isPlaying(): boolean;
 }
 
 export interface SfxLayerOptions {
@@ -83,6 +86,9 @@ export function jitter(range: number, random: () => number): number {
 
 export const semitonesToRate = (semitones: number): number => 2 ** (semitones / 12);
 export const dbToGain = (db: number): number => 10 ** (db / 20);
+
+/** Clamped to 0..1. NaN and infinities give 0, because an AudioParam throws on them. */
+const unit = (value: number): number => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0);
 
 export interface VoiceRank {
 	priority: number;
@@ -121,7 +127,8 @@ export function admitVoice(
 /** Frame-rate independent move from current toward target. */
 export function smoothToward(current: number, target: number, dtSeconds: number, tauSeconds: number): number {
 	if (tauSeconds <= 0) return target;
-	return target + (current - target) * Math.exp(-Math.max(0, dtSeconds) / tauSeconds);
+	const dt = Number.isFinite(dtSeconds) ? Math.max(0, dtSeconds) : 0;
+	return target + (current - target) * Math.exp(-dt / tauSeconds);
 }
 
 /**
@@ -129,7 +136,7 @@ export function smoothToward(current: number, target: number, dtSeconds: number,
  * from 20 kHz to 800 Hz, gain from 1 to 0.5. Starting values, tune by ear.
  */
 export function occlusionFilter(amount: number): { cutoffHz: number; gain: number } {
-	const t = Math.min(1, Math.max(0, amount));
+	const t = unit(amount);
 	return { cutoffHz: 20000 * (800 / 20000) ** t, gain: 1 - 0.5 * t };
 }
 
@@ -155,6 +162,9 @@ interface Bus {
 	level: GainNode;
 	/** Set by duck(). Kept apart so ducking never overwrites the slider. */
 	duck: GainNode;
+	/** The same two gains for the reverb send, so a muted bus has no echo. */
+	wetLevel: GainNode;
+	wetDuck: GainNode;
 }
 
 interface ReverbSlot {
@@ -178,6 +188,7 @@ export class SfxLayer {
 	private readonly reverbIn: GainNode;
 	private readonly reverbSlots: [ReverbSlot, ReverbSlot];
 	private activeReverb = 0;
+	private reverbCall = 0;
 	private readonly loading = new Map<string, Promise<void>>();
 	private readonly buffers = new Map<string, AudioBuffer>();
 	private readonly lastVariation = new Map<SoundDef, number>();
@@ -211,12 +222,17 @@ export class SfxLayer {
 		this.master = context.createGain();
 		this.master.connect(this.limiter);
 
+		this.reverbIn = context.createGain();
 		const makeBus = (): Bus => {
 			const level = context.createGain();
 			const duck = context.createGain();
 			level.connect(duck);
 			duck.connect(this.master);
-			return { level, duck };
+			const wetLevel = context.createGain();
+			const wetDuck = context.createGain();
+			wetLevel.connect(wetDuck);
+			wetDuck.connect(this.reverbIn);
+			return { level, duck, wetLevel, wetDuck };
 		};
 		this.buses = {
 			music: makeBus(),
@@ -226,15 +242,14 @@ export class SfxLayer {
 			ui: makeBus(),
 		};
 
-		// The reverb returns into the sfx bus, so the SFX slider also lowers it.
-		this.reverbIn = context.createGain();
+		// The reverb returns into master. Each bus scales its own send.
 		const makeSlot = (): ReverbSlot => {
 			const convolver = context.createConvolver();
 			const out = context.createGain();
 			out.gain.value = 0;
 			this.reverbIn.connect(convolver);
 			convolver.connect(out);
-			out.connect(this.buses.sfx.level);
+			out.connect(this.master);
 			return { convolver, out };
 		};
 		this.reverbSlots = [makeSlot(), makeSlot()];
@@ -246,20 +261,26 @@ export class SfxLayer {
 	}
 
 	setBusGain(name: BusName | 'master', value: number): void {
-		const node = name === 'master' ? this.master : this.buses[name].level;
-		node.gain.setTargetAtTime(Math.min(1, Math.max(0, value)), this.context.currentTime, 0.02);
+		const nodes = name === 'master' ? [this.master] : [this.buses[name].level, this.buses[name].wetLevel];
+		for (const node of nodes) node.gain.setTargetAtTime(unit(value), this.context.currentTime, 0.02);
 	}
 
 	/** depth 0.6 lowers the bus to 40%. depth 0 restores it. */
 	duck(name: BusName, depth: number, seconds = 0.2): void {
-		const target = 1 - Math.min(1, Math.max(0, depth));
-		this.buses[name].duck.gain.setTargetAtTime(target, this.context.currentTime, seconds / 3);
+		const target = 1 - unit(depth);
+		for (const node of [this.buses[name].duck, this.buses[name].wetDuck]) {
+			node.gain.setTargetAtTime(target, this.context.currentTime, seconds / 3);
+		}
 	}
 
-	/** Crossfades to another impulse response (a reverb zone). null is dry. */
+	/**
+	 * Crossfades to another impulse response (a reverb zone). null is dry. The
+	 * last call wins, even when an earlier one finishes loading after it.
+	 */
 	async setReverb(url: string | null, fadeSeconds = 1): Promise<void> {
+		const call = ++this.reverbCall;
 		if (url !== null) await this.loadUrl(url);
-		if (this.disposed) return;
+		if (this.disposed || call !== this.reverbCall) return;
 		const next = 1 - this.activeReverb;
 		const now = this.context.currentTime;
 		const tau = fadeSeconds / 3;
@@ -333,7 +354,7 @@ export class SfxLayer {
 		source.playbackRate.value = semitonesToRate(jitter(sound.pitchJitterSemitones ?? 0, this.random));
 		const gain = this.context.createGain();
 		const baseGain = (sound.gain ?? 1) * dbToGain(jitter(sound.gainJitterDb ?? 0, this.random));
-		const occlusion = Math.min(1, Math.max(0, options.occlusion ?? 0));
+		const occlusion = unit(options.occlusion ?? 0);
 		const filtered = occlusionFilter(occlusion);
 		gain.gain.value = baseGain * filtered.gain;
 		const filter = this.context.createBiquadFilter();
@@ -353,13 +374,14 @@ export class SfxLayer {
 			filter.connect(panner);
 			tail = panner;
 		}
-		tail.connect(this.buses[sound.bus ?? 'sfx'].level);
+		const bus = this.buses[sound.bus ?? 'sfx'];
+		tail.connect(bus.level);
 		let send: GainNode | null = null;
 		if (sound.reverbSend) {
 			send = this.context.createGain();
 			send.gain.value = sound.reverbSend;
 			tail.connect(send);
-			send.connect(this.reverbIn);
+			send.connect(bus.wetLevel);
 		}
 
 		const voice: Voice = {
@@ -387,9 +409,10 @@ export class SfxLayer {
 		return {
 			setPosition: (next) => this.movePanner(voice, next),
 			setOcclusion: (amount) => {
-				voice.occlusionTarget = Math.min(1, Math.max(0, amount));
+				voice.occlusionTarget = unit(amount);
 			},
 			stop: () => this.stopVoice(voice),
+			isPlaying: () => !voice.stopped,
 		};
 	}
 
@@ -414,8 +437,7 @@ export class SfxLayer {
 			this.release(voice);
 		}
 		for (const bus of Object.values(this.buses)) {
-			bus.level.disconnect();
-			bus.duck.disconnect();
+			for (const node of Object.values(bus)) node.disconnect();
 		}
 		for (const slot of this.reverbSlots) {
 			slot.convolver.disconnect();

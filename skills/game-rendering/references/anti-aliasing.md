@@ -35,11 +35,11 @@ Do not stack TAA on MSAA: three.js TRAA and TAAU require MSAA off, and URP and H
 |---|---|---|---|---|---|
 | MSAA | `antialias: true`; render target `samples` | `antialias: true` or `samples` | `msaa_3d`, all three | URP Asset | built in |
 | FXAA / SMAA | add-on `FXAAPass`, `SMAAPass`, `FXAAEffect`, `SMAAEffect` | add-on `fxaa()`, `smaa()` | `screen_space_aa`, F+ and Mobile | camera setting | camera setting |
-| TAA | write it (`TAARenderPass` only accumulates still frames) | add-on `traa()` | `use_taa`, F+ | camera setting | camera setting |
-| Temporal upscaling | write it | add-on `taau()` (spatial: `fsr1()`) | FSR2, MetalFX temporal (F+) | STP (spatial: FSR 1) | STP, DLSS |
+| TAA | write it (`TAARenderPass` only accumulates still frames; gone in r188) | add-on `traa()` | `use_taa`, F+ | camera setting | camera setting |
+| Temporal upscaling | write it | add-on `taau()` (spatial: `fsr1()`) | FSR2, MetalFX temporal (F+) | STP (spatial: FSR 1); 6.7+ also DLSS and MetalFX | STP, DLSS |
 | Motion vectors | write it | built in `velocity` node | built in | built in | built in |
-| Denoising | add-on `PoissonDenoiseShader` | add-on `denoise()`, `RecurrentDenoiseNode` | volumetric fog filter; others write it | write it | built-in denoisers for ray tracing |
-| Specular AA | built in on standard and physical materials | built in on node standard and physical | screen-space roughness limiter | not verified | Geometric Specular AA |
+| Denoising | add-on `PoissonDenoiseShader` (gone in r188) | add-on `denoise()`, `RecurrentDenoiseNode` | volumetric fog filter; others write it | write it | built-in denoisers for ray tracing |
+| Specular AA | built in on standard and physical materials | built in on node standard and physical | screen-space roughness limiter | write it | Geometric Specular AA |
 | Anisotropic filtering | `texture.anisotropy` | `texture.anisotropy` | project setting plus material filter | `anisoLevel` | `anisoLevel` |
 | Dithering | `material.dithering` | write it | `use_debanding`, F+ and Mobile | camera Dithering | camera Dithering |
 

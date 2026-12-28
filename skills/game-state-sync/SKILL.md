@@ -103,7 +103,8 @@ import { ClockSync } from './clock-sync';
 import { RollbackBuffer } from './rollback-buffer';
 
 const clock = new ClockSync({ tickRate: 20 });
-// On each ping reply: clock.addPing(sentAt, performance.now(), reply.tick)
+// Every 1 to 2 s: send({ type: 'ping', sentAt: performance.now(), roomId })
+// On each pong with a tick: clock.addPing(pong.sentAt, performance.now(), pong.tick)
 // On each server snapshot: clock.addSnapshot(serverTick, performance.now())
 const received = new RollbackBuffer<MyGameState>(32);
 received.push(serverTick, serverState); // on each server snapshot

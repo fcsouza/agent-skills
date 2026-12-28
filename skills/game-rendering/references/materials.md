@@ -30,7 +30,7 @@ Checked against `three` 0.187.0 (r187), Godot 4.8 and the Unity 6.3 LTS packages
 | Clear coat | `MeshPhysicalMaterial.clearcoat` | `MeshPhysicalNodeMaterial.clearcoat` | `clearcoat_enabled` | Complex Lit, Clear Coat | Lit `_CoatMask` |
 | Sheen | `.sheen`, `.sheenColor` | same | write it | write it | Fabric shader |
 | Anisotropy | `.anisotropy` | same | `anisotropy_enabled` | write it | Lit `_Anisotropy` |
-| Subsurface scattering | add-on `SubsurfaceScatteringShader` | `MeshSSSNodeMaterial` (experimental) | `subsurf_scatter_enabled`, F+ only | write it | Lit SSS with a Diffusion Profile |
+| Subsurface scattering | add-on `SubsurfaceScatteringShader` (gone in r188) | `MeshSSSNodeMaterial` (experimental) | `subsurf_scatter_enabled`, F+ only | write it | Lit SSS with a Diffusion Profile |
 | Transmission | `.transmission`, `.thickness` | same | `backlight_enabled`, `refraction_enabled` (approximations) | write it | Lit Translucent, refraction |
 | Thin film | `.iridescence` | same | write it | write it | Lit Iridescence |
 | Normal map | `normalMap` | `normalNode` / `normalMap` | `normal_enabled` | Normal Map | Normal Map |
@@ -127,7 +127,7 @@ Check: objects behind the glass bend and tint; other transparent objects may be 
 
 ### Thin-film interference
 What: color that shifts with view angle, from a very thin layer (oil, soap, heat-tinted metal).
-Apply: three `iridescence: 1, iridescenceIOR: 1.3, iridescenceThicknessRange: [100, 400]` in nanometres. HDRP Lit Iridescence. Elsewhere, sample a color ramp by `dot(n, v)` and add it to specular.
+Apply: three `iridescence: 1, iridescenceIOR: 1.3, iridescenceThicknessMinimum: 100, iridescenceThicknessMaximum: 400` in nanometres (`iridescenceThicknessRange` is deprecated since r187). HDRP Lit Iridescence. Elsewhere, sample a color ramp by `dot(n, v)` and add it to specular.
 Best on: beetle shells, bubbles, sci-fi trim. Skip on anything that must keep a fixed team color.
 Check: hue changes as you orbit, not as the light moves alone.
 
@@ -176,7 +176,7 @@ normal = normalize(tbn * mapN);`);
 };
 ```
 
-Set `customProgramCacheKey` when the same patch function builds different shader text: three keys the program on the function's source.
+A material has one `onBeforeCompile`. To combine the patches in this file, call them from one function; a second assignment replaces the first. Set `customProgramCacheKey` when the same patch function builds different shader text: three keys the program on the function's source.
 
 ## Hiding the texture
 
@@ -253,11 +253,12 @@ Best on: terrain paths, moss on rock, worn floors. Each layer adds its full set 
 Check: the border follows the stones' shapes, not a soft gradient.
 
 ```glsl
-// a, b: rgb color, a = height 0..1. m: mask 0..1 (1 = all b). depth: border softness, 0.1 to 0.3.
+// a, b: rgb color, a = height 0..1. m: mask 0..1, more b as it rises. depth: border softness, 0.1 to 0.3.
 vec3 heightBlend(vec4 a, vec4 b, float m, float depth) {
   float ha = a.a + (1.0 - m), hb = b.a + m;
   float cut = max(ha, hb) - depth;
-  float wa = max(ha - cut, 0.0), wb = max(hb - cut, 0.0);
+  // The steps keep the ends pure: m = 0 is only a, m = 1 is only b.
+  float wa = max(ha - cut, 0.0) * step(m, 0.999), wb = max(hb - cut, 0.0) * step(0.001, m);
   return (a.rgb * wa + b.rgb * wb) / (wa + wb);
 }
 ```
@@ -296,7 +297,7 @@ roughnessFactor = mix(mix(roughnessFactor, roughnessFactor * 0.5, film), 0.04, p
 normal = normalize(mix(normal, nonPerturbedNormal, puddle));`);
 ```
 
-Add `shader.uniforms.uWet` and declare `uniform float uWet;`. TSL, same idea: `material.colorNode = materialColor.mul(mix(1, 0.4, wet))`, `material.roughnessNode = mix(materialRoughness, float(0.05), wet)`.
+Add `shader.uniforms.uWet` and declare `uniform float uWet;`. TSL, same idea: `material.colorNode = materialColor.mul(mix(1, 0.4, wet.mul(materialMetalness.oneMinus())))`, `material.roughnessNode = mix(materialRoughness, float(0.05), wet)`.
 
 ### Snow / dust accumulation
 What: a layer that settles on surfaces facing up.

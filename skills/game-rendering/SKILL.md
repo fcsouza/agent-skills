@@ -91,7 +91,7 @@ Realism is one choice. For pixel art and flat 2D, skip tone mapping, any anti-al
 - TAA with vertex animation that writes no motion vectors.
 - The HUD drawn before bloom, depth of field or lens effects.
 - Fog, bloom or motion blur that hides an enemy. Readability wins.
-- Code from an older three.js: r188 removes `SSRPass`, `GTAOPass` and `SSAOPass`, and the pack pins r187.
+- A three.js upgrade past r187, the version this pack pins. r188 removes `SSRPass`, `GTAOPass`, `SSAOPass`, `SAOPass`, `TAARenderPass`, `Refractor`, `Water2`, `SubsurfaceScatteringShader` and `PoissonDenoiseShader`, and changes how `SSRNode` is wired. Read the Migration Guide first.
 
 ## Files
 

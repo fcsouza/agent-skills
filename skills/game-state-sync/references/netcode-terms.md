@@ -206,7 +206,7 @@ WebSocket runs on TCP: one ordered stream. A lost segment delays every message b
 | WebTransport datagrams and streams (HTTP/3) | Datagrams: unreliable, unordered. Streams: reliable, ordered per stream | Baseline since March 2026: Chrome 97, Firefox 114, Safari 26.4 | No server support; request open (oven-sh/bun#13656). `http3: true` in `Bun.serve` is HTTP only |
 | WebRTC data channel | `ordered: false, maxRetransmits: 0` gives unreliable, unordered | All major | Needs a third-party WebRTC library, plus signalling and often TURN. None verified on Bun here |
 
-- Stay on WebSocket until measurements on lossy networks show stalls that hurt. Keep messages small and the jitter buffer adaptive. When `send()` returns `-1` (backpressure), skip that client's snapshots until `drain`, then send a delta against the last one you did send, or a full state.
+- Stay on WebSocket until measurements on lossy networks show stalls that hurt. Keep messages small and the jitter buffer adaptive. When `send()` returns `-1` (backpressure), skip that client's snapshots until `drain`, then send a delta against the last one you did send, or a full state. When it returns `0` the message was dropped: send a full state next.
 - If you move fast state to datagrams: keep events that must arrive (chat, deaths, rewards) on the reliable channel, delta against acknowledged baselines (`SKILL.md` step 3), and keep each packet near 1200 bytes.
 - A separate Go or Rust WebTransport gateway in front of Bun is possible and is one more service to run.
 
@@ -232,7 +232,7 @@ Check: run at 30, 60 and 144 Hz displays; jump height and speed must match.
 
 ### Floating-point determinism
 What: whether float math gives bit-identical results on different machines.
-Apply: JavaScript leaves `Math.sin`, `cos`, `tan`, `atan2`, `pow`, `exp`, `log` and similar implementation-approximated, and the browser engine may differ from Bun's. In a deterministic step, use integers or fixed-point, your own tables or polynomials, or one WASM build shared by both sides (WebAssembly's nondeterminism is narrow, chiefly NaN bits). Rapier's JavaScript guide states cross-platform determinism for the same version, setup order and step count; inputs you compute with `Math.sin` still break it.
+Apply: JavaScript leaves `Math.sin`, `cos`, `tan`, `atan2`, `pow`, `exp`, `log` and similar implementation-approximated, and the browser engine may differ from Bun's. In a deterministic step, use integers or fixed-point, your own tables or polynomials, or one WASM build shared by both sides (WebAssembly's nondeterminism is narrow, chiefly NaN bits). Rapier needs its `@dimforge/rapier2d-deterministic` or `rapier3d-deterministic` package for this: the README of the default build says it does not guarantee cross-platform determinism. Inputs you compute with `Math.sin` still break it.
 Best on: only lockstep and rollback need it. With snapshots, the server overwrites the drift; do not pay for fixed-point there.
 Check: compare hashes between a browser of each engine and the Bun server after thousands of ticks.
 

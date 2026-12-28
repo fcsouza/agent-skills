@@ -1216,6 +1216,24 @@ v1_fixture "$V1_OK
 $V1_OK"
 expect_fail V1 "a term listed twice"
 
+v1_fixture "$V1_OK
+| coyote TIME | The same term again | \`demo/references/feel.md\` |"
+expect_fail V1 "a term listed twice in another case"
+
+v1_fixture "$V1_OK"
+printf '# Feel\n\nCoyote time is a passing mention.\n' >"$FX/skills/demo/references/feel.md"
+expect_fail V1 "a mention without a heading"
+
+v1_fixture '| Flow | Absorbed play | `demo/references/feel.md` |'
+printf '# Feel\n\n### Workflow\n' >"$FX/skills/demo/references/feel.md"
+expect_fail V1 "the term is only part of a longer word"
+
+v1_fixture ''
+expect_fail V1 "a vocabulary with no rows"
+
+v1_fixture '| Coyote time | Late \| early jump | `demo/references/feel.md` |'
+expect_pass "V1 accepts an escaped pipe in the meaning"
+
 # ---------------------------------------------------------------- summary
 printf '\n%s passed, %s failed\n' "$PASSED" "$FAILED"
 if [[ $FAILED -gt 0 ]]; then

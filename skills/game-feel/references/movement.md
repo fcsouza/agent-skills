@@ -1,6 +1,6 @@
 # Movement: forgiveness, curves and collision
 
-Read when a character moves or jumps under player control. Code for the 2D rules is in `boilerplate/platformer-motion.ts`.
+Read when a character moves or jumps under player control. `boilerplate/platformer-motion.ts` has the code for coyote time, jump buffer, jump cut, apex gravity, fast fall, run curves and speed above the cap. The other terms are yours to write.
 
 | Complaint | Term |
 |---|---|

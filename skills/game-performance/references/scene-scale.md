@@ -18,7 +18,7 @@ What: cheaper versions of a mesh used as it gets smaller on screen.
 Apply:
 - three.js: `lod.addLevel(mesh, distance, hysteresis)`; the hysteresis stops flicker at the boundary.
 - Godot: imported scenes get automatic mesh LOD (meshoptimizer). For authored levels use visibility ranges with a margin.
-- Unity 6: Mesh LOD (generated at import, light) or LOD Group (more control, more overhead). Do not mix them on one object. Mesh LOD stays at LOD0 under GPU instancing and static batching. GPU Resident Drawer has no animated cross-fade.
+- Unity 6: Mesh LOD (generated at import, light) or LOD Group (more control, more overhead). Do not mix them on one object. Mesh LOD stays at LOD0 under GPU instancing and static batching. GPU Resident Drawer skips objects whose LOD Group uses animated cross-fade; Mesh LOD cross-fade needs GPU Resident Drawer.
 - Start with three levels, each about half the triangles of the one before (starting value, tune by screenshot).
 Best on: vertex bound open scenes. Little use in a fixed-camera 2D or small-room game, and it costs memory.
 Check: force LOD0 everywhere and compare frame time; watch for popping.

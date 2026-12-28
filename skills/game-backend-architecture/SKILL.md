@@ -90,7 +90,7 @@ Every `await` lets another message run, and a retried job or a second instance r
 
 ## Heartbeat and presence
 
-The client sends `ping`; the server answers `pong` with its time. On each ping, refresh the player's presence key with a TTL of a few heartbeat intervals (`redis-game-patterns`, presence pattern). A missing key means offline, so a crashed client needs no cleanup message. When the socket closes, `close` removes the player from every room that socket is in. After a reconnect the new socket replaces the old one in the room, so the old socket's late `close` leaves the player in place (the room compares socket ids).
+The client sends `ping`; the server answers `pong` with its time. For clock sync (`game-state-sync`), send `sentAt` and `roomId` in the ping: the pong returns `sentAt` and the room's `tick`. On each ping, refresh the player's presence key with a TTL of a few heartbeat intervals (`redis-game-patterns`, presence pattern). A missing key means offline, so a crashed client needs no cleanup message. When the socket closes, `close` removes the player from every room that socket is in. After a reconnect the new socket replaces the old one in the room, so the old socket's late `close` leaves the player in place (the room compares socket ids).
 
 ## Pitfalls
 

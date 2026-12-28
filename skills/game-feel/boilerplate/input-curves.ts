@@ -21,7 +21,7 @@ export interface Stick {
 export function radialDeadZone(stick: Stick, inner: number, outer = 1): Stick {
 	const length = Math.hypot(stick.x, stick.y);
 	if (length <= inner || length === 0) return { x: 0, y: 0 };
-	const scaled = Math.min(1, (length - inner) / (outer - inner));
+	const scaled = outer > inner ? Math.min(1, (length - inner) / (outer - inner)) : 1;
 	return { x: (stick.x / length) * scaled, y: (stick.y / length) * scaled };
 }
 

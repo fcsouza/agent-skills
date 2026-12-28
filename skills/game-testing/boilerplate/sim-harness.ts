@@ -76,6 +76,11 @@ function canonical(value: unknown): string {
 		return `Map{${entries.sort().join(',')}}`;
 	}
 	if (value instanceof Set) return `Set{${[...value].map(canonical).sort().join(',')}}`;
+	if (value instanceof Date) return `Date(${value.getTime()})`;
+	if (value instanceof ArrayBuffer) return `Bytes[${new Uint8Array(value).join(',')}]`;
+	if (value instanceof DataView) {
+		return `Bytes[${new Uint8Array(value.buffer, value.byteOffset, value.byteLength).join(',')}]`;
+	}
 	if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
 	const fields = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 	return `{${fields.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(',')}}`;
@@ -113,12 +118,13 @@ export function runSim<S, I>(options: SimOptions<S, I>): SimResult<I> {
 	for (let tick = 1; tick <= ticks && !failure; tick++) {
 		const input =
 			typeof inputs === 'function' ? inputs(inputRng, tick, state) : (inputs[tick - 1] as I);
-		// Copied before the step, so a step that mutates its input cannot change the log.
-		inputLog.push(structuredClone(input));
+		// The step gets the copy: if it mutates its input, neither log changes.
+		inputLog.push(input);
+		const stepInput = structuredClone(input);
 		const prev = structuredClone(state);
 		let current = 'step';
 		try {
-			state = step(state, input, simRng, tick);
+			state = step(state, stepInput, simRng, tick);
 			for (const invariant of invariants) {
 				current = invariant.name;
 				if (!invariant.applies(prev, state, input)) continue;

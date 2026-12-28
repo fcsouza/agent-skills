@@ -118,7 +118,7 @@ Apply:
 - Back: east button (`buttons[1]` in the standard mapping), `Esc`, Android back, browser back. One function closes the top layer.
 - Visible state: scale or outline plus colour, clear at TV distance. Keep it after a mouse hover moves away.
 
-HTML overlay: use real `<button>`s. `dialog.showModal()` makes the rest inert, takes focus (mark the target `autofocus`), closes on `Esc` and returns focus. The Gamepad API only gives state to poll, so your loop must move focus with `element.focus()`. Canvas UI (Phaser, PixiJS): you own a focus graph, and screen readers see nothing unless you mirror it in DOM.
+HTML overlay: use real `<button>`s. `dialog.showModal()` makes the rest inert, takes focus (mark the target `autofocus`), closes on `Esc` and returns focus. The Gamepad API only gives state to poll, so your loop must move focus with `element.focus({ focusVisible: true })`; without the option the browser may hide the ring after a mouse click. Canvas UI (Phaser, PixiJS): you own a focus graph, and screen readers see nothing unless you mirror it in DOM.
 Godot 4: `focus_neighbor_left` (and the other sides), `grab_focus.call_deferred()` in `_ready`, `NOTIFICATION_WM_GO_BACK_REQUEST` on Android.
 Unity 6: UI Toolkit `element.Focus()`, `NavigationMoveEvent`, `NavigationCancelEvent`; uGUI `EventSystem.current.SetSelectedGameObject` and `Selectable` navigation set to Explicit where Automatic picks wrong.
 Best on: console, Steam Deck, TV. Touch-only games still need the back action.

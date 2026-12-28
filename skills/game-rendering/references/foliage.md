@@ -72,7 +72,7 @@ addWind(depth);
 mesh.customDepthMaterial = depth;            // wind.uTime.value = elapsed seconds, each frame
 ```
 
-Amplitudes are in metres and are starting values; tune by eye. Set `mesh.frustumCulled` bounds with the sway in mind.
+Amplitudes are in metres and are starting values; tune by eye. Grow the bounding sphere by the sway, or plants at the screen edge vanish. Shadows from point lights use `customDistanceMaterial`: patch a `MeshDistanceMaterial` the same way.
 
 ## Grass blades
 What: thousands of small blade meshes or clump cards, drawn with instancing.

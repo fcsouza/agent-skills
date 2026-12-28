@@ -99,7 +99,7 @@ Apply: define a few elements, materials and states, then rules between them. Bre
 | water | wet | - | wet | wet |
 | electric | - | - | charged, spreads | stunned |
 
-The code holds four of these rules; add the rest as rows.
+The code holds three of these rules, and one for wood that is already burning. Add the rest as rows.
 
 ```ts
 type ElementKind = 'fire' | 'water' | 'electric';

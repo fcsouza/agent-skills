@@ -13,7 +13,12 @@
  *   large forward error is stepped; anything else is slewed.
  * - renderTick(): where to interpolate remote entities. It trails the server
  *   by the measured snapshot age plus a delay that grows with jitter. Never
- *   goes backwards.
+ *   goes backwards, and never runs more than maxExtrapolateMs past the newest
+ *   snapshot.
+ * - A server that drops ticks after a stall falls behind the estimate for good.
+ *   When every snapshot for lostTickHoldMs arrives late by more than lostTickMs,
+ *   the estimate is moved back at once. The two getters hold still until the
+ *   server catches up with the value they last returned.
  * - reset() after a reconnect, a room change or a long hidden tab.
  *
  * Offset uses the lowest-RTT samples, as NTP's clock filter does (RFC 5905
@@ -44,6 +49,12 @@ export interface ClockSyncConfig {
 	jitterFactor: number;
 	/** Upper bound of the interpolation delay. */
 	maxDelayMs: number;
+	/** How far renderTick() may pass the newest snapshot. */
+	maxExtrapolateMs: number;
+	/** Extra snapshot age that counts as ticks the server dropped. */
+	lostTickMs: number;
+	/** How long they must stay late. A network stall ends in a burst instead. */
+	lostTickHoldMs: number;
 }
 
 const DEFAULT_CONFIG: ClockSyncConfig = {
@@ -56,6 +67,9 @@ const DEFAULT_CONFIG: ClockSyncConfig = {
 	bufferIntervals: 2,
 	jitterFactor: 3,
 	maxDelayMs: 500,
+	maxExtrapolateMs: 250,
+	lostTickMs: 100,
+	lostTickHoldMs: 250,
 };
 
 // How fast the render lag may change, in ms per elapsed ms. Growing is faster
@@ -92,6 +106,9 @@ export class ClockSync {
 	private jitter = 0;
 	private snapshotAgeMs: number | null = null;
 	private lastSnapshot: { tick: number; arrivedMs: number } | null = null;
+	private hasSynced = false;
+	private lateSinceMs: number | null = null;
+	private lateAgeMs = 0;
 
 	constructor(config: Partial<ClockSyncConfig> = {}) {
 		this.config = { ...DEFAULT_CONFIG, ...config };
@@ -100,7 +117,7 @@ export class ClockSync {
 
 	/** True after the first ping. Until then the estimates are 0. */
 	get synced(): boolean {
-		return this.samples.length > 0;
+		return this.hasSynced;
 	}
 
 	/** Smoothed round-trip time. */
@@ -126,6 +143,7 @@ export class ClockSync {
 		if (!(rttMs >= 0 && Number.isFinite(serverTick))) return;
 
 		const first = !this.synced;
+		this.hasSynced = true;
 		this.samples.push({
 			rttMs,
 			offsetMs: serverTick * this.tickMs - (sentMs + rttMs / 2),
@@ -152,6 +170,7 @@ export class ClockSync {
 	}
 
 	addSnapshot(serverTick: number, arrivedMs: number): void {
+		if (!Number.isFinite(serverTick)) return;
 		const previous = this.lastSnapshot;
 		// A late or repeated snapshot says nothing new about the buffer.
 		if (previous && serverTick <= previous.tick) return;
@@ -168,10 +187,29 @@ export class ClockSync {
 		if (!this.synced) return;
 		this.advance(arrivedMs);
 		const age = arrivedMs + this.offsetMs - serverTick * this.tickMs;
-		this.snapshotAgeMs =
-			this.snapshotAgeMs === null
-				? age
-				: this.snapshotAgeMs + (age - this.snapshotAgeMs) / 16;
+		const usual = this.snapshotAgeMs;
+		if (usual === null) {
+			this.snapshotAgeMs = age;
+			return;
+		}
+		if (age - usual <= this.config.lostTickMs) {
+			this.lateSinceMs = null;
+			this.snapshotAgeMs = usual + (age - usual) / 16;
+			return;
+		}
+		if (this.lateSinceMs === null) {
+			this.lateSinceMs = arrivedMs;
+			this.lateAgeMs = age;
+		}
+		this.lateAgeMs = Math.min(this.lateAgeMs, age);
+		if (arrivedMs - this.lateSinceMs < this.config.lostTickHoldMs) return;
+
+		// The whole run is late: the server lost this much time. Older pings
+		// describe the clock before the loss, so they no longer vote.
+		this.offsetMs -= this.lateAgeMs - usual;
+		this.targetOffsetMs = this.offsetMs;
+		this.samples = [];
+		this.lateSinceMs = null;
 	}
 
 	estimatedServerTick(nowMs: number): number {
@@ -187,10 +225,11 @@ export class ClockSync {
 	renderTick(nowMs: number): number {
 		if (!this.synced) return 0;
 		this.advance(nowMs);
-		this.lastRenderMs = Math.max(
-			this.lastRenderMs,
-			this.lastNowMs + this.offsetMs - this.lagMs,
-		);
+		const wanted = this.lastNowMs + this.offsetMs - this.lagMs;
+		const newest = this.lastSnapshot
+			? this.lastSnapshot.tick * this.tickMs + this.config.maxExtrapolateMs
+			: wanted;
+		this.lastRenderMs = Math.max(this.lastRenderMs, Math.min(wanted, newest));
 		return this.lastRenderMs / this.tickMs;
 	}
 
@@ -206,6 +245,9 @@ export class ClockSync {
 		this.jitter = 0;
 		this.snapshotAgeMs = null;
 		this.lastSnapshot = null;
+		this.hasSynced = false;
+		this.lateSinceMs = null;
+		this.lateAgeMs = 0;
 	}
 
 	private targetLagMs(): number {

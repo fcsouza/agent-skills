@@ -14,7 +14,8 @@
  * - The interval between frames, with vsync: the interval never drops under
  *   the display period, so headroom is invisible. Keep probeAfterMs above 0:
  *   after that long on budget the scale tries one step up. If the step pushes
- *   the median over budget it steps back and doubles the wait.
+ *   the median over budget it steps back and doubles the wait, up to 12
+ *   times probeAfterMs.
  *
  * Use it only when the GPU is fill-bound. It cannot fix a CPU or vertex bound;
  * there it only blurs the picture, down to minScale.
@@ -121,7 +122,7 @@ export class DynamicResolution {
 			this.stableSince = undefined;
 			if (this.probing) {
 				this.probing = false;
-				this.probeWait *= 2;
+				this.probeWait = Math.min(this.probeWait * 2, o.probeAfterMs * 12);
 				return this.change(this.current - o.stepUp, nowMs);
 			}
 			return this.change(this.current - o.stepDown, nowMs);

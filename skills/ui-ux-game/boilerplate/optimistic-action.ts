@@ -9,6 +9,8 @@
  *   action no longer fits (the item is gone, the slot is locked).
  * - The server handles one connection's actions in `seq` order, and every state it
  *   sends carries `lastSeq`, the last `seq` it processed, accepted or refused.
+ * - Send a refusal before the first state whose `lastSeq` covers it. After that
+ *   state the action is gone, and `reject` can no longer tell the player why.
  * - `seq` is scoped to one connection. After a reconnect, call `reset`.
  * - The clock is yours: pass `nowMs` from one source (`performance.now()`).
  * - A timeout means the outcome is unknown, not refused: ask the server for its state.

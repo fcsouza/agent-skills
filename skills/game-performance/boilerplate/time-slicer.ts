@@ -7,10 +7,10 @@
  * takes 8 ms overruns a 2 ms budget, so keep steps small.
  *
  * Order: higher priority first, first in first out inside a priority. So that
- * steady high-priority work cannot starve the rest, each run() first gives one
+ * steady high-priority work cannot starve the rest, each run() gives its second
  * step to the longest-waiting task that has not run for maxWaitFrames frames.
- * run() always does at least one step when work is queued, whatever the
- * budget. An unfinished task goes to the back of its queue.
+ * run() does these one or two steps whatever the budget. An unfinished task
+ * goes to the back of its queue.
  *
  * A step that throws is dropped and the error propagates to the caller of
  * run(); the other tasks stay queued. add() returns a cancel function.
@@ -74,13 +74,14 @@ export class TimeSlicer {
 		const end = this.now() + budgetMs;
 		let steps = 0;
 
-		const starved = this.takeStarved();
-		if (starved) {
-			this.runStep(starved);
+		// Normal order first: aged low-priority work must not delay a new high task.
+		for (const task of [this.takeNext(), this.takeStarved()]) {
+			if (!task) continue;
+			this.runStep(task);
 			steps += 1;
 		}
 
-		while (steps === 0 || this.now() < end) {
+		while (this.now() < end) {
 			const task = this.takeNext();
 			if (!task) break;
 			this.runStep(task);

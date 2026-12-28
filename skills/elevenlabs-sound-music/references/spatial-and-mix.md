@@ -21,13 +21,15 @@ Read this when sounds must come from a place in the world, react to walls and ro
 ```
 master (limiter)
 ├── music
-├── sfx      <- reverb return
+├── sfx
 ├── voice
 ├── ambience
-└── ui
+├── ui
+└── reverb return   <- one send per bus, scaled by that bus's slider
 ```
 
 - One volume slider per bus and one for master. Ducking uses a second gain per bus, so it never overwrites the slider.
+- Scale each bus's reverb send with its slider and duck. Otherwise a muted bus still has an echo.
 - Duck music and ambience while a voice line plays: depth 0.5 to 0.7, down fast, back over about half a second (starting values, tune by ear).
 - Put a limiter on master. In Web Audio use a `DynamicsCompressorNode` with a high ratio and fast attack. It is not a brick-wall limiter and browsers add make-up gain, so listen for both.
 - In Godot the buses are the Audio tab's bus layout, with a limiter effect on Master. In Unity use an Audio Mixer.
