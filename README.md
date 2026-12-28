@@ -31,6 +31,7 @@ You do not have to call a skill by name. Say what you need, and the agent reads 
 | Other players jump around the screen | [game-state-sync](skills/game-state-sync/) |
 | I keep correcting the same mistake | [encode-corrections](skills/encode-corrections/) |
 | Can I merge this pull request? | [judge](skills/judge/) |
+| Specify this feature before we code | [specify](skills/specify/) |
 | This query takes four seconds | [database-performance-tuning](skills/database-performance-tuning/) |
 | Charge my customers with Pix | [asaas](skills/asaas/) |
 
@@ -255,7 +256,7 @@ A first session in a project can look like this:
 | **Payments and shops** | [asaas](skills/asaas/), [nuvemshop-sdk](skills/nuvemshop-sdk/) |
 | **Ads and e-mail** | [meta-ads](skills/meta-ads/), [domain-email-in-gmail](skills/domain-email-in-gmail/) |
 | **Pictures and motion** | [nano-banana-3](skills/nano-banana-3/), [react-animations](skills/react-animations/) |
-| **Code and data** | [judge](skills/judge/), [database-performance-tuning](skills/database-performance-tuning/) |
+| **Code and data** | [specify](skills/specify/), [judge](skills/judge/), [database-performance-tuning](skills/database-performance-tuning/) |
 | **Agents** | [claude-agent-sdk](skills/claude-agent-sdk/), [openclaw-genie](skills/openclaw-genie/) |
 | **Tabletop** | [foundry-vtt-dev](skills/foundry-vtt-dev/) |
 
@@ -275,6 +276,7 @@ A first session in a project can look like this:
 | [nuvemshop-sdk](skills/nuvemshop-sdk/) | Build, audit and publish Nuvemshop/Tiendanube apps: OAuth and scopes, webhook signature checks, Nexo, NubeSDK and App Store homologation | [Nuvemshop](https://nuvemshop.dev) |
 | [openclaw-genie](skills/openclaw-genie/) | Install, configure and deploy the OpenClaw gateway safely: points to the official docs and sets rules for secrets, channels and network exposure | [OpenClaw](https://openclaw.ai) |
 | [react-animations](skills/react-animations/) | Motion for React: CSS or Motion, exit animations, reduced motion, bundle size, and game HUD effects such as health bars, card flips and screen shake | React |
+| [specify](skills/specify/) | Take a feature from idea to production: interview, spec in a file, design, one approval before any code, then plan, build and ship by the rules in the repository's `CLAUDE.md` | Claude Code |
 
 </details>
 
