@@ -24,8 +24,17 @@ Read when hits feel weak, the screen feels busy or the camera fights the player.
 ### Hitstop
 What: attacker and target freeze for a few frames on contact.
 Apply: decide which kind you need. Cosmetic: hold the two drawn poses (pause their animation and interpolation), keep the simulation and the netcode running, then ease back. Gameplay: a `hitstopTicks` field on each fighter, decremented in the shared step, as fighting games do. Never pause the world with `Time.timeScale`, `Engine.time_scale` or a stopped loop in multiplayer. Start at 2 to 4 ticks light, 8 to 12 heavy (starting values). Smash Ultimate scales it with damage: about `floor(d * 0.65 + 6)` frames before multipliers.
-Best on: melee and fighting games. Skip on rapid fire and in crowds, where stacked stops read as lag; take the longest, do not add them.
-Check: input still registers during the freeze; 30 hits a second do not stall the screen.
+Several attackers: taking the longest instead of adding is not enough, because each new hit starts another stop and the victim never moves. Cap the stop per victim over a window (this skill's rule): at 60 ticks a second, for example, at most 10 frozen ticks in any 60. Three attackers hit one boar at ticks 0, 5 and 10, each asking for 6:
+
+| Hit at tick | Asked end | Ticks added | Boar frozen until |
+|---|---|---|---|
+| 0 | 6 | 6 | 6 |
+| 5 | 11 | 4 of 5 (cap reached) | 10 |
+| 10 | 16 | 0 | 10 |
+
+The boar stands still for 10 ticks instead of 16. The third hit still does damage, flashes and sounds. Keep the added ticks and their times in the victim's state, so the server and a replay agree.
+Best on: melee and fighting games. Skip on rapid fire and in crowds, where stops read as lag.
+Check: input still registers during the freeze; 30 hits a second do not stall the screen; a victim of four attackers still moves.
 
 ### Impact frame
 What: one to three drawn frames that exaggerate the instant of contact: flash, silhouette, smear or a distorted pose.

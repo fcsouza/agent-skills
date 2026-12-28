@@ -63,7 +63,7 @@ Apply, per stack:
 - Godot: Profiler (scripts, GDScript only), Visual Profiler (CPU and GPU per render step, all renderers), Monitors, Video RAM tab. In code, `Performance.get_monitor()` and `add_custom_monitor()`.
 - Unity: Profiler (attach to a development build on the device; GPU Usage module is off by default), Frame Debugger (steps through draw events), Memory Profiler package (snapshots).
 Best on: after the quick tests. Do not leave timers or deep profiling on in shipped builds; they cost time.
-Check: the parts add up to roughly the frame time.
+Check: the parts add up to roughly the frame time. A timer that returns a number can still be wrong on some drivers, so compare it with the frame interval before you act on it (this skill's rule): GPU time longer than the interval of a steady run, or a figure that barely moves when you halve the render scale of a fill-heavy scene, means the timer is not to be trusted there.
 
 ### Thermal throttling
 What: the device lowers clock speeds to shed heat, so the same work takes longer after some minutes.
