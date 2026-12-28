@@ -20,12 +20,12 @@ sequenceDiagram
 
     Note over Client: Tick N: player presses "move right"
     Client->>Client: Apply input locally (predict)
-    Client->>Server: Input { tick: N, action: moveRight, seq: 42 }
+    Client->>Server: action { sequence: 42, action: moveRight }
     Note over Client: Ticks N+1, N+2: client keeps predicting
     Server->>Server: Queue input, validate and apply one per player per tick
     Server->>Client: State { tick, state, lastProcessedSequence: 42 }
-    Client->>Client: Drop inputs with seq <= 42
-    Client->>Client: Replay inputs with seq > 42 on the server state
+    Client->>Client: Drop inputs with sequence <= 42
+    Client->>Client: Replay inputs with sequence > 42 on the server state
     alt Replayed state differs from the prediction
         Client->>Client: Smooth or snap the rendered position
     end
@@ -152,7 +152,8 @@ const loop = new ClientGameLoop<MyGameState, MyInput>(initialState, {
 loop.captureInput = () => readLocalInput();                // null when idle
 loop.applyInput = (state, input) => applyMovement(state, input);
 loop.onTick = (state, tick) => applyPhysics(state, tick);
-loop.onSendInput = ({ input, sequence }) =>
+loop.onSendInput = ({ input, sequence }) => {
+  lastSent = sequence;
   socket.send(
     JSON.stringify({
       type: 'action',
@@ -161,17 +162,23 @@ loop.onSendInput = ({ input, sequence }) =>
       action: { type: 'input', payload: input },
     }),
   );
+};
 loop.onRender = (state, alpha) => renderer.draw(state, alpha);
 
 let serverState = initialState; // the full state; updates carry only changes
+let lastSent = 0;
 let lastProcessed = 0;
 
 socket.onmessage = (event) => {
   const msg = JSON.parse(event.data);
   if (msg.type === 'room_joined') {
     serverState = msg.gameState;
-    // Count ticks from the server's tick, then start.
+    // After a reconnect the server has forgotten what the old socket sent, so
+    // give those inputs up instead of replaying them.
+    lastProcessed = lastSent;
+    // Count ticks from the server's tick, take its state, then start.
     loop.syncTick(msg.tick);
+    loop.handleServerUpdate(serverState, msg.tick, lastProcessed);
     loop.start();
     return;
   }

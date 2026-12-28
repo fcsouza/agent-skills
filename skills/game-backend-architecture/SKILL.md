@@ -66,9 +66,9 @@ Send the reason with a rejection; the client needs it to show the player why.
 Each player has their own action queue. The numbers here are this skill's rule: starting values to tune.
 
 - **Per tick.** `tickRoom` runs at most `actionsPerTick` actions per player, 1 by default, and leaves the rest for later ticks. A burst of 100 moves then moves a player no faster than one move per tick. Put everything a player does in one tick in one action. A game without per-tick movement, such as a card game, can raise it. If an action moves the player and you raise it, charge each move to a time budget (`game-anti-cheat`, `consumeInputTime`).
-- **Excess.** A queue holds `maxQueuedActions`, 4 by default. When it is full, the oldest waiting action is dropped and its sender gets an `action_result` with the reason `queue_full`. Each waiting action is one tick of input delay, 50 ms at 20 Hz, so keep the queue short.
+- **Excess.** A queue holds `maxQueuedActions`, by default 4 ticks' worth (4 when `actionsPerTick` is 1). When it is full, the oldest waiting action is dropped and its sender gets an `action_result` with the reason `queue_full`. Each waiting tick is 50 ms of input delay at 20 Hz, so keep the queue short.
 - **Acknowledgement.** An `action` may carry a `sequence` that counts up from 1. Each `state_update` tells its receiver, and no one else, the last one processed, in `lastProcessedSequence`. The predicting client replays only its inputs above it (`game-state-sync`, step 4). Refused and dropped actions count as processed, or the client would replay them on every update.
-- **Repeats.** A `sequence` not above the last one received is ignored. Counting starts again when the player joins on a new socket, or leaves and joins again.
+- **Repeats.** A `sequence` not above the last one received is ignored. Counting starts again when the player joins on a new socket, or leaves and joins again. Actions from the socket it replaced are ignored.
 - **Old clients.** Without `sequence` an action still runs, under the same limits, and the update carries no `lastProcessedSequence`.
 
 ## More than one instance

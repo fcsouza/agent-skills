@@ -36,6 +36,7 @@ const route = (
       rooms.queueAction(
         message.roomId,
         playerId,
+        ws,
         message.action,
         message.sequence,
       );

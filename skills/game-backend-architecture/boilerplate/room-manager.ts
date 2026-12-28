@@ -12,7 +12,7 @@ export interface RoomConfig {
 	tickRate: number;
 	/** Actions one player may run per tick. See DEFAULT_ACTIONS_PER_TICK. */
 	actionsPerTick?: number;
-	/** Actions one player may have waiting. See DEFAULT_MAX_QUEUED_ACTIONS. */
+	/** Actions one player may have waiting. Default: DEFAULT_QUEUED_TICKS worth. */
 	maxQueuedActions?: number;
 	metadata?: Record<string, unknown>;
 }
@@ -24,10 +24,11 @@ export interface RoomConfig {
 // speed rises with it.
 export const DEFAULT_ACTIONS_PER_TICK = 1;
 
-// Starting value, tune it. A longer queue rides out a longer network stall,
-// but each waiting action adds one tick of input delay, and the queue only
-// drains on ticks where the player sends nothing.
-export const DEFAULT_MAX_QUEUED_ACTIONS = 4;
+// How many ticks of actions a player's queue holds. Starting value, tune it. A
+// longer queue rides out a longer network stall, but each waiting tick is one
+// tick of input delay, and the queue only drains on ticks where the player
+// sends less than the limit.
+export const DEFAULT_QUEUED_TICKS = 4;
 
 export interface QueuedAction {
 	playerId: string;
@@ -81,6 +82,7 @@ export class RoomManager {
 	private playerRooms = new Map<string, Set<string>>();
 
 	createRoom(config: RoomConfig): Room {
+		const actionsPerTick = config.actionsPerTick ?? DEFAULT_ACTIONS_PER_TICK;
 		const id = crypto.randomUUID();
 		const initialState: Record<string, unknown> = {};
 
@@ -92,8 +94,9 @@ export class RoomManager {
 			gameState: initialState,
 			previousState: structuredClone(initialState),
 			inputs: new Map(),
-			actionsPerTick: config.actionsPerTick ?? DEFAULT_ACTIONS_PER_TICK,
-			maxQueuedActions: config.maxQueuedActions ?? DEFAULT_MAX_QUEUED_ACTIONS,
+			actionsPerTick,
+			maxQueuedActions:
+				config.maxQueuedActions ?? actionsPerTick * DEFAULT_QUEUED_TICKS,
 			// A throw in this room's tick or actions closes this room only.
 			gameLoop: new GameLoop(
 				config.tickRate,
@@ -235,7 +238,9 @@ export class RoomManager {
 		}
 	}
 
-	// Adds an action to the player's own queue. What happens to the excess:
+	// Adds an action to the player's own queue. An action from a socket that a
+	// newer one replaced is ignored: its numbers belong to the old count and
+	// would block the new socket's. What happens to the excess:
 	// - A `sequence` not above the last one received is a repeat or a replay. It
 	//   is ignored without an answer.
 	// - When the queue is full, the oldest waiting action is dropped to make room,
@@ -249,6 +254,7 @@ export class RoomManager {
 	queueAction(
 		roomId: string,
 		playerId: string,
+		socket: PlayerSocket,
 		action: { type: string; payload: Record<string, unknown> },
 		sequence?: number,
 	) {
@@ -256,7 +262,7 @@ export class RoomManager {
 		if (!room || room.status !== "active") return;
 
 		const input = room.inputs.get(playerId);
-		if (!input) return;
+		if (input?.socketId !== socket.id) return;
 
 		if (sequence !== undefined) {
 			if (sequence <= input.lastReceived) return;
@@ -314,7 +320,8 @@ export class RoomManager {
 		// Take at most `actionsPerTick` from each player and leave the rest for
 		// later ticks. Run them in order of arrival, so no player always goes
 		// first. A player with nothing waiting does nothing this tick; if your game
-		// repeats the last held input, do it in the state update below.
+		// repeats the last held input, do it in the state update below, and have
+		// the client send a stop on release.
 		const batch: QueuedAction[] = [];
 		for (const input of room.inputs.values()) {
 			batch.push(...input.queue.splice(0, room.actionsPerTick));
