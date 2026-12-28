@@ -211,6 +211,8 @@ Two smaller plugins and a few Claude Code mods live here too.
 | [formal-verification](skills/formal-verification/) | Verify one property where tests do not reach: a TLA+ model checked with TLC or generated inputs on the real code, a broken variant that fails, a Mermaid statechart, and a project skill that rechecks it | TLA+ / fast-check |
 | [bombadil](skills/bombadil/) | Find UI bugs with property-based testing: write a Bombadil spec for a web or terminal app, run a bounded test, read the trace, reproduce and shrink a violation | [Bombadil](https://github.com/antithesishq/bombadil) |
 
+**How they fit together**
+
 Each skill works on its own, so you can adopt one at a time. Together they follow the order the talk gives [at 2:03](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=123s): the codebase and deterministic checks first, then verification, with prose rules last.
 
 | Step | Skill | When |
