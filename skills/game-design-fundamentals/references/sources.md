@@ -30,5 +30,5 @@
 - Unity docs, Time.timeScale - https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Time-timeScale.html - supports: timeScale zero acts as pause; unscaled time - checked 2026-12-28
 - MDN, HTMLCanvasElement.getContext - https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/getContext - supports: preserveDrawingBuffer - checked 2026-12-28
 - MDN, HTMLCanvasElement.toBlob - https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob - supports: canvas export - checked 2026-12-28
-- Phaser docs, WebGLRenderer - https://docs.phaser.io/api-documentation/class/renderer-webgl-webglrenderer - supports: renderer.snapshot - checked 2026-12-28
+- Phaser docs, WebGLRenderer - https://phaser.io/oss/docs/api-documentation/class/renderer-webgl-webglrenderer - supports: renderer.snapshot - checked 2026-12-28
 - PixiJS docs, ExtractSystem - https://pixijs.download/release/docs/rendering.ExtractSystem.html - supports: app.renderer.extract - checked 2026-12-28

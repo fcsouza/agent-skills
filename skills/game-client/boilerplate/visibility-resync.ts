@@ -6,9 +6,9 @@
  * in game-state-sync: its start() resets the frame timestamp and the
  * accumulator, so the first frame back runs no burst of catch-up ticks.
  * When an engine steps ClientGameLoop (step()), wrap it with
- * engineDrivenLoop() and skip step() while it is paused: engines such as
- * Phaser resume, and the PixiJS ticker never stops, before onVisible's
- * resync finishes, so stepping must wait for the loop's start().
+ * engineDrivenLoop() and skip step() while it is paused: Phaser and PixiJS
+ * run frames again as soon as the tab shows, before onVisible's resync
+ * finishes, so stepping must wait for the loop's start().
  *
  * If the page is already hidden when you call watchVisibility (opened in a
  * background tab), the loop is stopped at once and resyncs on first show.
