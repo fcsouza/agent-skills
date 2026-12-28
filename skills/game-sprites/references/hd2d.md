@@ -27,6 +27,7 @@ bun scripts/normals.ts art/hero/*/*.png --preview lit.png
 
 Then set `"normals": true` in `art/hero.anim.json`. Without it `pack.ts` leaves the normal atlas out.
 
+- Skip when: the style asks for a painted key light, as in a hand-rendered look with strong form shading. Then paint one key, from the same side in every picture, and keep the engine's light on actors soft, or the form is lit twice. The cost is in mirrored views: the painted light flips with the figure and no normal map undoes it. Paint both facings, or put the key above and near the camera so that left and right are close.
 - The map is a guess from one picture: a rounded rim plus the drawing's own tones. Good for bodies and rocks, weak for flat walls with painted brick. Lower `--detail` if the grain sparkles, lower `--strength` if the figure looks like a balloon.
 - Check: `lit.png` shows the sprite lit from left, right, top and bottom. Each side must brighten when its light is on.
 
@@ -80,7 +81,7 @@ Use in this order and stop when it reads: a contact shadow under every standing 
 
 | What you see | Cause and fix |
 |---|---|
-| Actor looks pasted on | No contact shadow, or painted light in the sprite, or a different texel size |
+| Actor looks pasted on | No contact shadow, or painted light the style did not ask for, or a different texel size |
 | Actor floats | Pivot is not on the feet, or shadow bias is too high |
 | Dark stripes on the sprite | It shadows itself: raise `shadow.normalBias` a little, or turn `receiveShadow` off for actors |
 | Halo or fringe around the cut-out | Colour left in empty pixels, or mipmaps: clean the alpha, use nearest or preserve alpha coverage |

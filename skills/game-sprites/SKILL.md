@@ -25,7 +25,7 @@ Art is presentation. The server owns hits: it reads `combat.json`, which is buil
 | Background layers | Layers with scroll factors | `references/parallax.md` |
 | Effects | Not here: `game-vfx` | |
 
-Never ask for a whole walk cycle in one picture. The usual result is the same leg in front in every step.
+Never ask for a whole walk cycle in one picture from a sentence. The usual result is the same leg in front in every step. Several poses painted in one picture over 3D pose guides can work, because the guide says which leg leads: that was seen outside this skill, `paint.ts` does not do it, and every pose still needs a look.
 
 ## Steps for a character
 
@@ -33,7 +33,7 @@ Never ask for a whole walk cycle in one picture. The usual result is the same le
 2. **Plan the move.** One entry per drawing: feet, weight, hands. Say NEAR and FAR limb, never left and right.
 3. **Paint.** `scripts/paint.ts keys`, one picture per drawing. `--budget-usd` caps the spending of a folder; `--dry-run` prints the request and costs nothing.
 4. **Cut out.** Nano Banana 3 returns real transparency. Other painters and video use a flat key colour: `scripts/matte.ts`.
-5. **Pixel art only:** `scripts/pixelgrid.ts` finds the painted grid and makes true 1x pixels. It refuses a picture that is not pixel art.
+5. **Pixel art only:** `scripts/pixelgrid.ts` finds the painted grid and makes true 1x pixels. It refuses a picture that is not pixel art. A sheet that is already at 1x skips this step: there is no grid to find.
 6. **Frames.** `scripts/frames.ts` gives every frame one scale, one canvas and one foot point, and writes `<name>.anim.json`.
 7. **Time and hits.** Edit ticks, events, boxes and sockets in that file. Whole ticks of 1/60 s.
 8. **Check.** `scripts/motion.ts` measures loop seam, foot slide and jumps in size. `scripts/review.ts` serves a local gallery and prints its address. Look at hands, face and weapon yourself: no script can.
@@ -47,7 +47,7 @@ Never ask for a whole walk cycle in one picture. The usual result is the same le
 - **Art faces right.** Left is a mirror, unless something has a side: a scar, text, a weapon hand that matters.
 - **Pixel art stays at whole-number scale**, with nearest filtering and no rotation.
 - **Never key out glow, smoke or glass.** Use an effect on its own layer (`game-vfx`).
-- **Paint colour, not light,** for HD-2D. A shadow painted into the sprite fights the scene's light.
+- **Paint colour, not light,** for HD-2D. A shadow painted into the sprite fights the scene's light. A style that asks for a painted key light is the exception; a mirrored view then shows the light from the wrong side (`references/hd2d.md`).
 - **Say what the tools cannot see.** They measure size, seams and feet. They do not see a third hand or a changed face.
 
 ## Spending

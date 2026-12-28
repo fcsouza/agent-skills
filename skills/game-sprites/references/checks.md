@@ -18,7 +18,7 @@ bun scripts/motion.ts report art/hero.anim.json --speed 96
 bun scripts/review.ts art
 ```
 
-`take` searches a folder of PNG frames, in name order. `report` prints a value, a verdict (`ok`, `look`, `bad`) and frame indices from 0 for each drawn clip. The gallery shows the same, with frames counted from 1. The clip name picks the checks: `jump`, `fall`, `death` and the like skip the ground line; only `walk`, `run`, `sprint`, `move` and `jog` get foot slide.
+`take` searches a folder of PNG frames, in name order. `report` prints a value, a verdict (`ok`, `look`, `bad`) and frame indices from 0 for each drawn clip. The gallery shows the same, with frames counted from 1. The clip name picks the checks: `jump`, `fall`, `death` and the like skip the ground line; only `walk`, `run`, `sprint`, `move` and `jog` get foot slide. A flier's `idle` or `move` has no such word, so pass `--airborne` to `report`: every clip of the file then skips both. The gallery does not take the flag.
 
 ## Loop window
 What: the stretch of a take that repeats, its period, and one cycle to keep (`keep`).
@@ -39,6 +39,7 @@ How: remove the copy and add its ticks to the frame before. A hold on purpose is
 What: how far the planted foot moves back per frame, and the ground speed that matches the clip.
 How: move the character at `speedPxPerSecond`, or play the clip at `game speed / speedPxPerSecond` (the `playbackRate` field with `--speed`). `frames` lists steps that disagree with the rest. Two per stride are normal, where the weight changes foot. Check in the gallery's moving ground view.
 Skip when: the feet leave the floor for most of the cycle, or the view is top down.
+Limit: the check reads the rows just above the floor, so a cane, a staff tip, a tail or a dragged weapon down there counts as a foot and bends the number. Erase it in a copy of the frames and run `report --frames` on the copy.
 
 ## Ground line
 What: how far the lowest pixel sits from `pivot.y`, in pixels.

@@ -134,3 +134,12 @@ test('the clip name decides which checks run', () => {
 	const jump = checkClip('jump_e', { ...clip, loop: false }, cycle, pivot);
 	expect(Object.keys(jump.checks).sort()).toEqual(['duplicates', 'holds', 'size']);
 });
+
+test('a flier skips the ground line and the foot slide, whatever the clip is called', () => {
+	const clip = { frames: cycle.map((_, i) => `w/${i}`), ticks: Array(8).fill(4), loop: true };
+	const pivot = { x: 32, y: GROUND + 10 };
+	expect(checkClip('idle_e', clip, cycle, pivot).checks.ground?.verdict).toBe('bad');
+	const flier = checkClip('walk_e', clip, cycle, pivot, { airborne: true });
+	expect(Object.keys(flier.checks).sort()).toEqual(['duplicates', 'holds', 'seam', 'size']);
+	expect(flier.stride).toBeUndefined();
+});
