@@ -2,7 +2,7 @@
 
 A move is a few drawings held for chosen times. The painter draws the key drawings, one picture each, from the approved master. Time is in ticks of 1/60 s, as in the frame contract.
 
-**What was tested** with Nano Banana 3 (one character, one day): 11 pixel drawings and 5 HD ones, one picture each. The character stayed the same, transparency was native, the ground line moved by a few pixels at most, and a picture cost $0.05 to $0.08. A pixel run painted from sentences failed: both steps had the same leg in front, although the sentences said NEAR and FAR. The same run repainted over 8 clip frames alternated correctly, all 8 at the first try ($0.48). **Not tested:** other characters, four legs, front and back views, walk, attacks over pose guides, strips, in-betweens, repairs by `edit`.
+**What was tested** with Nano Banana 3 (one character, one day): 11 pixel drawings and 5 HD ones, one picture each. The character stayed the same, transparency was native, the ground line moved by a few pixels at most, and a picture cost $0.05 to $0.08. A pixel run painted from sentences failed: both steps had the same leg in front, although the sentences said NEAR and FAR. The same run repainted over 8 clip frames alternated correctly, all 8 at the first try ($0.48). **Not tested:** other characters, four legs, front and back views, walk one picture a drawing (for a sheet, see "Walk over a drawn guide"), attacks over pose guides, strips, in-betweens, repairs by `edit`.
 
 ## Pick
 
@@ -10,6 +10,7 @@ A move is a few drawings held for chosen times. The painter draws the key drawin
 |---|---|
 | Which drawings a move needs | The moves |
 | A pixel-art walk or run | Walk and run from a clip |
+| A walk without a clip, for the price of two pictures | Walk over a drawn guide |
 | A blow that lands | Contact and weight |
 | A jump between two drawings looks large | In-betweens |
 | One drawing is wrong | Repair one drawing |
@@ -24,7 +25,7 @@ bun scripts/paint.ts keys --plan smith.json --out art/smith --move walk --strip 
 
 - **One picture per drawing** (default). Best on large figures, weapons and blows.
 - **Strip** (`--strip 2` to `4`). Best on the halves of a walk, where size must match. Skip when the figure is large or the weapon long: each drawing gets fewer pixels. Cut a strip with `frames.ts`, then `import` each cut as `<move>-<id>`.
-- **Sheet of the whole move.** Do not. Upstream got a run with the same leg in front in all eight frames.
+- **Sheet of the whole move.** Not from words: upstream got a run with the same leg in front in all eight frames. A walk over a drawn guide is the exception (below).
 - **Check** after every picture: heads, arms, legs, what each hand holds, weapon length from hand to tip, leg length against the master.
 
 ## Walk and run from a clip
@@ -50,6 +51,41 @@ bun scripts/paint.ts keys --plan smith.json --out art/smith --move run --budget-
 - **Skip when** there is no model budget, or the move is a blow with a weapon: a clip can bend it.
 - **Check.** Play the cycle. The front leg must change halfway; the far leg and arm are one shade darker; the weapon keeps its length.
 
+## Walk over a drawn guide
+
+One sheet of 8 poses, painted over mannequins that `scripts/poseguide.ts` draws, and pose 5 painted again alone. About $0.15 a walk, against about $0.80 by the clip route.
+
+- **What was tested** on 2026-12-29 with Nano Banana 3, on a knight, a goblin and a frog. 16 sheets: every figure came whole and separate, and the far leg was solid. Pose 5, where the far leg must be in front, came wrong in most sheets. With the guide this script draws, the goblin and the frog repeated pose 1 there in all 6 of their sheets; on the knight, whose short legs look alike, it could not be told. Painted alone, pose 5 came right 6 times of 6 (goblin and frog, 3 each). Now and then another pose repeated its neighbour. **Not tested:** run, four legs, front and back views, other sizes of sheet.
+- **How.**
+
+```bash
+# Measure the master at the size it has in one cell. The guide is 4 x 2 cells of 720: 2880x1440.
+bun scripts/poseguide.ts art/smith/guide.png --head 188 --body 128 --legs 105 --width 135
+```
+
+Send the pixel master as image 1, the guide as image 2, and ask for a transparent sheet of 4 columns and 2 rows at 2880x1440 (4096x2048 was refused as too large). `paint.ts` does not send this request; use the `nano-banana-3` skill. Say all of this:
+  - image 2 is a pose guide only, same grid and same order: copy where each leg and foot is, and nothing else;
+  - the LIGHT leg is the NEAR leg, the DARK leg is the FAR leg; the near leg starts in front in the top row, the far leg in the bottom row;
+  - the far leg is solid, one shade darker, with the same outline;
+  - what each hand holds, that it keeps its place and angle, and where a free arm is in frames 1, 3, 5 and 7;
+  - every frame is whole and apart from the others.
+- **Paint pose 5 again, always.** Image 1 is frame 4 of the sheet, image 2 is pose 5 of the guide. Both stand unscaled in a 1024x1024 picture, so the figure comes back in its own size. Ask for 1024x1024, and to change only the legs: the dark leg in front, the light leg behind. The knight was painted again over an earlier guide: the pose came right 3 times of 3, with both legs in one tone.
+
+```bash
+bun scripts/poseguide.ts art/smith/pose5.png --pose 5 --head 188 --body 128 --legs 105 --width 135
+# Frame 4 is the last cell of the top row.
+ffmpeg -i sheet.png -vf "format=rgba,crop=720:720:2160:0,pad=1024:1024:152:152:color=black@0" art/smith/frame4.png
+```
+
+  Then give `frames.ts` the eight cut frames, with the new picture in place of the fifth.
+- **Never draw the far leg pale.** An earlier guide did, and the leg came back see-through.
+- **Cut by figure, never by cell.** Cut on fixed columns, a sword lost its tip and the tip showed up in the next frame. `frames.ts --clip walk=sheet.png@4x2` gives a connected shape whole to its owner.
+- **Swing a weapon arm by code.** An arm that holds still looks frozen in a walk. Asked to swing it, the model moved the goblin's club to the other hand in 2 sheets of 2. So ask for it still, then move arm and weapon as one piece, 1 to 3 pixels each way, against the leg on its side. Move a shield the same way. Done once on the goblin's club and on the knight's sword and shield, with the regions marked by hand.
+- **One head for the whole walk.** Copy the head from one frame over the others: it stops the flicker.
+- **Put the bob in by whole pixels.** Contact 0, down one pixel lower, passing 0, up one pixel higher, feet on one line. Remove or repeat a row of the thigh or the skirt to make up the height.
+- **Two legs in one tone** (a knight in plate): darken the far one by hand.
+- **Check.** Play it, do not judge from the sheet. Then look at each frame: same leg in front in 1 and 5, a hand that takes over the weapon, an edge that cuts something, a loose pixel from another frame.
+
 ## The moves
 
 Ticks are starting values. Watch the move at game size and change them.
@@ -66,7 +102,7 @@ Ticks are starting values. Watch the move at game size and change them.
 | hurt | recoil peak, half back | 6, 8 | no |
 | death | hit, knees give, fall, on the ground, settled | 6, 8, 6, 8, 30 | no, hold the last |
 
-- **Walk and run painted from sentences often fail:** the same leg leads in both halves. Use the clip route above. Without it, the second half is the first with NEAR and FAR swapped, sentence by sentence; check it, and paint it again if the legs did not swap.
+- **Walk and run painted from sentences often fail:** the same leg leads in both halves. Use the clip route, or for a walk a drawn guide, above. Without them, the second half is the first with NEAR and FAR swapped, sentence by sentence; check it, and paint it again if the legs did not swap.
 - **A walk always has a foot down.** A run has a flight drawing.
 - **Jump.** Decide who moves the body. If game physics does, keep every drawing on the ground line. If the drawing carries the height, write in the sentence how high the feet are.
 - **Enemy attacks** need at least 28 ticks from the readable warning to the hit (upstream measured dodges 13 to 21 ticks after a cue). The warning is a change of outline: raised weapon, crouch.

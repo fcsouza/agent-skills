@@ -16,6 +16,7 @@ Art is presentation. The server owns hits: it reads `combat.json`, which is buil
 |---|---|---|
 | Pixel art: attack, jump, cast, hurt | Key drawings from an approved master | `references/painted-keys.md` |
 | Pixel art: walk or run | A video loop of the HD master as pose guide, each pose repainted from the pixel master | `references/video-clips.md`, `references/painted-keys.md` |
+| Pixel art: walk, cheaper, with more work by hand | One sheet over a drawn guide, one pose again | `references/painted-keys.md` |
 | Pixel art: idle | Code moves the body by one pixel. No picture | `references/painted-keys.md` |
 | HD: idle, walk, run | Video loop, first frame equal to the last | `references/video-clips.md` |
 | HD: anything with a weapon | Key drawings | `references/painted-keys.md` |
@@ -25,7 +26,7 @@ Art is presentation. The server owns hits: it reads `combat.json`, which is buil
 | Background layers | Layers with scroll factors | `references/parallax.md` |
 | Effects | Not here: `game-vfx` | |
 
-Never ask for a whole walk cycle in one picture from a sentence. The usual result is the same leg in front in every step. Several poses painted in one picture over 3D pose guides can work, because the guide says which leg leads: that was seen outside this skill, `paint.ts` does not do it, and every pose still needs a look.
+Never ask for a whole walk cycle in one picture from a sentence. The usual result is the same leg in front in every step. Several poses in one picture over a drawn guide can work for a walk, but the pose where the far leg comes to the front must be painted again alone. `scripts/poseguide.ts` draws the guide; `paint.ts` does not send it, and every pose still needs a look.
 
 ## Steps for a character
 
@@ -82,7 +83,7 @@ Never ask for a whole walk cycle in one picture from a sentence. The usual resul
 - `boilerplate/UnitySpriteImporter.cs`, `boilerplate/Billboard.cs`: copy into a Unity project. Checked against the docs only.
 - `boilerplate/lit-billboard.ts`, `boilerplate/lit_sprite.gdshader`, `boilerplate/lit_sprite.gd`: copy for lit sprites with shadows in three.js and Godot.
 
-Commands are written from the project folder: `scripts/` stands for this skill's own `scripts/`. Scripts run with Bun and have no dependencies: `paint.ts`, `clip.ts`, `matte.ts`, `pixelgrid.ts`, `frames.ts`, `motion.ts`, `pack.ts`, `review.ts`, `autotile.ts`, `normals.ts`, in `scripts/`. Each one lists its commands at the top. `clip.ts` needs ffmpeg. `NOTICE.md` holds the licence of the code they are ported from.
+Commands are written from the project folder: `scripts/` stands for this skill's own `scripts/`. Scripts run with Bun and have no dependencies: `paint.ts`, `clip.ts`, `matte.ts`, `pixelgrid.ts`, `frames.ts`, `motion.ts`, `pack.ts`, `review.ts`, `autotile.ts`, `normals.ts`, `poseguide.ts`, in `scripts/`. Each one lists its commands at the top. `clip.ts` needs ffmpeg. `NOTICE.md` holds the licence of the code they are ported from.
 
 ## Related skills
 
