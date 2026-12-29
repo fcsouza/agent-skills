@@ -31,6 +31,18 @@ describe('pose guide', () => {
 		expect(spread(4, NEAR).middle).toBeLessThan(spread(4, FAR).middle);
 	});
 
+	test('both thighs show below the body, also under a wide one', () => {
+		const wide = poseGuide({ head: 60, body: 40, legs: 60, width: 90, cell });
+		for (const frame of [0, 4]) {
+			const x0 = (frame % 4) * cell;
+			const y0 = Math.floor(frame / 4) * cell;
+			// Halfway up the leg, where the old round-ended body hid the far one.
+			const y = y0 + Math.floor(cell * 0.93 - 30);
+			const greys = new Set(Array.from({ length: cell }, (_, x) => wide.data[(y * wide.width + x0 + x) * 4]));
+			expect(greys.has(NEAR) && greys.has(FAR)).toBe(true);
+		}
+	});
+
 	test('a foot is on the ground line in every frame', () => {
 		const lowest = Array.from({ length: 8 }, (_, i) => Math.max(spread(i, NEAR).bottom, spread(i, FAR).bottom));
 		expect(Math.max(...lowest) - Math.min(...lowest)).toBeLessThanOrEqual(2);

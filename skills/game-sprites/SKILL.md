@@ -16,7 +16,7 @@ Art is presentation. The server owns hits: it reads `combat.json`, which is buil
 |---|---|---|
 | Pixel art: attack, jump, cast, hurt | Key drawings from an approved master | `references/painted-keys.md` |
 | Pixel art: walk or run | A video loop of the HD master as pose guide, each pose repainted from the pixel master | `references/video-clips.md`, `references/painted-keys.md` |
-| Pixel art: walk, cheaper, with a pose or two to repaint | One sheet over a drawn guide | `references/painted-keys.md` |
+| Pixel art: walk, cheaper, with more work by hand | One sheet over a drawn guide, one pose again | `references/painted-keys.md` |
 | Pixel art: idle | Code moves the body by one pixel. No picture | `references/painted-keys.md` |
 | HD: idle, walk, run | Video loop, first frame equal to the last | `references/video-clips.md` |
 | HD: anything with a weapon | Key drawings | `references/painted-keys.md` |

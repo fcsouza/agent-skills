@@ -6,6 +6,8 @@
  * Contract
  * - The near leg is light and the far leg is dark, both with a dark outline. A
  *   pale far leg came back as a see-through leg.
+ * - The body ends at the hip, so both thighs show. A body that covered them hid
+ *   which leg is in front.
  * - No arms: the painter keeps what the character holds from the master.
  * - Top row: the near leg starts in front. Bottom row: the far leg does. Each
  *   row is contact, down, passing, up.
@@ -14,7 +16,7 @@
  * one cell of the sheet you ask for.
  *
  * CLI: bun poseguide.ts <out.png> --head 113 --body 128 --legs 128 --width 128
- *        [--stride 64] [--cell 720] [--cols 4]
+ *        [--stride 64] [--cell 720]
  *   head: diameter; body: neck to hip; legs: hip to ground; width: of the body;
  *   stride: how far a foot reaches from the hip, half the leg if left out.
  */
@@ -29,13 +31,13 @@ export interface Measures {
 	width: number;
 	stride?: number;
 	cell?: number;
-	cols?: number;
 }
 
 type Point = [number, number];
 type Grey = number;
 
 export const FRAMES = 8;
+const COLS = 4;
 export const NEAR: Grey = 232;
 export const FAR: Grey = 85;
 const BODY: Grey = 154;
@@ -60,6 +62,23 @@ const distance = (x: number, y: number, [ax, ay]: Point, [bx, by]: Point) => {
 	return Math.hypot(x - ax - t * dx, y - ay - t * dy);
 };
 
+/** The torso: round shoulders, a flat end at the hip, the outline inside its width. */
+function torso(image: Raster, hip: Point, body: number, width: number, ink: number) {
+	const half = width / 2;
+	const round = Math.min(half, body);
+	const top = hip[1] - body;
+	for (let y = Math.max(0, Math.floor(top)); y < hip[1]; y++) {
+		for (let x = Math.max(0, Math.floor(hip[0] - half)); x < Math.min(image.width, hip[0] + half); x++) {
+			// Depth inside the shape: negative outside.
+			const side = half - Math.abs(x - hip[0]);
+			const depth = y < top + round ? (1 - Math.hypot((x - hip[0]) / half, (y - top - round) / round)) * Math.min(half, round) : side;
+			if (depth < 0) continue;
+			const inside = Math.min(depth, hip[1] - y) > ink;
+			image.data.fill(inside ? BODY : INK, (y * image.width + x) * 4, (y * image.width + x) * 4 + 3);
+		}
+	}
+}
+
 /** A line of round-ended strokes, filled over its own outline. One point draws a disc. */
 function stroke(image: Raster, points: Point[], width: number, grey: Grey, ink: number) {
 	const parts = points.length > 1 ? points.slice(1).map((to, i) => [points[i] as Point, to] as const) : [[points[0] as Point, points[0] as Point] as const];
@@ -74,23 +93,26 @@ function stroke(image: Raster, points: Point[], width: number, grey: Grey, ink: 
 	}
 }
 
-export function poseGuide({ head, body, legs, width, stride = legs / 2, cell = 720, cols = 4 }: Measures): Raster {
+export function poseGuide({ head, body, legs, width, stride = legs / 2, cell = 720 }: Measures): Raster {
 	for (const [name, value] of Object.entries({ head, body, legs, width, stride, cell })) {
 		if (!(value > 0)) throw new Error(`--${name} is a number above 0`);
 	}
-	if (!Number.isInteger(cell) || !Number.isInteger(cols) || cols < 1 || cols > FRAMES) throw new Error('--cell is a whole number, --cols is 1 to 8');
+	if (!Number.isInteger(cell)) throw new Error('--cell is a whole number');
 	const thick = Math.max(cell / 32, legs * 0.17);
 	const ink = Math.max(1, cell / 170);
 	const ground = cell * GROUND;
 	if (head + body + legs > ground - cell * TOP) throw new Error(`the figure is ${head + body + legs} px tall and the cell has room for ${Math.floor(ground - cell * TOP)}`);
 	if (Math.max(width / 2, stride + legs * 0.24 + thick / 2) > cell * 0.46) throw new Error('the figure is too wide for the cell');
-	const image: Raster = { data: Buffer.alloc(cell * cols * cell * Math.ceil(FRAMES / cols) * 4, 255), width: cell * cols, height: cell * Math.ceil(FRAMES / cols) };
-	const half = legs * 0.54;
+	const image: Raster = { data: Buffer.alloc(cell * COLS * cell * (FRAMES / COLS) * 4, 255), width: cell * COLS, height: cell * (FRAMES / COLS) };
+	/** From the hip to the ankle, standing. */
+	const reach = legs - thick / 2 - ink;
+	// Thigh and shin: straight when the foot lands furthest ahead, so no stride can outreach them.
+	const half = Math.hypot(stride, reach - (BOB[0] ?? 0) * legs) / 2;
 	for (let i = 0; i < FRAMES; i++) {
-		const x0 = (i % cols) * cell;
-		const floor = Math.floor(i / cols) * cell + ground;
+		const x0 = (i % COLS) * cell;
+		const floor = Math.floor(i / COLS) * cell + ground;
 		const ankle = floor - thick / 2 - ink;
-		const hip: Point = [x0 + cell / 2, ankle - legs + thick / 2 + (BOB[i % 4] ?? 0) * legs];
+		const hip: Point = [x0 + cell / 2, ankle - reach + (BOB[i % 4] ?? 0) * legs];
 		const leg = (phase: number, grey: Grey) => {
 			const foot = footAt(phase, stride, legs);
 			const heel: Point = [hip[0] + foot.x, ankle - foot.lift];
@@ -104,8 +126,7 @@ export function poseGuide({ head, body, legs, width, stride = legs / 2, cell = 7
 			stroke(image, [hip, knee, raised, [raised[0] + legs * 0.24 * Math.cos(tilt), raised[1] + legs * 0.24 * Math.sin(tilt)]], thick, grey, ink);
 		};
 		leg(i / FRAMES + 0.5, FAR);
-		const chest: Point = [hip[0], hip[1] - body + width / 2];
-		stroke(image, chest[1] < hip[1] ? [hip, chest] : [hip], width, BODY, ink);
+		torso(image, hip, body, width, ink);
 		const face: Point = [hip[0], hip[1] - body - head / 2];
 		stroke(image, [face], head, BODY, ink);
 		stroke(image, [[face[0] + head * 0.3, face[1]]], head * 0.14, 255, 0);
@@ -117,14 +138,14 @@ export function poseGuide({ head, body, legs, width, stride = legs / 2, cell = 7
 function main() {
 	const { values, positionals } = parseArgs({
 		allowPositionals: true,
-		options: { head: { type: 'string' }, body: { type: 'string' }, legs: { type: 'string' }, width: { type: 'string' }, stride: { type: 'string' }, cell: { type: 'string' }, cols: { type: 'string' } },
+		options: { head: { type: 'string' }, body: { type: 'string' }, legs: { type: 'string' }, width: { type: 'string' }, stride: { type: 'string' }, cell: { type: 'string' } },
 	});
 	const out = positionals[0];
 	if (!out || positionals.length > 1 || !/\.png$/i.test(out) || !values.head || !values.body || !values.legs || !values.width) {
-		throw new Error('usage: bun poseguide.ts <out.png> --head N --body N --legs N --width N [--stride N] [--cell 720] [--cols 4]');
+		throw new Error('usage: bun poseguide.ts <out.png> --head N --body N --legs N --width N [--stride N] [--cell 720]');
 	}
 	const number = (value: string | undefined) => (value === undefined ? undefined : Number(value));
-	const guide = poseGuide({ head: Number(values.head), body: Number(values.body), legs: Number(values.legs), width: Number(values.width), stride: number(values.stride), cell: number(values.cell), cols: number(values.cols) });
+	const guide = poseGuide({ head: Number(values.head), body: Number(values.body), legs: Number(values.legs), width: Number(values.width), stride: number(values.stride), cell: number(values.cell) });
 	writeRgba(guide.data, guide, out);
 	return { out, size: `${guide.width}x${guide.height}`, frames: FRAMES };
 }
