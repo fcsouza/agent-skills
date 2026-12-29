@@ -2,7 +2,7 @@
 
 A move is a few drawings held for chosen times. The painter draws the key drawings, one picture each, from the approved master. Time is in ticks of 1/60 s, as in the frame contract.
 
-**What was tested** with Nano Banana 3 (one character, one day): 11 pixel drawings and 5 HD ones, one picture each. The character stayed the same, transparency was native, the ground line moved by a few pixels at most, and a picture cost $0.05 to $0.08. A pixel run painted from sentences failed: both steps had the same leg in front, although the sentences said NEAR and FAR. The same run repainted over 8 clip frames alternated correctly, all 8 at the first try ($0.48). **Not tested:** other characters, four legs, front and back views, walk, attacks over pose guides, strips, in-betweens, repairs by `edit`.
+**What was tested** with Nano Banana 3 (one character, one day): 11 pixel drawings and 5 HD ones, one picture each. The character stayed the same, transparency was native, the ground line moved by a few pixels at most, and a picture cost $0.05 to $0.08. A pixel run painted from sentences failed: both steps had the same leg in front, although the sentences said NEAR and FAR. The same run repainted over 8 clip frames alternated correctly, all 8 at the first try ($0.48). **Not tested:** other characters, four legs, front and back views, walk one picture a drawing (for a sheet, see "Walk over a drawn guide"), attacks over pose guides, strips, in-betweens, repairs by `edit`.
 
 ## Pick
 
@@ -10,7 +10,7 @@ A move is a few drawings held for chosen times. The painter draws the key drawin
 |---|---|
 | Which drawings a move needs | The moves |
 | A pixel-art walk or run | Walk and run from a clip |
-| A walk without a clip, or for the price of one picture | Walk over a drawn guide |
+| A walk without a clip, for the price of two pictures | Walk over a drawn guide |
 | A blow that lands | Contact and weight |
 | A jump between two drawings looks large | In-betweens |
 | One drawing is wrong | Repair one drawing |
@@ -69,10 +69,18 @@ Send the pixel master as image 1, the guide as image 2, and ask for a transparen
   - the far leg is solid, one shade darker, with the same outline;
   - what each hand holds, that it keeps its place and angle, and where a free arm is in frames 1, 3, 5 and 7;
   - every frame is whole and apart from the others.
-- **Paint pose 5 again, always.** Image 1 is frame 4 of the sheet, image 2 is cell 5 of the guide alone. Ask to change only the legs: the dark leg in front, the light leg behind.
+- **Paint pose 5 again, always.** Image 1 is frame 4 of the sheet, image 2 is pose 5 of the guide. Both stand unscaled in a 1024x1024 picture, so the figure comes back in its own size. Ask for 1024x1024, and to change only the legs: the dark leg in front, the light leg behind. The knight was painted again over an earlier guide: the pose came right 3 times of 3, with both legs in one tone.
+
+```bash
+bun scripts/poseguide.ts art/smith/pose5.png --pose 5 --head 188 --body 128 --legs 105 --width 135
+# Frame 4 is the last cell of the top row.
+ffmpeg -i sheet.png -vf "format=rgba,crop=720:720:2160:0,pad=1024:1024:152:152:color=black@0" art/smith/frame4.png
+```
+
+  Then give `frames.ts` the eight cut frames, with the new picture in place of the fifth.
 - **Never draw the far leg pale.** An earlier guide did, and the leg came back see-through.
 - **Cut by figure, never by cell.** Cut on fixed columns, a sword lost its tip and the tip showed up in the next frame. `frames.ts --clip walk=sheet.png@4x2` gives a connected shape whole to its owner.
-- **Swing a weapon arm by code.** An arm that holds still looks frozen in a walk. Asked to swing it, the model moved the goblin's club to the other hand in 2 sheets of 2. So ask for it still, then move arm and weapon as one piece, 1 to 3 pixels each way, against the leg on its side. A shield does the same on the other arm.
+- **Swing a weapon arm by code.** An arm that holds still looks frozen in a walk. Asked to swing it, the model moved the goblin's club to the other hand in 2 sheets of 2. So ask for it still, then move arm and weapon as one piece, 1 to 3 pixels each way, against the leg on its side. Move a shield the same way. Done once on the goblin's club and on the knight's sword and shield, with the regions marked by hand.
 - **One head for the whole walk.** Copy the head from one frame over the others: it stops the flicker.
 - **Put the bob in by whole pixels.** Contact 0, down one pixel lower, passing 0, up one pixel higher, feet on one line. Remove or repeat a row of the thigh or the skirt to make up the height.
 - **Two legs in one tone** (a knight in plate): darken the far one by hand.

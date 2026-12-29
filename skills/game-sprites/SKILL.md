@@ -26,7 +26,7 @@ Art is presentation. The server owns hits: it reads `combat.json`, which is buil
 | Background layers | Layers with scroll factors | `references/parallax.md` |
 | Effects | Not here: `game-vfx` | |
 
-Never ask for a whole walk cycle in one picture from a sentence. The usual result is the same leg in front in every step. Several poses painted in one picture over pose guides can work, because the guide says which leg leads. `scripts/poseguide.ts` draws one for a walk; `paint.ts` does not send it, and every pose still needs a look.
+Never ask for a whole walk cycle in one picture from a sentence. The usual result is the same leg in front in every step. Several poses in one picture over a drawn guide can work for a walk, but the pose where the far leg comes to the front must be painted again alone. `scripts/poseguide.ts` draws the guide; `paint.ts` does not send it, and every pose still needs a look.
 
 ## Steps for a character
 

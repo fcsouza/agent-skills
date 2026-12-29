@@ -16,9 +16,10 @@
  * one cell of the sheet you ask for.
  *
  * CLI: bun poseguide.ts <out.png> --head 113 --body 128 --legs 128 --width 128
- *        [--stride 64] [--cell 720]
+ *        [--stride 64] [--cell 720] [--pose 5]
  *   head: diameter; body: neck to hip; legs: hip to ground; width: of the body;
- *   stride: how far a foot reaches from the hip, half the leg if left out.
+ *   stride: how far a foot reaches from the hip, half the leg if left out;
+ *   pose: only this one, 1 to 8, in the middle of a 1024x1024 picture.
  */
 
 import { parseArgs } from 'node:util';
@@ -38,6 +39,8 @@ type Grey = number;
 
 export const FRAMES = 8;
 const COLS = 4;
+/** Side of a picture with one pose: what the API returns for 1K at 1:1. */
+const SINGLE = 1024;
 export const NEAR: Grey = 232;
 export const FAR: Grey = 85;
 const BODY: Grey = 154;
@@ -106,8 +109,10 @@ export function poseGuide({ head, body, legs, width, stride = legs / 2, cell = 7
 	const image: Raster = { data: Buffer.alloc(cell * COLS * cell * (FRAMES / COLS) * 4, 255), width: cell * COLS, height: cell * (FRAMES / COLS) };
 	/** From the hip to the ankle, standing. */
 	const reach = legs - thick / 2 - ink;
-	// Thigh and shin: straight when the foot lands furthest ahead, so no stride can outreach them.
-	const half = Math.hypot(stride, reach - (BOB[0] ?? 0) * legs) / 2;
+	if (reach <= 0) throw new Error(`legs of ${legs} px are too short to draw in a cell of ${cell}`);
+	if (stride > legs) throw new Error(`a stride of ${stride} is longer than the leg`);
+	// Thigh and shin: straight where the foot is furthest from the hip, on landing or, with a short stride, with the body up.
+	const half = Math.max(Math.hypot(stride, reach - (BOB[0] ?? 0) * legs), Math.hypot(stride / 2, reach - (BOB[3] ?? 0) * legs)) / 2;
 	for (let i = 0; i < FRAMES; i++) {
 		const x0 = (i % COLS) * cell;
 		const floor = Math.floor(i / COLS) * cell + ground;
@@ -135,19 +140,36 @@ export function poseGuide({ head, body, legs, width, stride = legs / 2, cell = 7
 	return image;
 }
 
+/** One pose of a guide, unscaled, in the middle of a white square. */
+export function onePose(guide: Raster, pose: number, side = SINGLE): Raster {
+	const cell = guide.width / COLS;
+	if (!Number.isInteger(pose) || pose < 1 || pose > FRAMES) throw new Error(`--pose is 1 to ${FRAMES}`);
+	if (cell > side) throw new Error(`--pose needs a cell of at most ${side}`);
+	const out: Raster = { data: Buffer.alloc(side * side * 4, 255), width: side, height: side };
+	const [x0, y0] = [((pose - 1) % COLS) * cell, Math.floor((pose - 1) / COLS) * cell];
+	const at = Math.floor((side - cell) / 2);
+	for (let y = 0; y < cell; y++) {
+		const from = ((y0 + y) * guide.width + x0) * 4;
+		out.data.set(guide.data.subarray(from, from + cell * 4), ((at + y) * side + at) * 4);
+	}
+	return out;
+}
+
 function main() {
 	const { values, positionals } = parseArgs({
 		allowPositionals: true,
-		options: { head: { type: 'string' }, body: { type: 'string' }, legs: { type: 'string' }, width: { type: 'string' }, stride: { type: 'string' }, cell: { type: 'string' } },
+		options: { head: { type: 'string' }, body: { type: 'string' }, legs: { type: 'string' }, width: { type: 'string' }, stride: { type: 'string' }, cell: { type: 'string' }, pose: { type: 'string' } },
 	});
 	const out = positionals[0];
 	if (!out || positionals.length > 1 || !/\.png$/i.test(out) || !values.head || !values.body || !values.legs || !values.width) {
-		throw new Error('usage: bun poseguide.ts <out.png> --head N --body N --legs N --width N [--stride N] [--cell 720]');
+		throw new Error('usage: bun poseguide.ts <out.png> --head N --body N --legs N --width N [--stride N] [--cell 720] [--pose 5]');
 	}
 	const number = (value: string | undefined) => (value === undefined ? undefined : Number(value));
-	const guide = poseGuide({ head: Number(values.head), body: Number(values.body), legs: Number(values.legs), width: Number(values.width), stride: number(values.stride), cell: number(values.cell) });
+	const all = poseGuide({ head: Number(values.head), body: Number(values.body), legs: Number(values.legs), width: Number(values.width), stride: number(values.stride), cell: number(values.cell) });
+	const pose = number(values.pose);
+	const guide = pose === undefined ? all : onePose(all, pose);
 	writeRgba(guide.data, guide, out);
-	return { out, size: `${guide.width}x${guide.height}`, frames: FRAMES };
+	return { out, size: `${guide.width}x${guide.height}`, frames: pose === undefined ? FRAMES : 1 };
 }
 
 if (import.meta.main) {

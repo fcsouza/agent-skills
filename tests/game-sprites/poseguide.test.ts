@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { FAR, footAt, NEAR, poseGuide } from '../../skills/game-sprites/scripts/poseguide';
+import { FAR, footAt, NEAR, onePose, poseGuide } from '../../skills/game-sprites/scripts/poseguide';
 
 const cell = 240;
 const measures = { head: 40, body: 50, legs: 70, width: 40, stride: 40, cell };
@@ -62,9 +62,23 @@ describe('pose guide', () => {
 		expect(footAt(0.75, 40, 70).lift).toBeGreaterThan(10);
 	});
 
+	test('one pose is its cell, unscaled, in the middle of a square', () => {
+		const five = onePose(guide, 5, 256);
+		expect([five.width, five.height]).toEqual([256, 256]);
+		for (let y = 0; y < cell; y++) {
+			const from = ((cell + y) * guide.width) * 4;
+			const at = ((8 + y) * 256 + 8) * 4;
+			expect(Buffer.compare(five.data.subarray(at, at + cell * 4), guide.data.subarray(from, from + cell * 4))).toBe(0);
+		}
+		expect(() => onePose(guide, 9)).toThrow('1 to 8');
+		expect(() => onePose(guide, 5, 200)).toThrow('at most');
+	});
+
 	test('refuses a figure that does not fit', () => {
 		expect(() => poseGuide({ ...measures, body: 200 })).toThrow('tall');
 		expect(() => poseGuide({ ...measures, stride: 120 })).toThrow('wide');
 		expect(() => poseGuide({ ...measures, legs: Number.NaN })).toThrow('legs');
+		expect(() => poseGuide({ ...measures, stride: 71 })).toThrow('longer');
+		expect(() => poseGuide({ ...measures, legs: 4, stride: 2 })).toThrow('short');
 	});
 });
