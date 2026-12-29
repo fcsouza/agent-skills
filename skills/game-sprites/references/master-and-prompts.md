@@ -72,7 +72,7 @@ A small sprite is easy to misread. If two hands hold one handle and you read one
 - **What.** In a side view a painter cannot tell left from right. NEAR is the limb on the viewer's side, full brightness. FAR is behind, one shade darker.
 - **How.** Write NEAR and FAR in every sentence, and name the whole limb: "the NEAR leg, thigh and all". The script refuses "left hand", "right foot" and the like.
 - **Stronger.** If two limbs still swap, give one a flat signal colour in the master (a whole violet sleeve), paint the move, then colour it back. This costs edits, so use it only after NEAR and FAR failed.
-- **Words are not enough for a gait.** In a live test a run painted from NEAR and FAR sentences still led with the same leg twice. For walk and run use pose guides (`painted-keys.md`).
+- **Words are not enough for a gait.** In a live test a run painted from NEAR and FAR sentences still led with the same leg twice. For walk and run use pose guides, from a clip or drawn (`painted-keys.md`).
 - **Check.** Follow each hand up its own arm to the shoulder, each foot up its own leg to the hip.
 
 ## Framing
