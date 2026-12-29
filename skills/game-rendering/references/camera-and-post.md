@@ -70,7 +70,7 @@ This skill's rule: every effect below is a setting. Motion blur, chromatic aberr
 ### Tone mapping
 What: the curve that squeezes unlimited linear light into the 0 to 1 the screen can show.
 Apply: render in HDR, apply one curve once. three.js: `renderer.toneMapping = AgXToneMapping`. In practice: ACES gives strong contrast and shifts hue and saturation in bright colours (orange fire drifts to yellow). AgX keeps hues steadier and fades bright colours toward white; it looks flatter, so add contrast in grading (Godot: AgX contrast setting). Khronos PBR Neutral (`NeutralToneMapping`) keeps authored base colours, for product and UI-like art. Choose before lighting the game: changing the curve later means relighting. three.js ACES and Godot Filmic/ACES also rescale exposure, so compare curves at matched brightness.
-Best on: lit 3D. Skip for flat 2D and pixel art: it changes your palette.
+Best on: lit 3D, with pixel sprites in it too. Skip for flat 2D and flat pixel art: it changes your palette.
 Check: a bright saturated emissive ramp. No flat clipped disc, no surprise hue jump.
 
 ### Exposure / eye adaptation

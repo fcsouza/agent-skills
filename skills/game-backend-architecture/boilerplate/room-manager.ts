@@ -60,11 +60,14 @@ export interface PlayerSocket {
 
 // Bun drops a message once a socket is past `backpressureLimit`, and `send`
 // returns 0. The next delta would build on a state the client never got, so
-// close: the client rejoins and `room_joined` carries the full state. -1 means
-// queued behind a backlog, and it still arrives. 0 also comes from a socket
-// that is already closed, where closing again does nothing.
+// close: your client must rejoin on 1013, and `room_joined` carries the full
+// state. The close is a leave like any other: the last player's room closes with
+// it, so give a room a grace period first if its state must outlive that. -1
+// means queued behind a backlog, and it still arrives. 0 also comes from a
+// socket that is already closed, where closing again does nothing. Bun runs the
+// `close` handler inside `close()`, so wait for the current broadcast to end.
 export const sendOrClose = (socket: PlayerSocket, data: string) => {
-	if (socket.send(data) === 0) socket.close(1013, "resync");
+	if (socket.send(data) === 0) queueMicrotask(() => socket.close(1013, "resync"));
 };
 
 export interface Room {

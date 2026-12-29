@@ -12,7 +12,8 @@ This skill's rule.
 | Weak GPU, or MSAA not affordable | SMAA, else FXAA | Blur, crawling thin lines: no history, no sub-pixel data |
 | Deferred, or heavy specular and foliage on desktop | TAA with motion vectors | Missing or wrong vectors, transparents, particles, scrolling textures: ghosts and blur |
 | GPU-bound at native resolution | Temporal upscaler (TAAU, FSR2, STP, DLSS, MetalFX) | Same as TAA, plus soft image at low input scale |
-| Pixel art | None. Nearest filtering, integer scale | Any AA blurs the grid |
+| Flat pixel art | None. Nearest filtering, integer scale | Any AA blurs the grid |
+| Pixel sprites in a lit 3D scene | MSAA, nearest filtering on the sprites | FXAA, SMAA and TAA blur the texels |
 
 Do not stack TAA on MSAA: three.js TRAA and TAAU require MSAA off, and URP and HDRP do not allow the pair.
 

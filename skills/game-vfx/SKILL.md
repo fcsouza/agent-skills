@@ -79,7 +79,7 @@ In `scripts/fx/`. Each header gives its size, anchor and ticks; `looks` in the m
 
 ## Safety
 
-No more than three flashes in any second over a large area (WCAG 2.3.1), counted with every effect on screen, not one at a time (`check.ts --crowd`). Give the player Reduce flashes and Reduce shake. Meaning never rests on colour alone: an ally ring and an enemy ring differ in shape too.
+No more than three flashes in any second over a large area (WCAG 2.3.1), counted with every effect on screen, not one at a time (`check.ts --crowd`). The check counts flashes per pixel: it does not add up flashes that move from place to place, so judge the worst case with every play on one spot. Give the player Reduce flashes and Reduce shake. Meaning never rests on colour alone: an ally ring and an enemy ring differ in shape too.
 
 ## Pitfalls
 

@@ -20,6 +20,9 @@
  * effects added on one scene. `--count` plays start `--every` ticks apart, take
  * the files in turn and stand `--spread` art px apart in a row (0: all on one
  * spot). It does not apply cooldowns: in a fight each play has its own source.
+ * Flashes are counted pixel by pixel, so flashes that move from place to place
+ * are not added up: a row that passes with a wide `--spread` can still flicker as
+ * a whole. Check the worst case with `--spread 0`.
  */
 
 import { alphaOf, BACKGROUNDS, chromaticity, type Color, hex, luminance, rgba } from './color';
@@ -465,7 +468,7 @@ async function main(): Promise<void> {
 	const count = Number(values.count);
 	const every = Number(values.every);
 	const spread = Number(values.spread);
-	const badCrowd = !(Number.isInteger(count) && count > 0 && Number.isInteger(every) && every >= 0 && spread >= 0);
+	const badCrowd = !(Number.isInteger(count) && count > 0 && Number.isInteger(every) && every >= 0 && Number.isFinite(spread) && spread >= 0);
 	if (positionals.length === 0 || !(scale > 0) || !Number.isInteger(seed) || badCrowd) {
 		console.error('usage: bun check.ts <effect.ts>... [--scale 4] [--seed 1] [--crowd [--count 8] [--every 8] [--spread 0]]');
 		process.exit(1);
