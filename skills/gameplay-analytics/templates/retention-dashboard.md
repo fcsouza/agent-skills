@@ -5,6 +5,7 @@ SQL for the tables in `boilerplate/analytics-schema.ts`. Each block was run on P
 Conventions every query relies on:
 
 - Timestamps are `timestamp` without time zone and hold UTC. Drizzle writes a JS `Date` as UTC.
+- The queries below use UTC days. For a regional audience, pick one named zone (SKILL.md rule 8) and replace every `x::date` with `((x AT TIME ZONE 'UTC') AT TIME ZONE 'America/Chicago')::date` and today with `(now() AT TIME ZONE 'America/Chicago')::date`, with your zone.
 - "Today" is `(now() AT TIME ZONE 'UTC')::date`, never `CURRENT_DATE`. `CURRENT_DATE` follows the session `TimeZone` setting, so it shifts the day boundary per connection.
 - `x::date` on a `timestamp` column ignores the session time zone, so cohort and return days are UTC days.
 - Pass numbers as bound parameters (`${dayOffset}::int` in a Drizzle `sql` template), not with `sql.raw`.
@@ -14,7 +15,7 @@ Conventions every query relies on:
 
 ## D1 / D7 / D30 retention by cohort
 
-A player's cohort is the UTC day of their first session. D<N> retention is the share of a cohort with at least one session on exactly cohort day + N.
+A player's cohort is the day of their first session (UTC here). D<N> retention is the share of a cohort with at least one session on exactly cohort day + N.
 
 ```sql
 -- $1 = N (1, 7, 30)

@@ -32,7 +32,7 @@ Effects are presentation. The server decides the hit and sends one small event. 
 4. **Shape it.** One long axis along the blow, tapered ends, uneven small parts. Lines and light before large fills.
 5. **Colour it.** A ramp of 6 to 8 steps, dark to bright. White only at the hot edge. Colour cools with age.
 6. **End it by shape.** The tail catches the head, a ring breaks into arcs, debris falls. Only smoke and vapour fade.
-7. **Check it.** `scripts/vfx/check.ts`: it ends empty, the loop has no seam, the same seed gives the same frame at any frame rate, and it flashes within the limit. It sees one effect at a time, at 4x: pass `--scale` of your game, and judge a crowded screen yourself.
+7. **Check it.** `scripts/vfx/check.ts`: it ends empty, the loop has no seam, the same seed gives the same frame at any frame rate, and it flashes within the limit. It checks each file alone, at 4x: pass `--scale` of your game. Then run `--crowd` with the effects that can land together (the hits and blasts of one fight): each can pass alone and fail when they add up. The crowd check is the flash check only, so still look at a crowded screen yourself.
 8. **Look at it.** Real size, on the darkest and the lightest map, with eight copies at once, in greyscale. Then ask a fresh reviewer who has not read the recipe what they see (`game-testing`, blind review).
 
 ## Commands
@@ -40,6 +40,7 @@ Effects are presentation. The server decides the hit and sends one small event. 
 ```bash
 bun scripts/gallery.ts --fx my-fx --sprites art/hero   # watch them live, attached to a character
 bun scripts/vfx/check.ts my-fx/bubble.ts               # ends empty, seam, same frames at any rate, flashes
+bun scripts/vfx/check.ts --crowd a.ts b.ts --count 8 --every 8   # flashes of several added over time
 bun scripts/vfx/export.ts my-fx/bubble.ts art/fx       # frames, sheet and anim.json
 ```
 
@@ -78,7 +79,7 @@ In `scripts/fx/`. Each header gives its size, anchor and ticks; `looks` in the m
 
 ## Safety
 
-No more than three flashes in any second over a large area (WCAG 2.3.1), counted with every effect on screen, not one at a time. Give the player Reduce flashes and Reduce shake. Meaning never rests on colour alone: an ally ring and an enemy ring differ in shape too.
+No more than three flashes in any second over a large area (WCAG 2.3.1), counted with every effect on screen, not one at a time (`check.ts --crowd`). The check counts flashes per pixel: it does not add up flashes that move from place to place, so judge the worst case with every play on one spot. Give the player Reduce flashes and Reduce shake. Meaning never rests on colour alone: an ally ring and an enemy ring differ in shape too.
 
 ## Pitfalls
 

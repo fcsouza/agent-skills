@@ -71,6 +71,7 @@ Numbers below are starting values unless a source is named.
 - How: output `rgb * a` and `a * (1 - additive)`. Alpha 0 with colour adds light; full alpha covers.
 - Code: `three-effects.ts` (CustomBlending), `erosion.gdshader` (`blend_premul_alpha`). Phaser and PixiJS: a normal colour sheet plus an added emission sheet.
 - Best on: almost every effect. Check: it reads on white and on black. Straight alpha textures sent through this state show bright fringes.
+- Skip when: a 2.5D scene has depth of field and the effect must stay sharp. A blended pixel writes no depth, so the blur pass treats it as whatever is behind it, and an effect over a far wall blurs like the wall. Draw that effect as a cut-out (alpha test, depth write on), or draw it after the blur.
 
 ## Low resolution particles
 

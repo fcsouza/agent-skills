@@ -7,7 +7,7 @@ import {
   clientMessage,
   type ServerMessage,
 } from '../templates/message-types';
-import { type PlayerSocket, RoomManager } from './room-manager';
+import { type PlayerSocket, RoomManager, sendOrClose } from './room-manager';
 
 // The two parts of your Better Auth instance this server uses. Pass the
 // `auth` your auth file exports (see the `betterauth-integration` skill).
@@ -16,7 +16,7 @@ export type GameAuth = Pick<Auth, 'handler'> & {
 };
 
 const send = (ws: PlayerSocket, message: ServerMessage) =>
-  ws.send(JSON.stringify(message));
+  sendOrClose(ws, JSON.stringify(message));
 
 const route = (
   rooms: RoomManager,

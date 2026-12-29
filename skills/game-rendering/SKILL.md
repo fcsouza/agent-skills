@@ -78,7 +78,7 @@ Ray and path tracing, ReSTIR, surfels, virtual shadow maps and mesh shaders do n
 
 ## Stylised and 2D games
 
-Realism is one choice. For pixel art and flat 2D, skip tone mapping, any anti-aliasing, lens distortion and chromatic aberration: they break the palette and the pixel grid. For toon art, use an unlit or ramp shader, keep one clear key light, and spend the budget on silhouette and colour.
+Realism is one choice. For pixel art and flat 2D, skip tone mapping, any anti-aliasing, lens distortion and chromatic aberration: they break the palette and the pixel grid. A lit 2.5D scene (pixel sprites in a 3D world with real lights) is not flat 2D: keep the tone map, since lights add up past 1, and keep MSAA, which smooths the edges of the 3D geometry and leaves the texels inside a sprite alone. The tone curve shifts palette colours, so choose it before painting and check the sprites under it. For toon art, use an unlit or ramp shader, keep one clear key light, and spend the budget on silhouette and colour.
 
 ## Pitfalls
 

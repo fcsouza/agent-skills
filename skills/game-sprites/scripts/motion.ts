@@ -1,11 +1,12 @@
 // Motion checks on contract frames: loop seam, loop period, held and repeated
 // frames, foot slide, ground line and size drift. Every check returns a number,
 // a verdict (ok, look, bad) and the frames involved. It warns; it never edits or
-// deletes a frame. Differences are the mean absolute difference of premultiplied
+// deletes a frame. `--airborne` says the character flies: no clip of it gets the
+// ground line or the foot slide check. Differences are the mean absolute difference of premultiplied
 // RGBA (0 to 255) inside the box that holds the drawing in any frame of the clip.
 // Lengths are pixels, time is ticks of 1/60 s.
 //
-//   bun motion.ts report <name.anim.json> [--frames dir] [--clip name] [--speed px/s]
+//   bun motion.ts report <name.anim.json> [--frames dir] [--clip name] [--speed px/s] [--airborne]
 //   bun motion.ts take <dir of PNG frames> [--min N] [--max N]
 //
 // Ported from agent-sprite-forge skills/generate2dsprite/scripts/forge_core.py and
@@ -459,11 +460,16 @@ export type ClipReport = { checks: Record<string, Check>; stride?: Stride };
 const AIRBORNE = /jump|fall|fly|air|hover|death|die|knock/i;
 const GAIT = /walk|run|sprint|move|jog/i;
 
-/** Every check that applies to one drawn clip. The clip name decides which do. */
-export function checkClip(name: string, clip: Clip, frames: Raster[], pivot: { x: number; y: number }): ClipReport {
+export type CheckOptions = {
+	/** The character flies or floats, so its feet say nothing. */
+	airborne?: boolean;
+};
+
+/** Every check that applies to one drawn clip. The clip name and `airborne` decide which do. */
+export function checkClip(name: string, clip: Clip, frames: Raster[], pivot: { x: number; y: number }, { airborne = false }: CheckOptions = {}): ClipReport {
 	const { holds, duplicates } = duplicateFrames(frames, clip.loop);
 	const checks: Record<string, Check> = { holds, duplicates, size: sizeDrift(frames) };
-	if (!AIRBORNE.test(name)) checks.ground = groundDrift(frames, pivot.y);
+	if (!airborne && !AIRBORNE.test(name)) checks.ground = groundDrift(frames, pivot.y);
 	if (!clip.loop) return { checks };
 	checks.seam = seamRatio(frames);
 	if (frames.length >= 16) {
@@ -473,7 +479,7 @@ export function checkClip(name: string, clip: Clip, frames: Raster[], pivot: { x
 			checks.period = { ...found, verdict: 'look', note: `the clip repeats inside itself every ${found.period} frames` };
 		}
 	}
-	if (!GAIT.test(name)) return { checks };
+	if (airborne || !GAIT.test(name)) return { checks };
 	const stride = footStride(frames, clip.ticks);
 	checks.slide = stride;
 	return { checks, stride };
@@ -514,12 +520,12 @@ export const worstVerdict = (verdicts: Verdict[]): Verdict =>
 	verdicts.reduce<Verdict>((a, b) => (RANK[b] > RANK[a] ? b : a), 'ok');
 
 /** Check every drawn clip of a file. `only` keeps one clip. */
-export async function checkFile(file: AnimFile, root: string, only?: string): Promise<Report> {
+export async function checkFile(file: AnimFile, root: string, only?: string, options: CheckOptions = {}): Promise<Report> {
 	const clips: Record<string, ClipReport> = {};
 	for (const [name, clip] of Object.entries(file.clips)) {
 		if (isMirror(clip) || (only && only !== name)) continue;
 		const frames = await Promise.all(clip.frames.map((frame) => loadFrame(file, root, frame)));
-		clips[name] = checkClip(name, clip, frames, file.pivot);
+		clips[name] = checkClip(name, clip, frames, file.pivot, options);
 	}
 	if (only && !clips[only]) throw new Error(`${file.name}: no drawn clip '${only}'`);
 	const worst = worstVerdict(Object.values(clips).flatMap((c) => Object.values(c.checks).map((v) => v.verdict)));
@@ -528,7 +534,7 @@ export async function checkFile(file: AnimFile, root: string, only?: string): Pr
 
 if (import.meta.main) {
 	const usage = {
-		report: 'report <name.anim.json> [--frames dir] [--clip name] [--speed px/s]',
+		report: 'report <name.anim.json> [--frames dir] [--clip name] [--speed px/s] [--airborne]',
 		take: 'take <dir of PNG frames> [--min N] [--max N]',
 	};
 	try {
@@ -540,6 +546,7 @@ if (import.meta.main) {
 				speed: { type: 'string' },
 				min: { type: 'string' },
 				max: { type: 'string' },
+				airborne: { type: 'boolean' },
 			},
 		});
 		const [command, input] = positionals;
@@ -552,7 +559,7 @@ if (import.meta.main) {
 		};
 		if (command === 'report' && input) {
 			const file = await readAnim(input);
-			const report = await checkFile(file, values.frames ?? dirname(input), values.clip);
+			const report = await checkFile(file, values.frames ?? dirname(input), values.clip, { airborne: values.airborne });
 			const speed = number('speed');
 			const rates = speed
 				? Object.fromEntries(

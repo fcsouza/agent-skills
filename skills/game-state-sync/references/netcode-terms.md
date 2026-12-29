@@ -206,7 +206,7 @@ WebSocket runs on TCP: one ordered stream. A lost segment delays every message b
 | WebTransport datagrams and streams (HTTP/3) | Datagrams: unreliable, unordered. Streams: reliable, ordered per stream | Baseline since March 2026: Chrome 97, Firefox 114, Safari 26.4 | No server support; request open (oven-sh/bun#13656). `http3: true` in `Bun.serve` is HTTP only |
 | WebRTC data channel | `ordered: false, maxRetransmits: 0` gives unreliable, unordered | All major | Needs a third-party WebRTC library, plus signalling and often TURN. None verified on Bun here |
 
-- Stay on WebSocket until measurements on lossy networks show stalls that hurt. Keep messages small and the jitter buffer adaptive. When `send()` returns `-1` (backpressure), skip that client's snapshots until `drain`, then send a delta against the last one you did send, or a full state. When it returns `0` the message was dropped: send a full state next.
+- Stay on WebSocket until measurements on lossy networks show stalls that hurt. Keep messages small and the jitter buffer adaptive. When `send()` returns `-1` (backpressure), skip that client's snapshots until `drain`, then send a delta against the last one you did send, or a full state. When it returns `0` the message was dropped: send a full state once the socket drains, or close it so the client rejoins. `closeOnBackpressureLimit: true` makes Bun do the closing.
 - If you move fast state to datagrams: keep events that must arrive (chat, deaths, rewards) on the reliable channel, delta against acknowledged baselines (`SKILL.md` step 3), and keep each packet near 1200 bytes.
 - A separate Go or Rust WebTransport gateway in front of Bun is possible and is one more service to run.
 
@@ -214,6 +214,7 @@ WebSocket runs on TCP: one ordered stream. A lost segment delays every message b
 - `Bun.serve`: `websocket: { perMessageDeflate: true }`, then `ws.send(data, true)`. `send` and `ws.publish` do not compress unless you pass `true`; `server.publish` compresses unless you pass `false`.
 - Elysia 1.4: `new Elysia({ websocket: { perMessageDeflate: true } })` (off by default), then `ws.send(data, true)`.
 - A shared compressor forgets each message after sending it, so short snapshots shrink little. `{ compress: '16KB' }` keeps history per socket, at 16 KB per connection.
+- Safari and Bun before 1.4.4: with `perMessageDeflate: true`, the shared compressor ends some small messages in a form Safari cannot follow. Safari shows that message, then drops the connection on a later one, and the server logs close code 1002. Update Bun, or set `{ compress: 'dedicated' }` or a window such as `'32KB'`.
 - Compress large JSON (join state, full snapshot). Leave small bit-packed deltas alone and measure CPU before enabling it for every tick.
 
 ## Same result everywhere

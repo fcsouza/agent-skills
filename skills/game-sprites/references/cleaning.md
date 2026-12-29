@@ -41,7 +41,7 @@ Check: put the result over white and over a dark ground.
 ## Pixel grid
 What: painted "pixel art" has squares of uneven or fractional size, with blur and noise. `pixelgrid.ts` finds the grid and makes one pixel per square.
 How: paint large squares (8 px or more works well; 3 to 4 px works only on clean pictures). Run it on a figure on transparency or on a flat bright key. With transparency, only alpha decides what is empty.
-Skip when: the art is HD. `pixelgrid.ts` refuses a picture that does not look like pixel art once enlarged back, and a result under 8x8. `--force` skips the refusal; then look hard at the result. One soft, blurry real picture was refused in our tests.
+Skip when: the art is HD, or already at 1x (one picture pixel per art pixel, as from a pixel editor or an earlier run). Pass a 1x sheet straight to `frames.ts`. `pixelgrid.ts` refuses a picture that does not look like pixel art once enlarged back, and a result under 8x8. `--force` skips the refusal; then look hard at the result. One soft, blurry real picture was refused in our tests.
 Check: the JSON gives `width`, `height`, `cell`, `error` and `gain`. The size must be what you meant. With heavy blur a sprite can lose one to three rows and still pass. Cells should be near square.
 
 ## Palette
