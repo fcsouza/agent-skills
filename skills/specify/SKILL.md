@@ -81,7 +81,7 @@ The spec is the contract. When a decision changes later, change the file in the 
 
 ## Step 3: Design
 
-Only with UI. Draw it where the project keeps its designs, as a new page of the existing canvas and not as a new file. Without one, use the design tool the user prefers. Follow the design system of the project. For a new screen, show two or three directions that differ in layout, and let the user pick. Put the link in the spec.
+Only with UI. Draw it where the project keeps its designs, in the existing canvas and not in a new file: on the page of its area when the canvas has one page for each area, else on a new page. Without one, use the design tool the user prefers. Follow the design system of the project. For a new screen, show two or three directions that differ in layout, and let the user pick. Put the link in the spec.
 
 ## Step 4: Approval
 
